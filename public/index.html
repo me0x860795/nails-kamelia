@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="ro" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kamelia Nail Studio — Manichiură, Alungire &amp; Pedichiură în Chișinău</title>
+  <meta name="description" content="Kamelia Nail Studio — Salon de manichiură, alungire cu gel și pedichiură estetică în Chișinău. Programare online simplă și rapidă.">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <style>
+    body {
+      font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #ffffff;
+      color: #2d394c;
+    }
+    .stilio-nav-link {
+      position: relative;
+      padding-bottom: 4px;
+      transition: color 0.15s ease;
+    }
+    .stilio-nav-link.active,
+    .stilio-nav-link:hover {
+      color: #00be91;
+    }
+    .stilio-nav-link.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 3px;
+      background-color: #00be91;
+      border-radius: 2px;
+    }
+    .stilio-card {
+      background: #ffffff;
+      border: 1px solid rgba(45, 57, 76, 0.1);
+      border-radius: 12px;
+    }
+    .stilio-dir-overlay {
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.65) 100%);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body data-i18n-title="page_title_home" class="min-h-screen antialiased selection:bg-[#00be91]/20 selection:text-[#2d394c]">
+
+  <!-- Stilio-Style Sticky White Top Navbar -->
+  <header id="topNav" class="sticky top-0 z-40 bg-white border-b border-[#00be91]/10 transition-shadow duration-200">
+    <div class="max-w-[1140px] mx-auto px-4 sm:px-6 h-16 sm:h-[74px] flex items-center justify-between gap-4">
+      <!-- Brand + Primary Navigation -->
+      <div class="flex items-center gap-8">
+        <a href="#top" class="flex items-center gap-2 shrink-0 group" aria-label="Kamelia Nail Studio">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-[8px] bg-[#00be91] text-white font-extrabold text-lg tracking-tighter">K</span>
+          <span class="text-[20px] sm:text-[22px] font-extrabold tracking-[0.06em] text-[#040507] group-hover:text-[#00be91] transition">KAMELIA</span>
+        </a>
+
+        <nav class="hidden lg:flex items-center gap-6 text-[14px] font-semibold text-[#2d394c]">
+          <a href="#about" data-nav-sec="about" data-i18n="nav_about" class="stilio-nav-link">Despre</a>
+          <a href="#services" data-nav-sec="services" data-i18n="nav_services" class="stilio-nav-link active">Servicii</a>
+          <a href="#gallery" data-nav-sec="gallery" data-i18n="nav_gallery" class="stilio-nav-link">Lucrări</a>
+          <a href="#team" data-nav-sec="team" data-i18n="nav_team" class="stilio-nav-link">Echipa</a>
+          <a href="#booking" data-nav-sec="booking" data-i18n="nav_booking" class="stilio-nav-link">Programare</a>
+          <a href="#reviews" data-nav-sec="reviews" data-i18n="nav_reviews" class="stilio-nav-link">Recenzii</a>
+        </nav>
+      </div>
+
+      <!-- Right Action Buttons + Language Circle Badge -->
+      <div class="flex items-center gap-2.5 sm:gap-4 shrink-0">
+        <a
+          href="#booking"
+          data-i18n="cta_book"
+          class="hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-[8px] bg-[#00be91] hover:bg-[#00a67f] text-white text-[14px] font-semibold transition"
+        >
+          Programează-te
+        </a>
+
+        <a
+          href="/admin/"
+          data-i18n="nav_admin"
+          class="hidden md:inline-flex text-[14px] font-semibold text-[#00be91] hover:underline"
+        >
+          Logare salon
+        </a>
+
+        <!-- Globe + Stilio Colored Circle Language Dropdown -->
+        <div class="relative">
+          <button
+            type="button"
+            data-lang-trigger="langMenu"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            class="inline-flex items-center gap-1.5 p-1 pr-2 rounded-full border border-[#2d394c]/10 bg-white hover:border-[#00be91] transition"
+            title="Language"
+          >
+            <span
+              data-lang-pill
+              class="w-[28px] h-[28px] rounded-full bg-[#fc7171] text-white text-[11px] font-bold flex items-center justify-center uppercase"
+            >
+              <span data-lang-code>RO</span>
+            </span>
+            <svg class="w-3.5 h-3.5 text-[#2d394c]/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 0 1 0 18M12 3a14.5 14.5 0 0 0 0 18"/>
+            </svg>
+          </button>
+
+          <div
+            id="langMenu"
+            role="listbox"
+            class="hidden absolute right-0 mt-2 w-40 bg-white border border-[#eaebed] rounded-[10px] shadow-lg py-1.5 z-50"
+          >
+            <button type="button" role="option" data-lang-option="ro" class="w-full text-left px-3.5 py-2 text-[13px] text-[#2d394c] hover:bg-[#f6f6f6] flex items-center justify-between">
+              <span>Română</span><span class="w-5 h-5 rounded-full bg-[#fc7171] text-white text-[10px] font-bold flex items-center justify-center">RO</span>
+            </button>
+            <button type="button" role="option" data-lang-option="ru" class="w-full text-left px-3.5 py-2 text-[13px] text-[#2d394c] hover:bg-[#f6f6f6] flex items-center justify-between">
+              <span>Русский</span><span class="w-5 h-5 rounded-full bg-[#3a87bc] text-white text-[10px] font-bold flex items-center justify-center">RU</span>
+            </button>
+            <button type="button" role="option" data-lang-option="en" class="w-full text-left px-3.5 py-2 text-[13px] text-[#2d394c] hover:bg-[#f6f6f6] flex items-center justify-between">
+              <span>English</span><span class="w-5 h-5 rounded-full bg-[#ffc140] text-white text-[10px] font-bold flex items-center justify-center">EN</span>
+            </button>
+          </div>
+        </div>
+
+        <button
+          id="mobileNavBtn"
+          type="button"
+          aria-label="Menu"
+          aria-expanded="false"
+          class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-[8px] border border-[#2d394c]/15 text-[#2d394c]"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileNavMenu" class="hidden lg:hidden border-t border-[#eaebed] bg-white px-4 py-4 space-y-2">
+      <a href="#about" data-i18n="nav_about" class="block py-2 text-[14px] font-semibold text-[#2d394c]">Despre</a>
+      <a href="#services" data-i18n="nav_services" class="block py-2 text-[14px] font-semibold text-[#2d394c]">Servicii</a>
+      <a href="#gallery" data-i18n="nav_gallery" class="block py-2 text-[14px] font-semibold text-[#2d394c]">Lucrări</a>
+      <a href="#team" data-i18n="nav_team" class="block py-2 text-[14px] font-semibold text-[#2d394c]">Echipa</a>
+      <a href="#booking" data-i18n="nav_booking" class="block py-2 text-[14px] font-semibold text-[#2d394c]">Programare</a>
+      <a href="#reviews" data-i18n="nav_reviews" class="block py-2 text-[14px] font-semibold text-[#2d394c]">Recenzii</a>
+      <div class="pt-2 flex gap-2">
+        <a href="#booking" data-i18n="cta_book" class="flex-1 text-center py-2.5 rounded-[8px] bg-[#00be91] text-white text-[13px] font-semibold">Programează-te</a>
+        <a href="/admin/" data-i18n="nav_admin" class="px-4 py-2.5 rounded-[8px] border border-[#00be91] text-[#00be91] text-[13px] font-semibold">Logare salon</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="max-w-[1040px] mx-auto px-4 sm:px-6 pt-5 sm:pt-8 pb-16">
+
+    <!-- Stilio Salon Header Block (Title + Circular Social Icons + Badge/Rating/Location/Payments) -->
+    <section class="mb-5">
+      <div class="flex flex-wrap items-start justify-between gap-4 mb-3">
+        <div>
+          <h1 class="text-[26px] sm:text-[34px] font-bold text-[#2d394c] tracking-[-0.02em] leading-tight">
+            Kamelia Nail Studio
+          </h1>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3 text-[13px] text-[#2d394c]/80">
+            <span data-i18n="badge_partner" class="px-3.5 py-1 rounded-[10px] bg-[#2d394c] text-white text-[12px] font-semibold uppercase tracking-wide">
+              PARTENER
+            </span>
+
+            <a href="#reviews" class="inline-flex items-center gap-1.5 font-semibold text-[#2d394c] hover:text-[#00be91] transition">
+              <span class="text-[#ffda44] text-base leading-none">★</span>
+              <span id="heroRatingVal">5</span>
+              <span class="text-[#2d394c]/40">·</span>
+              <span id="heroReviewCount" class="text-[#2d394c]/70 font-normal">0</span>
+              <span data-i18n="reviews_count_label" class="text-[#2d394c]/70 font-normal">recenzii</span>
+            </a>
+
+            <span class="inline-flex items-center gap-1.5 text-[#2d394c]/80">
+              <svg class="w-4 h-4 text-[#00be91] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+              </svg>
+              <span id="heroAddress">Chișinău</span>
+            </span>
+
+            <span class="inline-flex items-center gap-1.5 text-[#2d394c]/60">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>
+              </svg>
+              <span data-i18n="pay_card">Card &amp; terminal</span>
+            </span>
+
+            <span class="inline-flex items-center gap-1.5 text-[#2d394c]/60">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>
+              </svg>
+              <span data-i18n="pay_cash">Bani cash</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Circular 40x40 Stilio Social & Share Action Buttons -->
+        <div class="flex items-center gap-2.5 shrink-0">
+          <a id="topIgBtn" href="#" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="hidden w-10 h-10 rounded-full border border-[#2d394c]/10 flex items-center justify-center text-[#2d394c] hover:border-[#00be91] hover:text-[#00be91] transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+            </svg>
+          </a>
+          <a id="topTtBtn" href="#" target="_blank" rel="noopener noreferrer" aria-label="TikTok" class="hidden w-10 h-10 rounded-full border border-[#2d394c]/10 flex items-center justify-center text-[#2d394c] hover:border-[#00be91] hover:text-[#00be91] transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 1 1-2.88-2.88c.26 0 .52.04.76.1V9.4a6.33 6.33 0 0 0-.76-.05A6.34 6.34 0 1 0 15.82 15.7V8.77a8.18 8.18 0 0 0 4.77 1.52V6.84c-.34 0-.68-.05-1-.15z"/>
+            </svg>
+          </a>
+          <button id="topShareBtn" type="button" aria-label="Share" class="w-10 h-10 rounded-full border border-[#2d394c]/10 flex items-center justify-center text-[#2d394c] hover:border-[#00be91] hover:text-[#00be91] transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+              <path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mariposa-Style 3-Photo Hero Gallery Mosaic -->
+      <div class="grid md:grid-cols-12 gap-4 relative">
+        <div class="md:col-span-7 relative rounded-[12px] overflow-hidden bg-[#f6f6f6] h-[250px] sm:h-[420px]">
+          <img id="mosaicImg1" src="/assets/hero-manicure.svg" alt="Kamelia Nail Studio" class="w-full h-full object-cover cursor-pointer">
+        </div>
+        <div class="hidden md:grid md:col-span-5 grid-rows-2 gap-4 h-[420px]">
+          <div class="rounded-[12px] overflow-hidden bg-[#f6f6f6]">
+            <img id="mosaicImg2" src="/assets/hero-manicure.svg" alt="Kamelia Nail Studio" class="w-full h-full object-cover cursor-pointer">
+          </div>
+          <div class="relative rounded-[12px] overflow-hidden bg-[#f6f6f6]">
+            <img id="mosaicImg3" src="/assets/hero-manicure.svg" alt="Kamelia Nail Studio" class="w-full h-full object-cover cursor-pointer">
+          </div>
+        </div>
+
+        <a
+          href="#gallery"
+          data-i18n="gallery_view_all"
+          class="absolute bottom-3.5 right-3.5 px-4 py-2 rounded-[8px] bg-white border border-[#2d394c]/10 text-[13px] font-semibold text-[#2d394c] hover:border-[#00be91] hover:text-[#00be91] shadow-sm transition"
+        >
+          Vezi toate pozele
+        </a>
+      </div>
+    </section>
+
+    <!-- Stilio Red Promo / Giveaway Banner (rendered ONLY if an active home promo exists) -->
+    <section id="promoSection" class="hidden mb-8">
+      <div class="rounded-[12px] overflow-hidden border border-[#e02424]/20 bg-gradient-to-r from-[#e02424] via-[#d81f2a] to-[#b91c1c] text-white shadow-sm">
+        <div class="grid lg:grid-cols-12 items-center">
+          <div class="lg:col-span-8 p-5 sm:p-7 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span id="promoTypePill" class="px-3 py-1 rounded-[8px] bg-white text-[#e02424] text-[11px] font-bold uppercase tracking-wider"></span>
+                <span id="promoHomeDiscount" class="hidden px-3 py-1 rounded-[8px] bg-[#2d394c] text-white text-[11px] font-bold"></span>
+              </div>
+              <div class="flex items-center gap-1.5 text-xs font-semibold">
+                <span data-i18n="promo_ends_in">Expiră în</span>:
+                <span class="px-2 py-1 rounded bg-black/25 font-mono"><span id="hpDays">00</span><span data-i18n="promo_days">Z</span></span>
+                <span class="px-2 py-1 rounded bg-black/25 font-mono"><span id="hpHours">00</span><span data-i18n="promo_hours">O</span></span>
+                <span class="px-2 py-1 rounded bg-black/25 font-mono"><span id="hpMins">00</span><span data-i18n="promo_mins">M</span></span>
+                <span class="px-2 py-1 rounded bg-black/25 font-mono"><span id="hpSecs">00</span><span data-i18n="promo_secs">S</span></span>
+              </div>
+            </div>
+
+            <div>
+              <h2 id="promoHomeTitle" class="text-[20px] sm:text-[26px] font-bold leading-snug"></h2>
+              <p id="promoHomeDesc" class="text-[13px] sm:text-[14px] text-white/90 mt-1 whitespace-pre-line"></p>
+            </div>
+
+            <!-- Contest Quick Entry Form -->
+            <form id="homeContestForm" class="hidden bg-white text-[#2d394c] rounded-[10px] p-4 space-y-3">
+              <div data-i18n="promo_enter_title" class="text-xs font-bold uppercase tracking-wider text-[#00be91]">Înscrie-te în 10 secunde</div>
+              <div class="grid sm:grid-cols-2 gap-2.5">
+                <input id="hcName" required minlength="2" maxlength="100" data-i18n-placeholder="promo_name_ph" placeholder="Numele tău" class="w-full px-3.5 py-2 rounded-[8px] border border-[#eaebed] text-[13px] focus:outline-none focus:border-[#00be91]">
+                <input id="hcContact" required minlength="3" maxlength="120" data-i18n-placeholder="promo_contact_ph" placeholder="Telefon sau @instagram" class="w-full px-3.5 py-2 rounded-[8px] border border-[#eaebed] text-[13px] focus:outline-none focus:border-[#00be91]">
+              </div>
+              <div id="hcTurnstile"></div>
+              <div class="flex flex-wrap items-center gap-3">
+                <button id="hcSubmit" type="submit" data-i18n="promo_submit" class="px-5 py-2 rounded-[8px] bg-[#00be91] hover:bg-[#00a67f] text-white text-[13px] font-semibold transition">
+                  Participă acum
+                </button>
+                <p id="hcMsg" class="text-xs font-semibold hidden"></p>
+              </div>
+            </form>
+
+            <!-- Offer CTA + Promo Code -->
+            <div id="homeOfferBox" class="hidden flex-wrap items-center gap-3">
+              <div id="homeOfferCodeWrap" class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-[8px] bg-white/15 border border-white/30">
+                <span data-i18n="promo_code_label" class="text-xs uppercase font-semibold">Cod promoțional</span>:
+                <strong id="homeOfferCode" class="text-sm tracking-widest"></strong>
+              </div>
+              <a href="#booking" data-i18n="promo_book_offer" class="inline-flex items-center px-5 py-2.5 rounded-[38px] border border-white bg-white text-[#e02424] text-[13px] font-bold hover:bg-white/90 transition">
+                Programează-te cu reducere
+              </a>
+            </div>
+
+            <!-- Instant Share Strip -->
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button id="promoShareBtn" type="button" data-i18n="promo_share" class="px-3.5 py-1.5 rounded-[8px] bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">Distribuie</button>
+              <button id="promoCopyBtn" type="button" data-i18n="promo_copy_link" class="px-3.5 py-1.5 rounded-[8px] bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">Copiază link</button>
+              <a id="promoOpenLink" href="#" data-i18n="promo_view_page" class="px-3.5 py-1.5 rounded-[8px] bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">Deschide oferta</a>
+              <a id="promoDownloadImg" href="#" download="kamelia-oferta.webp" data-i18n="promo_download" class="hidden px-3.5 py-1.5 rounded-[8px] bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">Descarcă foto</a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 p-4 sm:p-6 flex items-center justify-center bg-black/10 h-full">
+            <img id="promoHomeImg" src="/assets/hero-manicure.svg" alt="Kamelia Promo" class="w-full max-h-56 object-cover rounded-[10px] shadow-md bg-white">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mariposa 2-Column Storefront Body (Main Left + Sticky Sidebar Right) -->
+    <div class="grid lg:grid-cols-12 gap-7 items-start">
+
+      <!-- RIGHT STICKY SIDEBAR (ordered first on mobile below hero mosaic, sticky right on desktop) -->
+      <aside id="contact" class="lg:col-span-4 lg:sticky lg:top-[92px] order-first lg:order-last space-y-4">
+        <div class="stilio-card p-5 space-y-5">
+          <!-- Contacte -->
+          <div>
+            <h2 data-i18n="sidebar_contacts" class="text-[16px] font-bold text-[#2d394c] mb-3">Contacte</h2>
+            <div class="flex items-center justify-between gap-2 p-3 rounded-[8px] bg-[#fafafa] border border-[#eaebed]">
+              <div class="flex items-center gap-2 min-w-0">
+                <svg class="w-4 h-4 text-[#00be91] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/>
+                </svg>
+                <a id="sidebarPhoneLink" href="tel:" class="text-[14px] font-semibold text-[#2d394c] truncate">+373 ••••••••</a>
+              </div>
+              <button
+                id="revealPhoneBtn"
+                type="button"
+                data-i18n="sidebar_show_phone"
+                class="px-3 py-1 rounded-[8px] border border-[#2d394c]/15 bg-white text-[12px] font-semibold text-[#2d394c] hover:border-[#00be91] hover:text-[#00be91] transition shrink-0"
+              >
+                Arată
+              </button>
+            </div>
+            <div id="sidebarViberWa" class="text-[12px] text-[#2d394c]/60 mt-2"></div>
+          </div>
+
+          <hr class="border-[#eaebed]">
+
+          <!-- Program de lucru -->
+          <div>
+            <h2 data-i18n="sidebar_hours" class="text-[16px] font-bold text-[#2d394c] mb-2.5">Program de lucru</h2>
+            <p id="sidebarHoursText" class="text-[13px] font-semibold text-[#2d394c] mb-2.5"></p>
+            <p id="sidebarAddressText" class="text-[12px] text-[#040507]/60 leading-relaxed"></p>
+          </div>
+
+          <!-- Primary Stilio Action Buttons -->
+          <div class="space-y-2.5 pt-1">
+            <a
+              href="#booking"
+              data-i18n="cta_book"
+              class="block w-full text-center py-3 rounded-[8px] bg-[#00be91] hover:bg-[#00a67f] text-white text-[14px] font-semibold transition"
+            >
+              Programează-te
+            </a>
+            <a
+              id="sidebarMapsBtn"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-i18n="sidebar_request_maps"
+              class="block w-full text-center py-2.5 rounded-[8px] bg-white border border-[#2d394c]/15 text-[13px] font-semibold text-[#2d394c] hover:border-[#00be91] hover:text-[#00be91] transition"
+            >
+              Deschide în Google Maps
+            </a>
+            <a
+              href="/recenzie.html"
+              data-i18n="sidebar_leave_review"
+              class="block w-full text-center py-2 rounded-[8px] text-[13px] font-semibold text-[#00be91] hover:underline"
+            >
+              Lasă recenzie
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <!-- LEFT MAIN CONTENT COLUMN -->
+      <div class="lg:col-span-8 space-y-10 min-w-0">
+
+        <!-- 1. Despre noi -->
+        <section id="about" class="space-y-3">
+          <h2 data-i18n="about_title" class="text-[22px] sm:text-[24px] font-bold text-[#2d394c] tracking-[-0.03em]">Despre noi</h2>
+          <p data-i18n="about_body" class="text-[14px] sm:text-[15px] text-[#2d394c]/85 leading-relaxed">
+            Kamelia Nail Studio este un salon specializat în manichiură combinată și arhitecturală, alungire cu gel și pedichiură estetică în Chișinău. Lucrăm cu sterilizare medicală la autoclav, instrumente sigilate individual pentru fiecare clientă și materiale hypoalergenice premium.
+          </p>
+        </section>
+
+        <!-- 2. Servicii (Mariposa searchable category menu + rows) -->
+        <section id="services" class="space-y-4 pt-2 border-t border-[#eaebed]">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 data-i18n="services_title" class="text-[22px] sm:text-[24px] font-bold text-[#2d394c] tracking-[-0.03em]">Servicii</h2>
+            <div class="relative w-full sm:w-64">
+              <svg class="w-4 h-4 text-[#2d394c]/40 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>
+              </svg>
+              <input
+                id="serviceSearchInput"
+                type="search"
+                data-i18n-placeholder="services_search_ph"
+                placeholder="Caută servicii..."
+                class="w-full pl-9 pr-3 py-2 rounded-[8px] border border-[#eaebed] bg-white text-[13px] text-[#2d394c] focus:outline-none focus:border-[#00be91]"
+              >
+            </div>
+          </div>
+
+          <div id="serviceTabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist">
+            <button type="button" data-service-cat="all" data-i18n="cat_all" class="service-tab shrink-0 px-4 py-2 rounded-[8px] text-[13px] font-semibold bg-[#2d394c] text-white transition">Toate serviciile</button>
+            <button type="button" data-service-cat="manichiura" data-i18n="cat_manichiura" class="service-tab shrink-0 px-4 py-2 rounded-[8px] text-[13px] font-semibold bg-[#f6f6f6] text-[#2d394c] hover:bg-[#eaebed] transition">Manichiură</button>
+            <button type="button" data-service-cat="alungire" data-i18n="cat_alungire" class="service-tab shrink-0 px-4 py-2 rounded-[8px] text-[13px] font-semibold bg-[#f6f6f6] text-[#2d394c] hover:bg-[#eaebed] transition">Alungire</button>
+            <button type="button" data-service-cat="pedichiura" data-i18n="cat_pedichiura" class="service-tab shrink-0 px-4 py-2 rounded-[8px] text-[13px] font-semibold bg-[#f6f6f6] text-[#2d394c] hover:bg-[#eaebed] transition">Pedichiură</button>
+            <button type="button" data-service-cat="design" data-i18n="cat_design" class="service-tab shrink-0 px-4 py-2 rounded-[8px] text-[13px] font-semibold bg-[#f6f6f6] text-[#2d394c] hover:bg-[#eaebed] transition">Design</button>
+          </div>
+
+          <div id="servicesGrid" class="space-y-2.5"></div>
+
+          <div id="servicesExpandWrap" class="hidden pt-1">
+            <button
+              id="servicesExpandBtn"
+              type="button"
+              class="w-full py-2.5 rounded-[8px] border border-[#2d394c]/15 bg-white text-[13px] font-semibold text-[#2d394c] hover:border-[#00be91] hover:text-[#00be91] transition"
+            >
+              Vezi toate serviciile
+            </button>
+          </div>
+        </section>
+
+        <!-- 3. Echipa (Mariposa circular specialist grid) -->
+        <section id="team" class="space-y-4 pt-2 border-t border-[#eaebed]">
+          <h2 data-i18n="team_title" class="text-[22px] sm:text-[24px] font-bold text-[#2d394c] tracking-[-0.03em]">Echipa</h2>
+          <div id="teamShowcase" class="flex gap-5 overflow-x-auto sm:grid sm:grid-cols-3 md:grid-cols-4 sm:gap-6 no-scrollbar pb-1"></div>
+        </section>
+
+        <!-- 4. Portofoliu & Lucrări (Stilio /ro/salons Directory Filter + Cards) -->
+        <section id="gallery" class="space-y-4 pt-2 border-t border-[#eaebed]">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 data-i18n="gallery_title" class="text-[22px] sm:text-[24px] font-bold text-[#2d394c] tracking-[-0.03em]">Lucrări recente</h2>
+            <span id="worksCountLabel" class="px-3 py-1 rounded-[8px] bg-[#f6f6f6] text-[12px] font-semibold text-[#2d394c]/70"></span>
+          </div>
+
+          <!-- Stilio Directory Filter Toolbar -->
+          <div class="bg-[#fafafa] border border-[#eaebed] rounded-[12px] p-3 flex flex-wrap items-center justify-between gap-3">
+            <div id="galleryFilters" class="flex gap-1.5 overflow-x-auto no-scrollbar">
+              <button type="button" data-work-cat="all" data-i18n="cat_all" class="work-tab shrink-0 px-3.5 py-1.5 rounded-[8px] text-[12px] font-semibold bg-[#00be91] text-white transition">Toate serviciile</button>
+              <button type="button" data-work-cat="manichiura" data-i18n="cat_manichiura" class="work-tab shrink-0 px-3.5 py-1.5 rounded-[8px] text-[12px] font-semibold bg-white border border-[#eaebed] text-[#2d394c] hover:border-[#00be91] transition">Manichiură</button>
+              <button type="button" data-work-cat="alungire" data-i18n="cat_alungire" class="work-tab shrink-0 px-3.5 py-1.5 rounded-[8px] text-[12px] font-semibold bg-white border border-[#eaebed] text-[#2d394c] hover:border-[#00be91] transition">Alungire</button>
+              <button type="button" data-work-cat="pedichiura" data-i18n="cat_pedichiura" class="work-tab shrink-0 px-3.5 py-1.5 rounded-[8px] text-[12px] font-semibold bg-white border border-[#eaebed] text-[#2d394c] hover:border-[#00be91] transition">Pedichiură</button>
+              <button type="button" data-work-cat="design" data-i18n="cat_design" class="work-tab shrink-0 px-3.5 py-1.5 rounded-[8px] text-[12px] font-semibold bg-white border border-[#eaebed] text-[#2d394c] hover:border-[#00be91] transition">Design</button>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="viewGridBtn" type="button" aria-label="Grid view" class="p-2 rounded-[8px] border border-[#00be91] bg-white text-[#00be91]">
+                <svg class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor"><path d="M1 1h6v6H1V1zm8 0h6v6H9V1zM1 9h6v6H1V9zm8 0h6v6H9V9z"/></svg>
+              </button>
+              <button id="viewListBtn" type="button" aria-label="List view" class="p-2 rounded-[8px] border border-[#eaebed] bg-white text-[#2d394c]/50 hover:text-[#2d394c]">
+                <svg class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor"><path d="M1 2h14v2H1V2zm0 5h14v2H1V7zm0 5h14v2H1v-2z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="worksGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-4"></div>
+
+          <div id="worksLoadMoreWrap" class="hidden pt-2 text-center">
+            <button
+              id="worksLoadMoreBtn"
+              type="button"
+              data-i18n="gallery_load_more"
+              class="w-full py-2.5 rounded-[8px] border border-[#2d394c]/15 bg-white text-[13px] font-semibold text-[#2d394c] hover:border-[#00be91] hover:text-[#00be91] transition"
+            >
+              Încarcă mai multe lucrări
+            </button>
+          </div>
+        </section>
+
+        <!-- 5. Programare Online (Cal.com Embed) -->
+        <section id="booking" class="space-y-4 pt-2 border-t border-[#eaebed]">
+          <div>
+            <h2 data-i18n="booking_title" class="text-[22px] sm:text-[24px] font-bold text-[#2d394c] tracking-[-0.03em]">Programare online</h2>
+            <p data-i18n="booking_subtitle" class="text-[13px] sm:text-[14px] text-[#2d394c]/70 mt-1">
+              Alege meșterul și intervalul disponibil — confirmarea ajunge direct pe email.
+            </p>
+          </div>
+
+          <div class="stilio-card p-4 sm:p-6">
+            <p data-i18n="booking_master_label" class="text-[12px] uppercase tracking-wider text-[#2d394c]/60 font-bold mb-2.5">Alege meșterul</p>
+            <div id="staffSelector" class="flex flex-wrap gap-2 mb-5"></div>
+            <div id="calEmbedBox" class="min-h-[520px] rounded-[10px] bg-[#fafafa] border border-[#eaebed] overflow-hidden flex items-center justify-center">
+              <div class="text-sm text-[#2d394c]/60 p-6">...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Recenzii (Mariposa exact style + outlined green button) -->
+        <section id="reviews" class="space-y-4 pt-2 border-t border-[#eaebed]">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 data-i18n="reviews_title" class="text-[22px] sm:text-[24px] font-bold text-[#2d394c] tracking-[-0.03em]">Recenzii</h2>
+              <p id="reviewsSummary" class="text-[13px] font-semibold text-[#2d394c] mt-1"></p>
+            </div>
+
+            <a
+              href="/recenzie.html"
+              data-i18n="reviews_leave_cta"
+              class="inline-flex items-center justify-center px-5 py-2.5 rounded-[8px] border border-[#00be91] text-[#00be91] text-[13px] font-semibold hover:bg-[#00be91] hover:text-white transition"
+            >
+              Lasă recenzie
+            </a>
+          </div>
+
+          <div id="reviewsGrid" class="space-y-3"></div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Stilio Dark Charcoal Footer (#1e1e1e) -->
+  <footer class="bg-[#1e1e1e] text-white pt-12 pb-8">
+    <div class="max-w-[1140px] mx-auto px-4 sm:px-6">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10">
+        <div class="space-y-4">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-[6px] bg-[#00be91] text-white font-extrabold text-base">K</span>
+            <span class="text-[20px] font-extrabold tracking-[0.06em]">KAMELIA</span>
+          </div>
+          <p data-i18n="footer_tagline" class="text-[13px] text-white/60 leading-relaxed">
+            Studio specializat de manichiură, alungire și pedichiură în Chișinău. Programări online simple și rapide.
+          </p>
+          <a href="#booking" data-i18n="footer_cta_pill" class="inline-flex items-center px-5 py-2.5 rounded-[38px] border border-white text-[12px] font-semibold text-white hover:bg-white hover:text-[#1e1e1e] transition">
+            Programează-te online
+          </a>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 data-i18n="footer_col_salon" class="text-[14px] font-bold text-white mb-3">Kamelia Studio</h3>
+          <a href="#about" data-i18n="nav_about" class="block text-[13px] text-white/60 hover:text-white">Despre</a>
+          <a href="#services" data-i18n="nav_services" class="block text-[13px] text-white/60 hover:text-white">Servicii</a>
+          <a href="#gallery" data-i18n="nav_gallery" class="block text-[13px] text-white/60 hover:text-white">Lucrări</a>
+          <a href="#booking" data-i18n="nav_booking" class="block text-[13px] text-white/60 hover:text-white">Programare</a>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 data-i18n="footer_col_services" class="text-[14px] font-bold text-white mb-3">Categorii</h3>
+          <a href="#services" data-i18n="cat_manichiura" class="block text-[13px] text-white/60 hover:text-white">Manichiură</a>
+          <a href="#services" data-i18n="cat_alungire" class="block text-[13px] text-white/60 hover:text-white">Alungire</a>
+          <a href="#services" data-i18n="cat_pedichiura" class="block text-[13px] text-white/60 hover:text-white">Pedichiură</a>
+          <a href="#services" data-i18n="cat_design" class="block text-[13px] text-white/60 hover:text-white">Design</a>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 data-i18n="footer_col_contact" class="text-[14px] font-bold text-white mb-3">Informații</h3>
+          <a href="/recenzie.html" data-i18n="reviews_leave_cta" class="block text-[13px] text-white/60 hover:text-white">Lasă recenzie</a>
+          <a id="footerMapsLink" href="#" target="_blank" rel="noopener noreferrer" data-i18n="sidebar_request_maps" class="block text-[13px] text-white/60 hover:text-white">Deschide în Google Maps</a>
+          <a href="/admin/" data-i18n="nav_admin" class="block text-[13px] text-white/60 hover:text-white">Logare salon</a>
+        </div>
+      </div>
+
+      <div class="pt-6 border-t border-white/25 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3 text-[12px] text-white/60">
+          <span data-lang-pill class="w-6 h-6 rounded-full bg-[#fc7171] text-white text-[10px] font-bold flex items-center justify-center">
+            <span data-lang-code>RO</span>
+          </span>
+          <span>&copy; <span id="footerYear">2026</span> <span data-i18n="footer_rights">Kamelia Nail Studio. Toate drepturile rezervate.</span></span>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <a id="footerIgLink" href="#" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="hidden w-9 h-9 rounded-full border border-white/15 flex items-center justify-center text-white/75 hover:text-white hover:border-white transition text-xs font-bold">IG</a>
+          <a id="footerTtLink" href="#" target="_blank" rel="noopener noreferrer" aria-label="TikTok" class="hidden w-9 h-9 rounded-full border border-white/15 flex items-center justify-center text-white/75 hover:text-white hover:border-white transition text-xs font-bold">TT</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div id="lightboxModal" class="hidden fixed inset-0 z-50 bg-[#040507]/90 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <button id="lbClose" type="button" aria-label="Close" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 text-white text-xl hover:bg-white/25 transition">&times;</button>
+    <button id="lbPrev" type="button" aria-label="Previous" class="hidden sm:flex items-center justify-center absolute left-4 w-11 h-11 rounded-full bg-white/15 text-white text-xl hover:bg-white/25 transition">&lsaquo;</button>
+    <figure class="max-w-3xl w-full flex flex-col items-center">
+      <img id="lbImg" src="" alt="" class="max-h-[82vh] max-w-full rounded-[12px] object-contain shadow-2xl">
+      <figcaption id="lbCaption" class="mt-3 text-sm text-white/90 text-center"></figcaption>
+    </figure>
+    <button id="lbNext" type="button" aria-label="Next" class="hidden sm:flex items-center justify-center absolute right-4 w-11 h-11 rounded-full bg-white/15 text-white text-xl hover:bg-white/25 transition">&rsaquo;</button>
+  </div>
+
+  <script src="/assets/i18n.js"></script>
+  <script src="/assets/utils.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var I18n = window.KameliaI18n;
+      var U = window.KameliaUtils;
+      var state = {
+        settings: {},
+        turnstileSiteKey: "",
+        phoneRevealed: false,
+        services: [],
+        activeServiceCat: "all",
+        serviceSearch: "",
+        servicesExpanded: false,
+        works: [],
+        worksCat: "all",
+        worksView: "grid",
+        worksCursor: null,
+        worksHasMore: false,
+        worksLoading: false,
+        staff: [],
+        selectedStaffId: null,
+        reviews: [],
+        reviewStats: { total_count: 0, average_rating: 5 },
+        promo: null,
+        lightboxItems: [],
+        lightboxIndex: 0,
+        hcTurnstileId: null,
+      };
+
+      document.getElementById("footerYear").textContent = String(new Date().getFullYear());
+
+      window.addEventListener("scroll", function () {
+        var hdr = document.getElementById("topNav");
+        hdr.classList.toggle("shadow-[0_5px_13px_rgba(0,0,0,0.08)]", window.scrollY > 12);
+      });
+
+      var mobileBtn = document.getElementById("mobileNavBtn");
+      var mobileMenu = document.getElementById("mobileNavMenu");
+      if (mobileBtn && mobileMenu) {
+        mobileBtn.addEventListener("click", function () {
+          var isHidden = mobileMenu.classList.contains("hidden");
+          mobileMenu.classList.toggle("hidden", !isHidden);
+          mobileBtn.setAttribute("aria-expanded", isHidden ? "true" : "false");
+        });
+        mobileMenu.querySelectorAll("a").forEach(function (link) {
+          link.addEventListener("click", function () {
+            mobileMenu.classList.add("hidden");
+            mobileBtn.setAttribute("aria-expanded", "false");
+          });
+        });
+      }
+
+      document.querySelectorAll("[data-nav-sec]").forEach(function (link) {
+        link.addEventListener("click", function () {
+          document.querySelectorAll("[data-nav-sec]").forEach(function (x) { x.classList.remove("active"); });
+          link.classList.add("active");
+        });
+      });
+
+      function maskPhone(phone) {
+        var s = String(phone || "").trim();
+        if (!s) return "";
+        if (s.length <= 7) return s;
+        return s.slice(0, 7) + "******";
+      }
+
+      function renderPhoneBox() {
+        var phone = state.settings.phone || "";
+        var link = document.getElementById("sidebarPhoneLink");
+        var btn = document.getElementById("revealPhoneBtn");
+        if (!phone) {
+          link.textContent = "—";
+          btn.classList.add("hidden");
+          return;
+        }
+        btn.classList.toggle("hidden", state.phoneRevealed);
+        link.textContent = state.phoneRevealed ? phone : maskPhone(phone);
+        link.href = state.phoneRevealed ? "tel:" + phone.replace(/[^+\d]/g, "") : "#";
+      }
+
+      document.getElementById("revealPhoneBtn").addEventListener("click", function () {
+        state.phoneRevealed = true;
+        renderPhoneBox();
+      });
+
+      function renderSettings() {
+        var lang = I18n.getLang();
+        var s = state.settings || {};
+        var addr = s["address_" + lang] || s.address_ro || "Chișinău";
+        var hrs = s["work_hours_" + lang] || s.work_hours_ro || "";
+
+        document.getElementById("heroAddress").textContent = addr;
+        document.getElementById("sidebarAddressText").textContent = addr;
+        document.getElementById("sidebarHoursText").textContent = hrs;
+        document.getElementById("sidebarViberWa").textContent = s.viber_whatsapp || "";
+        document.getElementById("sidebarMapsBtn").href = U.sanitizeUrl(s.maps_url, "#");
+        document.getElementById("footerMapsLink").href = U.sanitizeUrl(s.maps_url, "#");
+        renderPhoneBox();
+
+        var igTop = document.getElementById("topIgBtn");
+        var igFoot = document.getElementById("footerIgLink");
+        if (s.instagram_url) {
+          var safeIg = U.sanitizeUrl(s.instagram_url);
+          igTop.href = safeIg;
+          igFoot.href = safeIg;
+          igTop.classList.remove("hidden");
+          igFoot.classList.remove("hidden");
+        }
+        var ttTop = document.getElementById("topTtBtn");
+        var ttFoot = document.getElementById("footerTtLink");
+        if (s.tiktok_url) {
+          var safeTt = U.sanitizeUrl(s.tiktok_url);
+          ttTop.href = safeTt;
+          ttFoot.href = safeTt;
+          ttTop.classList.remove("hidden");
+          ttFoot.classList.remove("hidden");
+        }
+      }
+
+      document.getElementById("topShareBtn").addEventListener("click", async function () {
+        if (navigator.share) {
+          try { await navigator.share({ title: "Kamelia Nail Studio", url: window.location.href }); return; } catch (_) {}
+        }
+        navigator.clipboard?.writeText(window.location.href);
+      });
+
+      function updateMosaicImages() {
+        var urls = (state.works || []).slice(0, 3).map(function (w) {
+          return U.sanitizeUrl(w.image_url, "/assets/hero-manicure.svg");
+        });
+        while (urls.length < 3) urls.push("/assets/hero-manicure.svg");
+        ["mosaicImg1", "mosaicImg2", "mosaicImg3"].forEach(function (id, idx) {
+          var img = document.getElementById(id);
+          if (img) {
+            img.src = urls[idx];
+            img.onclick = function () {
+              if (state.works.length > 0) {
+                openLightbox(
+                  state.works.map(function (w) {
+                    return { url: U.sanitizeUrl(w.image_url), caption: (w.title ? w.title + " — " : "") + (w.staff_name || "") };
+                  }),
+                  Math.min(idx, state.works.length - 1)
+                );
+              }
+            };
+          }
+        });
+      }
+
+      function renderPromo() {
+        var sec = document.getElementById("promoSection");
+        var p = state.promo;
+        if (!p) {
+          sec.classList.add("hidden");
+          return;
+        }
+        sec.classList.remove("hidden");
+        var lang = I18n.getLang();
+        var title = I18n.pick(p, "title");
+        var desc = I18n.pick(p, "description");
+
+        document.getElementById("promoTypePill").textContent =
+          p.type === "contest" ? I18n.t("promo_pill_contest", lang) : I18n.t("promo_pill_offer", lang);
+        document.getElementById("promoHomeTitle").textContent = title;
+        document.getElementById("promoHomeDesc").textContent = desc;
+
+        var imgEl = document.getElementById("promoHomeImg");
+        imgEl.src = U.sanitizeUrl(p.image_url, "/assets/hero-manicure.svg");
+        imgEl.alt = title;
+
+        var discEl = document.getElementById("promoHomeDiscount");
+        if (p.discount_text) {
+          discEl.textContent = p.discount_text;
+          discEl.classList.remove("hidden");
+        } else {
+          discEl.classList.add("hidden");
+        }
+
+        var contestForm = document.getElementById("homeContestForm");
+        var offerBox = document.getElementById("homeOfferBox");
+        if (p.type === "contest") {
+          contestForm.classList.remove("hidden");
+          offerBox.classList.add("hidden");
+          offerBox.classList.remove("flex");
+          if (state.turnstileSiteKey && state.hcTurnstileId === null) {
+            U.mountTurnstile(document.getElementById("hcTurnstile"), state.turnstileSiteKey, "contest")
+              .then(function (wid) { state.hcTurnstileId = wid; });
+          }
+        } else {
+          contestForm.classList.add("hidden");
+          offerBox.classList.remove("hidden");
+          offerBox.classList.add("flex");
+          var codeWrap = document.getElementById("homeOfferCodeWrap");
+          if (p.promo_code) {
+            document.getElementById("homeOfferCode").textContent = p.promo_code;
+            codeWrap.classList.remove("hidden");
+          } else {
+            codeWrap.classList.add("hidden");
+          }
+        }
+
+        var shareUrl = window.location.origin + "/oferta/" + encodeURIComponent(p.slug);
+        document.getElementById("promoOpenLink").href = shareUrl;
+        var dlBtn = document.getElementById("promoDownloadImg");
+        if (p.image_url) {
+          dlBtn.href = U.sanitizeUrl(p.image_url);
+          dlBtn.classList.remove("hidden");
+        } else {
+          dlBtn.classList.add("hidden");
+        }
+
+        var hcMsg = document.getElementById("hcMsg");
+        if (hcMsg && hcMsg.dataset.msgKey && !hcMsg.classList.contains("hidden")) {
+          hcMsg.textContent = I18n.t(hcMsg.dataset.msgKey);
+        }
+      }
+
+      function tickHomePromoCountdown() {
+        var p = state.promo;
+        if (!p) return;
+        var endMs = Date.parse(String(p.ends_at).replace(" ", "T") + "Z");
+        var diff = Math.max(0, Math.floor((endMs - Date.now()) / 1000));
+        document.getElementById("hpDays").textContent = String(Math.floor(diff / 86400)).padStart(2, "0");
+        document.getElementById("hpHours").textContent = String(Math.floor((diff % 86400) / 3600)).padStart(2, "0");
+        document.getElementById("hpMins").textContent = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
+        document.getElementById("hpSecs").textContent = String(diff % 60).padStart(2, "0");
+      }
+
+      function renderServices() {
+        var grid = document.getElementById("servicesGrid");
+        var cat = state.activeServiceCat;
+        var q = state.serviceSearch.trim().toLowerCase();
+
+        var filtered = state.services.filter(function (item) {
+          if (cat !== "all" && item.category !== cat) return false;
+          if (!q) return true;
+          var name = I18n.pick(item, "name").toLowerCase();
+          var desc = I18n.pick(item, "description").toLowerCase();
+          return name.includes(q) || desc.includes(q);
+        });
+
+        document.querySelectorAll(".service-tab").forEach(function (btn) {
+          var isOn = btn.getAttribute("data-service-cat") === cat;
+          btn.className = isOn
+            ? "service-tab shrink-0 px-4 py-2 rounded-[8px] text-[13px] font-semibold bg-[#2d394c] text-white transition"
+            : "service-tab shrink-0 px-4 py-2 rounded-[8px] text-[13px] font-semibold bg-[#f6f6f6] text-[#2d394c] hover:bg-[#eaebed] transition";
+        });
+
+        var expandWrap = document.getElementById("servicesExpandWrap");
+        var expandBtn = document.getElementById("servicesExpandBtn");
+        var limit = state.servicesExpanded ? filtered.length : 6;
+        var visible = filtered.slice(0, limit);
+
+        if (filtered.length > 6) {
+          expandWrap.classList.remove("hidden");
+          expandBtn.textContent = state.servicesExpanded
+            ? I18n.t("services_hide")
+            : I18n.t("services_show_all") + " (" + filtered.length + ")";
+        } else {
+          expandWrap.classList.add("hidden");
+        }
+
+        if (visible.length === 0) {
+          grid.innerHTML =
+            '<div class="p-6 rounded-[8px] border border-[#f6f6f6] bg-[#fafafa] text-center text-[13px] text-[#2d394c]/60">' +
+            U.escapeHtml(I18n.t("services_empty")) +
+            "</div>";
+          return;
+        }
+
+        grid.innerHTML = visible
+          .map(function (svc) {
+            var name = I18n.pick(svc, "name");
+            var desc = I18n.pick(svc, "description");
+            var catLabel = I18n.t("cat_" + svc.category);
+            return (
+              '<div class="border border-[#eaebed] hover:border-[#00be91]/50 rounded-[6px] p-3.5 sm:p-4 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">' +
+              '  <div class="space-y-1 min-w-0">' +
+              '    <div class="flex flex-wrap items-center gap-2">' +
+              '      <span class="px-2 py-0.5 rounded bg-[#f6f6f6] text-[11px] font-semibold text-[#2d394c]/70">' + U.escapeHtml(catLabel) + "</span>" +
+              '      <span class="text-[11px] text-[#2d394c]/50">' + U.escapeHtml(I18n.t("service_women_tag")) + "</span>" +
+              "    </div>" +
+              '    <div class="text-[15px] font-bold text-[#2d394c]">' + U.escapeHtml(name) + "</div>" +
+              (desc ? '<div class="text-[12px] text-[#2d394c]/65">' + U.escapeHtml(desc) + "</div>" : "") +
+              '    <div class="inline-flex items-center gap-1.5 text-[12px] text-[#2d394c]/55 pt-0.5">' +
+              '      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' +
+              '      <span>' + U.escapeHtml(svc.duration_min) + " " + U.escapeHtml(I18n.t("duration_min")) + "</span>" +
+              "    </div>" +
+              "  </div>" +
+              '  <div class="flex items-center justify-between sm:justify-end gap-4 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#f6f6f6]">' +
+              '    <div class="text-[16px] font-bold text-[#2d394c]">' +
+              U.escapeHtml(svc.price_mdl) + ' <span class="text-[12px] font-semibold text-[#2d394c]/60">' + U.escapeHtml(I18n.t("currency_mdl")) + "</span>" +
+              "    </div>" +
+              '    <a href="#booking" class="px-4 py-2 rounded-[8px] bg-[#2d394c] sm:bg-[#00be91] hover:opacity-90 text-white text-[12px] font-semibold transition">' +
+              U.escapeHtml(I18n.t("service_book_btn")) +
+              "</a>" +
+              "  </div>" +
+              "</div>"
+            );
+          })
+          .join("");
+      }
+
+      document.getElementById("serviceSearchInput").addEventListener("input", function () {
+        state.serviceSearch = this.value || "";
+        renderServices();
+      });
+
+      document.getElementById("servicesExpandBtn").addEventListener("click", function () {
+        state.servicesExpanded = !state.servicesExpanded;
+        renderServices();
+      });
+
+      function renderTeamShowcase() {
+        var box = document.getElementById("teamShowcase");
+        if (!state.staff || state.staff.length === 0) {
+          box.innerHTML = '<div class="col-span-full text-[13px] text-[#2d394c]/60">' + U.escapeHtml(I18n.t("booking_empty")) + "</div>";
+          return;
+        }
+        box.innerHTML = state.staff
+          .map(function (m) {
+            var initials = String(m.name || "K").trim().slice(0, 2).toUpperCase();
+            var roleLbl = m.role === "owner" ? I18n.t("team_owner") : I18n.t("team_staff");
+            return (
+              '<button type="button" data-pick-staff="' + m.id + '" class="shrink-0 w-28 sm:w-auto flex flex-col items-center text-center group focus:outline-none">' +
+              '  <div class="w-[88px] h-[88px] sm:w-[104px] sm:h-[104px] rounded-full bg-[#00be91]/15 border-2 border-[#00be91]/30 flex items-center justify-center text-[24px] font-bold text-[#00be91] group-hover:scale-105 group-hover:bg-[#00be91] group-hover:text-white transition">' +
+              U.escapeHtml(initials) +
+              "  </div>" +
+              '  <div class="mt-2.5 text-[14px] font-bold text-[#2d394c] group-hover:text-[#00be91] transition">' + U.escapeHtml(m.name) + "</div>" +
+              '  <div class="text-[11px] text-[#2d394c]/55">' + U.escapeHtml(roleLbl) + "</div>" +
+              "</button>"
+            );
+          })
+          .join("");
+
+        box.querySelectorAll("[data-pick-staff]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.selectedStaffId = Number(btn.getAttribute("data-pick-staff"));
+            renderBooking();
+            document.getElementById("booking")?.scrollIntoView({ behavior: "smooth" });
+          });
+        });
+      }
+
+      function renderWorks() {
+        var grid = document.getElementById("worksGrid");
+        document.getElementById("worksCountLabel").textContent =
+          String(state.works.length) + " " + I18n.t("gallery_results_word");
+
+        document.querySelectorAll(".work-tab").forEach(function (btn) {
+          var isOn = btn.getAttribute("data-work-cat") === state.worksCat;
+          btn.className = isOn
+            ? "work-tab shrink-0 px-3.5 py-1.5 rounded-[8px] text-[12px] font-semibold bg-[#00be91] text-white transition"
+            : "work-tab shrink-0 px-3.5 py-1.5 rounded-[8px] text-[12px] font-semibold bg-white border border-[#eaebed] text-[#2d394c] hover:border-[#00be91] transition";
+        });
+
+        var isList = state.worksView === "list";
+        document.getElementById("viewGridBtn").className =
+          "p-2 rounded-[8px] border bg-white " + (!isList ? "border-[#00be91] text-[#00be91]" : "border-[#eaebed] text-[#2d394c]/50");
+        document.getElementById("viewListBtn").className =
+          "p-2 rounded-[8px] border bg-white " + (isList ? "border-[#00be91] text-[#00be91]" : "border-[#eaebed] text-[#2d394c]/50");
+
+        grid.className = isList ? "space-y-3" : "grid grid-cols-2 sm:grid-cols-3 gap-4";
+        document.getElementById("worksLoadMoreWrap").classList.toggle("hidden", !state.worksHasMore);
+
+        if (state.works.length === 0) {
+          grid.innerHTML =
+            '<div class="col-span-full p-8 rounded-[12px] border border-[#eaebed] text-center text-[13px] text-[#2d394c]/60">' +
+            U.escapeHtml(I18n.t("gallery_empty")) +
+            "</div>";
+          return;
+        }
+
+        grid.innerHTML = state.works
+          .map(function (w, idx) {
+            var safeUrl = U.sanitizeUrl(w.image_url, "/assets/hero-manicure.svg");
+            var catLabel = I18n.t("cat_" + w.category);
+            var title = w.title || catLabel;
+            if (isList) {
+              return (
+                '<div class="rounded-[12px] border border-[#eaebed] bg-white p-3 flex items-center justify-between gap-4">' +
+                '  <div class="flex items-center gap-3.5 min-w-0">' +
+                '    <button type="button" data-lb-idx="' + idx + '" class="w-24 h-20 rounded-[8px] overflow-hidden shrink-0 bg-[#f6f6f6]">' +
+                '      <img src="' + U.escapeHtml(safeUrl) + '" alt="' + U.escapeHtml(title) + '" loading="lazy" class="w-full h-full object-cover">' +
+                "    </button>" +
+                '    <div class="min-w-0">' +
+                '      <div class="inline-flex items-center gap-1.5 mb-1">' +
+                '        <span class="px-2 py-0.5 rounded bg-[#00be91]/15 text-[#00be91] text-[10px] font-bold uppercase">' + U.escapeHtml(catLabel) + "</span>" +
+                '        <span class="px-2 py-0.5 rounded bg-[#2d394c] text-white text-[10px] font-semibold">' + U.escapeHtml(w.staff_name || "Kamelia") + "</span>" +
+                "      </div>" +
+                '      <div class="text-[14px] font-bold text-[#040507] truncate">' + U.escapeHtml(title) + "</div>" +
+                "    </div>" +
+                "  </div>" +
+                '  <a href="#booking" class="shrink-0 px-3.5 py-2 rounded-[8px] bg-[#00be91] text-white text-[12px] font-semibold">' +
+                U.escapeHtml(I18n.t("cta_book")) +
+                "</a>" +
+                "</div>"
+              );
+            }
+
+            return (
+              '<button type="button" data-lb-idx="' + idx + '" class="group rounded-[12px] border border-[#eaebed] bg-white overflow-hidden text-left hover:border-[#00be91]/50 transition focus:outline-none">' +
+              '  <div class="relative aspect-[4/3] overflow-hidden bg-[#f6f6f6]">' +
+              '    <img src="' + U.escapeHtml(safeUrl) + '" alt="' + U.escapeHtml(title) + '" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">' +
+              '    <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-[8px] bg-[#00be91]/90 text-white text-[10px] font-bold">' + U.escapeHtml(catLabel) + "</span>" +
+              (w.staff_name ? '<span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-[8px] bg-[#2d394c]/90 text-white text-[10px] font-semibold">' + U.escapeHtml(w.staff_name) + "</span>" : "") +
+              '    <div class="absolute inset-x-0 bottom-0 p-2.5 stilio-dir-overlay flex items-center justify-end text-white text-[11px] font-semibold">' +
+              '      <span class="text-[#00be91] mr-1">★</span> 5.0' +
+              "    </div>" +
+              "  </div>" +
+              '  <div class="p-3">' +
+              '    <div class="text-[13px] font-semibold text-[#040507] truncate">' + U.escapeHtml(title) + "</div>" +
+              '    <div class="text-[11px] text-[#040507]/50 truncate mt-0.5">' + U.escapeHtml((w.staff_name ? I18n.t("gallery_by") + ": " + w.staff_name : "Chișinău")) + "</div>" +
+              "  </div>" +
+              "</button>"
+            );
+          })
+          .join("");
+
+        grid.querySelectorAll("[data-lb-idx]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            openLightbox(
+              state.works.map(function (w) {
+                return { url: U.sanitizeUrl(w.image_url), caption: (w.title ? w.title + " — " : "") + (w.staff_name || "") };
+              }),
+              Number(btn.getAttribute("data-lb-idx"))
+            );
+          });
+        });
+      }
+
+      document.getElementById("viewGridBtn").addEventListener("click", function () {
+        state.worksView = "grid";
+        renderWorks();
+      });
+      document.getElementById("viewListBtn").addEventListener("click", function () {
+        state.worksView = "list";
+        renderWorks();
+      });
+
+      async function loadWorks(reset) {
+        if (state.worksLoading) return;
+        state.worksLoading = true;
+        var loadBtn = document.getElementById("worksLoadMoreBtn");
+        loadBtn.disabled = true;
+        loadBtn.textContent = I18n.t("gallery_loading");
+
+        try {
+          var qs = new URLSearchParams({ limit: "24" });
+          if (state.worksCat !== "all") qs.set("category", state.worksCat);
+          if (!reset && state.worksCursor) qs.set("cursor", state.worksCursor);
+
+          var data = await U.apiFetch("/api/works?" + qs.toString());
+          var incoming = data.works || [];
+          state.works = reset ? incoming : state.works.concat(incoming);
+          state.worksCursor = data.next_cursor || null;
+          state.worksHasMore = Boolean(data.has_more);
+          renderWorks();
+          if (reset && state.worksCat === "all") updateMosaicImages();
+        } catch (_) {
+          if (reset) {
+            state.works = [];
+            state.worksHasMore = false;
+            renderWorks();
+            updateMosaicImages();
+          }
+        } finally {
+          state.worksLoading = false;
+          loadBtn.disabled = false;
+          loadBtn.textContent = I18n.t("gallery_load_more");
+        }
+      }
+
+      function ensureCalScript(onReady) {
+        if (window.Cal && window.Cal.loaded) { onReady(); return; }
+        (function (C, A, L) {
+          var p = function (a, ar) { a.q.push(ar); };
+          var d = C.document;
+          C.Cal = C.Cal || function () {
+            var cal = C.Cal;
+            var ar = arguments;
+            if (!cal.loaded) {
+              cal.ns = {};
+              cal.q = cal.q || [];
+              var s = d.createElement("script");
+              s.src = A;
+              s.async = true;
+              d.head.appendChild(s);
+              cal.loaded = true;
+            }
+            if (ar[0] === L) {
+              var api = function () { p(api, arguments); };
+              var namespace = ar[1];
+              api.q = api.q || [];
+              if (typeof namespace === "string") {
+                cal.ns[namespace] = cal.ns[namespace] || api;
+                p(cal.ns[namespace], ar);
+                p(cal, ["initNamespace", namespace]);
+              } else { p(cal, ar); }
+              return;
+            }
+            p(cal, ar);
+          };
+        })(window, "https://app.cal.com/embed/embed.js", "init");
+        onReady();
+      }
+
+      function renderBooking() {
+        var selector = document.getElementById("staffSelector");
+        var box = document.getElementById("calEmbedBox");
+
+        if (!state.staff || state.staff.length === 0) {
+          selector.innerHTML = "";
+          box.innerHTML = '<div class="p-8 text-[13px] text-[#2d394c]/60 text-center">' + U.escapeHtml(I18n.t("booking_empty")) + "</div>";
+          return;
+        }
+
+        if (!state.selectedStaffId || !state.staff.some(function (s) { return s.id === state.selectedStaffId; })) {
+          state.selectedStaffId = state.staff[0].id;
+        }
+
+        selector.innerHTML = state.staff
+          .map(function (member) {
+            var active = member.id === state.selectedStaffId;
+            return (
+              '<button type="button" data-staff-id="' + member.id + '" class="px-4 py-2 rounded-[8px] text-[13px] font-semibold transition ' +
+              (active ? "bg-[#00be91] text-white" : "bg-[#f6f6f6] text-[#2d394c] hover:bg-[#eaebed]") +
+              '">' + U.escapeHtml(member.name) + "</button>"
+            );
+          })
+          .join("");
+
+        selector.querySelectorAll("[data-staff-id]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.selectedStaffId = Number(btn.getAttribute("data-staff-id"));
+            renderBooking();
+          });
+        });
+
+        var current = state.staff.find(function (m) { return m.id === state.selectedStaffId; });
+        if (!current || !current.cal_link) {
+          box.innerHTML = '<div class="p-8 text-[13px] text-[#2d394c]/60 text-center max-w-md">' + U.escapeHtml(I18n.t("booking_no_cal")) + "</div>";
+          return;
+        }
+
+        var lang = I18n.getLang();
+        var cleanCalSlug = String(current.cal_link).replace(/^https?:\/\/(app\.)?cal\.com\//i, "").replace(/^\/+/, "");
+        var ns = "kamelia_" + current.id + "_" + lang;
+        var calExternalUrl = "https://cal.com/" + encodeURI(cleanCalSlug) + "?locale=" + encodeURIComponent(lang);
+
+        box.innerHTML =
+          '<div id="cal-mount" class="w-full min-h-[520px] flex flex-col items-center justify-center p-6 text-center">' +
+          '  <p class="text-[13px] font-semibold text-[#2d394c]/70 mb-3">' + U.escapeHtml(current.name) + " · Cal.com (" + U.escapeHtml(lang.toUpperCase()) + ")</p>" +
+          '  <a href="' + U.escapeHtml(calExternalUrl) + '" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-[8px] bg-[#00be91] text-white text-[13px] font-semibold">' + U.escapeHtml(I18n.t("cta_book")) + " (Cal.com)</a>" +
+          "</div>";
+
+        ensureCalScript(function () {
+          try {
+            window.Cal("init", ns, { origin: "https://app.cal.com" });
+            window.Cal.ns[ns]("inline", {
+              elementOrSelector: "#cal-mount",
+              calLink: cleanCalSlug,
+              layout: "month_view",
+              config: { theme: "light", locale: lang },
+            });
+            window.Cal.ns[ns]("ui", {
+              theme: "light",
+              styles: { branding: { brandColor: "#00be91" } },
+              hideEventTypeDetails: false,
+            });
+          } catch (_) {}
+        });
+      }
+
+      function renderReviews() {
+        var grid = document.getElementById("reviewsGrid");
+        var avg = String(state.reviewStats.average_rating || 5);
+        var total = String(state.reviewStats.total_count || state.reviews.length);
+
+        document.getElementById("heroRatingVal").textContent = avg;
+        document.getElementById("heroReviewCount").textContent = total;
+        document.getElementById("reviewsSummary").innerHTML =
+          '<span class="text-[#ffda44] mr-1">★</span>' + U.escapeHtml(avg) + " · " + U.escapeHtml(total) + " " + U.escapeHtml(I18n.t("reviews_count_label"));
+
+        if (!state.reviews || state.reviews.length === 0) {
+          grid.innerHTML = '<div class="p-6 rounded-[12px] border border-[#2d394c]/10 text-[13px] text-[#2d394c]/60 text-center">' + U.escapeHtml(I18n.t("reviews_empty")) + "</div>";
+          return;
+        }
+
+        grid.innerHTML = state.reviews
+          .map(function (r) {
+            var stars = "★".repeat(Math.max(1, Math.min(5, Number(r.rating || 5))));
+            var initial = String(r.client_name || "C").trim().slice(0, 1).toUpperCase();
+            return (
+              '<article class="stilio-card p-4 sm:p-5 flex items-start justify-between gap-4">' +
+              '  <div class="flex items-start gap-3.5 min-w-0">' +
+              '    <div class="w-11 h-11 rounded-full bg-[#f6f6f6] text-[#2d394c] font-bold text-sm flex items-center justify-center shrink-0">' + U.escapeHtml(initial) + "</div>" +
+              '    <div class="min-w-0">' +
+              '      <div class="flex flex-wrap items-center gap-2">' +
+              '        <span class="text-[14px] font-bold text-[#2d394c]">' + U.escapeHtml(r.client_name) + "</span>" +
+              (r.staff_name ? '<span class="px-2 py-0.5 rounded bg-[#f6f6f6] text-[11px] font-semibold text-[#2d394c]/70">' + U.escapeHtml(r.staff_name) + "</span>" : "") +
+              "      </div>" +
+              '      <div class="text-[#ffda44] text-sm tracking-wider my-0.5">' + stars + "</div>" +
+              '      <p class="text-[13px] text-[#2d394c]/80 leading-relaxed">' + U.escapeHtml(r.comment) + "</p>" +
+              "    </div>" +
+              "  </div>" +
+              (r.image_url
+                ? '<button type="button" data-rev-img="' + U.escapeHtml(U.sanitizeUrl(r.image_url)) + '" data-rev-cap="' + U.escapeHtml(r.client_name) + '" class="w-14 h-14 rounded-[8px] overflow-hidden border border-[#eaebed] shrink-0"><img src="' + U.escapeHtml(U.sanitizeUrl(r.image_url)) + '" alt="" loading="lazy" class="w-full h-full object-cover"></button>'
+                : "") +
+              "</article>"
+            );
+          })
+          .join("");
+
+        grid.querySelectorAll("[data-rev-img]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            openLightbox([{ url: btn.getAttribute("data-rev-img"), caption: btn.getAttribute("data-rev-cap") }], 0);
+          });
+        });
+      }
+
+      function openLightbox(items, idx) {
+        if (!items || items.length === 0) return;
+        state.lightboxItems = items;
+        state.lightboxIndex = Math.max(0, Math.min(idx || 0, items.length - 1));
+        updateLightbox();
+        document.getElementById("lightboxModal").classList.remove("hidden");
+      }
+
+      function updateLightbox() {
+        var item = state.lightboxItems[state.lightboxIndex];
+        if (!item) return;
+        document.getElementById("lbImg").src = item.url;
+        document.getElementById("lbCaption").textContent = item.caption || "";
+        var multi = state.lightboxItems.length > 1;
+        document.getElementById("lbPrev").classList.toggle("hidden", !multi);
+        document.getElementById("lbNext").classList.toggle("hidden", !multi);
+      }
+
+      function closeLightbox() {
+        document.getElementById("lightboxModal").classList.add("hidden");
+        document.getElementById("lbImg").src = "";
+      }
+
+      document.getElementById("lbClose").addEventListener("click", closeLightbox);
+      document.getElementById("lightboxModal").addEventListener("click", function (e) {
+        if (e.target === this) closeLightbox();
+      });
+      document.getElementById("lbPrev").addEventListener("click", function () {
+        state.lightboxIndex = (state.lightboxIndex - 1 + state.lightboxItems.length) % state.lightboxItems.length;
+        updateLightbox();
+      });
+      document.getElementById("lbNext").addEventListener("click", function () {
+        state.lightboxIndex = (state.lightboxIndex + 1) % state.lightboxItems.length;
+        updateLightbox();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeLightbox();
+      });
+
+      document.querySelectorAll(".service-tab").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.activeServiceCat = btn.getAttribute("data-service-cat");
+          renderServices();
+        });
+      });
+
+      document.querySelectorAll(".work-tab").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.worksCat = btn.getAttribute("data-work-cat");
+          state.worksCursor = null;
+          loadWorks(true);
+        });
+      });
+
+      document.getElementById("worksLoadMoreBtn").addEventListener("click", function () {
+        loadWorks(false);
+      });
+
+      document.getElementById("homeContestForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        if (!state.promo) return;
+        var submitBtn = document.getElementById("hcSubmit");
+        var msgEl = document.getElementById("hcMsg");
+        var tsToken = this.querySelector("[name='cf-turnstile-response']")?.value || "";
+        submitBtn.disabled = true;
+        submitBtn.textContent = I18n.t("promo_submitting");
+        msgEl.className = "text-xs font-semibold hidden";
+
+        try {
+          await U.apiFetch("/api/promotions", {
+            method: "POST",
+            json: {
+              action: "enter",
+              promotion_id: state.promo.id,
+              client_name: document.getElementById("hcName").value,
+              client_contact: document.getElementById("hcContact").value,
+              client_lang: I18n.getLang(),
+              "cf-turnstile-response": tsToken,
+            },
+          });
+          msgEl.dataset.msgKey = "promo_success";
+          msgEl.className = "text-xs font-semibold text-[#00be91]";
+          msgEl.textContent = I18n.t("promo_success");
+          this.reset();
+        } catch (err) {
+          msgEl.className = "text-xs font-semibold text-[#e02424]";
+          if (err.status === 409) {
+            msgEl.dataset.msgKey = "promo_duplicate";
+            msgEl.textContent = I18n.t("promo_duplicate");
+          } else {
+            msgEl.dataset.msgKey = err.message ? "" : "promo_error";
+            msgEl.textContent = err.message || I18n.t("promo_error");
+          }
+        } finally {
+          if (state.hcTurnstileId !== null && window.turnstile) {
+            window.turnstile.reset(state.hcTurnstileId);
+          }
+          submitBtn.disabled = false;
+          submitBtn.textContent = I18n.t("promo_submit");
+        }
+      });
+
+      document.getElementById("promoShareBtn").addEventListener("click", async function () {
+        if (!state.promo) return;
+        var url = window.location.origin + "/oferta/" + encodeURIComponent(state.promo.slug);
+        if (navigator.share) {
+          try { await navigator.share({ title: I18n.pick(state.promo, "title"), url: url }); return; } catch (_) {}
+        }
+        navigator.clipboard?.writeText(url);
+        this.textContent = I18n.t("promo_copied");
+        var self = this;
+        setTimeout(function () { self.textContent = I18n.t("promo_share"); }, 1600);
+      });
+
+      document.getElementById("promoCopyBtn").addEventListener("click", function () {
+        if (!state.promo) return;
+        navigator.clipboard?.writeText(window.location.origin + "/oferta/" + encodeURIComponent(state.promo.slug));
+        this.textContent = I18n.t("promo_copied");
+        var self = this;
+        setTimeout(function () { self.textContent = I18n.t("promo_copy_link"); }, 1600);
+      });
+
+      window.addEventListener("kamelia:langchange", function () {
+        renderSettings();
+        renderPromo();
+        renderServices();
+        renderTeamShowcase();
+        renderWorks();
+        renderBooking();
+        renderReviews();
+      });
+
+      async function bootstrap() {
+        I18n.initSwitcher();
+        var results = await Promise.allSettled([
+          U.apiFetch("/api/settings"),
+          U.apiFetch("/api/services"),
+          U.apiFetch("/api/staff?public=1"),
+          U.apiFetch("/api/reviews?limit=12"),
+          U.apiFetch("/api/promotions"),
+          loadWorks(true),
+        ]);
+
+        if (results[0].status === "fulfilled" && results[0].value) {
+          state.settings = results[0].value.settings || {};
+          state.turnstileSiteKey = results[0].value.turnstile_site_key || "";
+        }
+        if (results[1].status === "fulfilled" && results[1].value) {
+          state.services = results[1].value.services || [];
+        }
+        if (results[2].status === "fulfilled" && results[2].value) {
+          state.staff = results[2].value.staff || [];
+        }
+        if (results[3].status === "fulfilled" && results[3].value) {
+          state.reviews = results[3].value.reviews || [];
+          state.reviewStats = results[3].value.stats || state.reviewStats;
+        }
+        if (results[4].status === "fulfilled" && results[4].value) {
+          state.promo = results[4].value.promotion || null;
+        }
+
+        renderSettings();
+        renderPromo();
+        tickHomePromoCountdown();
+        window.setInterval(tickHomePromoCountdown, 1000);
+        renderServices();
+        renderTeamShowcase();
+        renderBooking();
+        renderReviews();
+      }
+
+      bootstrap();
+    })();
+  </script>
+</body>
+</html>

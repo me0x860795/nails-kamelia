@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <linearGradient id="bgMint" x1="0" y1="0" x2="800" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f3fbf8"/>
+      <stop offset="0.55" stop-color="#e3f5ef"/>
+      <stop offset="1" stop-color="#d2eee4"/>
+    </linearGradient>
+    <linearGradient id="nailMint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.55" stop-color="#f6e0e4"/>
+      <stop offset="1" stop-color="#ebbcc5"/>
+    </linearGradient>
+    <linearGradient id="handSkin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6dacd"/>
+      <stop offset="1" stop-color="#e3baa8"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#bgMint)"/>
+  <circle cx="670" cy="110" r="145" fill="#00be91" fill-opacity="0.12"/>
+  <circle cx="110" cy="520" r="165" fill="#2d394c" fill-opacity="0.06"/>
+
+  <!-- Clean modern studio card pedestal -->
+  <rect x="130" y="75" width="540" height="450" rx="24" fill="#ffffff" stroke="#d8ece4" stroke-width="2"/>
+  <rect x="165" y="110" width="470" height="310" rx="18" fill="#f8fbfa"/>
+
+  <!-- Modern clean hands & manicured almond nails -->
+  <g transform="translate(245, 130)">
+    <rect x="18" y="88" width="46" height="196" rx="23" fill="url(#handSkin)"/>
+    <path d="M24 94C24 68 41 52 41 52C41 52 58 68 58 94C58 109 50 116 41 116C32 116 24 109 24 94Z" fill="url(#nailMint)" stroke="#ffffff" stroke-width="2"/>
+    <path d="M31 74C36 65 46 65 51 74" stroke="#00be91" stroke-width="2.5" stroke-linecap="round"/>
+
+    <rect x="92" y="48" width="50" height="236" rx="25" fill="url(#handSkin)"/>
+    <path d="M98 54C98 25 117 7 117 7C117 7 136 25 136 54C136 70 128 78 117 78C106 78 98 70 98 54Z" fill="url(#nailMint)" stroke="#ffffff" stroke-width="2"/>
+    <path d="M106 32C112 22 122 22 128 32" stroke="#00be91" stroke-width="2.8" stroke-linecap="round"/>
+
+    <rect x="170" y="72" width="48" height="212" rx="24" fill="url(#handSkin)"/>
+    <path d="M176 78C176 51 194 35 194 35C194 35 212 51 212 78C212 94 204 101 194 101C184 101 176 94 176 78Z" fill="url(#nailMint)" stroke="#ffffff" stroke-width="2"/>
+    <path d="M184 57C189 48 199 48 204 57" stroke="#00be91" stroke-width="2.5" stroke-linecap="round"/>
+
+    <rect x="242" y="114" width="42" height="170" rx="21" fill="url(#handSkin)"/>
+    <path d="M247 120C247 97 263 83 263 83C263 83 279 97 279 120C279 133 272 140 263 140C254 140 247 133 247 120Z" fill="url(#nailMint)" stroke="#ffffff" stroke-width="2"/>
+  </g>
+
+  <text x="400" y="466" text-anchor="middle" fill="#2d394c" font-family="Open Sans, Arial, sans-serif" font-weight="700" font-size="24" letter-spacing="4">KAMELIA STUDIO</text>
+  <text x="400" y="494" text-anchor="middle" fill="#00be91" font-family="Open Sans, Arial, sans-serif" font-weight="600" font-size="13" letter-spacing="3">MANICHIURĂ · ALUNGIRE · PEDICHIURĂ</text>
+</svg>

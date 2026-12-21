@@ -1,0 +1,468 @@
+(function (window) {
+  "use strict";
+
+  var SUPPORTED = ["ro", "ru", "en"];
+  var STORAGE_KEY = "kamelia_lang";
+
+  var DICT = {
+    ro: {
+      page_title_home: "Kamelia Nail Studio — Manichiură, Alungire & Pedichiură în Chișinău",
+      page_title_review: "Lasă recenzie — Kamelia Nail Studio",
+      nav_about: "Despre",
+      nav_services: "Servicii",
+      nav_gallery: "Lucrări",
+      nav_team: "Echipa",
+      nav_booking: "Programare",
+      nav_reviews: "Recenzii",
+      nav_contact: "Contacte",
+      nav_admin: "Logare salon",
+      cta_book: "Programează-te",
+      badge_partner: "PARTENER",
+      badge_studio: "Chișinău · Studio Oficial",
+      pay_card: "Card & terminal",
+      pay_cash: "Bani cash",
+      gallery_view_all: "Vezi toate pozele",
+      about_title: "Despre noi",
+      about_body:
+        "Kamelia Nail Studio este un salon specializat în manichiură combinată și arhitecturală, alungire cu gel și pedichiură estetică în Chișinău. Lucrăm cu sterilizare medicală la autoclav, instrumente sigilate individual pentru fiecare clientă și materiale hypoalergenice premium.",
+      about_more: "Afișați mai multe",
+      about_less: "Ascunde",
+      sidebar_contacts: "Contacte",
+      sidebar_show_phone: "Arată",
+      sidebar_hours: "Program de lucru",
+      sidebar_request_maps: "Deschide în Google Maps",
+      sidebar_leave_review: "Lasă recenzie",
+      promo_pill_contest: "CONCURS ACTIV",
+      promo_pill_offer: "OFERTĂ BOMBĂ",
+      promo_ends_in: "Expiră în",
+      promo_days: "Z",
+      promo_hours: "O",
+      promo_mins: "M",
+      promo_secs: "S",
+      promo_enter_title: "Înscrie-te în 10 secunde",
+      promo_name_ph: "Numele tău",
+      promo_contact_ph: "Telefon sau @instagram",
+      promo_submit: "Participă acum",
+      promo_submitting: "Se trimite...",
+      promo_success: "Ești înscrisă la concurs! Mult succes!",
+      promo_duplicate: "Acest contact este deja înscris.",
+      promo_error: "Verifică datele și încearcă din nou.",
+      promo_book_offer: "Programează-te cu reducere",
+      promo_code_label: "Cod promoțional",
+      promo_share: "Distribuie",
+      promo_copy_link: "Copiază link",
+      promo_download: "Descarcă foto",
+      promo_view_page: "Deschide oferta",
+      promo_copied: "Copiat!",
+      services_title: "Servicii",
+      services_search_ph: "Caută servicii...",
+      cat_all: "Toate serviciile",
+      cat_manichiura: "Manichiură",
+      cat_alungire: "Alungire",
+      cat_pedichiura: "Pedichiură",
+      cat_design: "Design",
+      service_women_tag: "Doar pentru Femei",
+      duration_min: "min",
+      currency_mdl: "MDL",
+      services_empty: "Nu au fost găsite servicii conform filtrului ales.",
+      service_book_btn: "Programează-te",
+      services_show_all: "Vezi toate serviciile",
+      services_hide: "Ascunde",
+      team_title: "Echipa",
+      team_owner: "Fondator & Top Meșter",
+      team_staff: "Meșter Manichiură",
+      gallery_title: "Lucrări recente",
+      gallery_results_word: "rezultate",
+      gallery_search_ph: "Filtrează lucrări...",
+      gallery_filter_title: "Filtre",
+      gallery_reset_filter: "Resetează",
+      gallery_load_more: "Încarcă mai multe lucrări",
+      gallery_loading: "Se încarcă...",
+      gallery_empty: "Lucrările noi vor apărea aici în curând.",
+      gallery_by: "Meșter",
+      booking_title: "Programare online",
+      booking_subtitle: "Alege meșterul și intervalul disponibil — confirmarea ajunge direct pe email.",
+      booking_master_label: "Alege meșterul",
+      booking_no_cal: "Calendarul acestui meșter este în curs de configurare. Folosește numărul de telefon din bara de contacte.",
+      booking_empty: "Nu sunt meșteri disponibili momentan.",
+      reviews_title: "Recenzii",
+      reviews_count_label: "recenzii",
+      reviews_leave_cta: "Lasă recenzie",
+      reviews_empty: "Fii prima care lasă o recenzie pentru Kamelia Nail Studio.",
+      reviews_show_all: "Vezi toate recenziile",
+      footer_tagline: "Studio specializat de manichiură, alungire și pedichiură în Chișinău. Programări online simple și rapide.",
+      footer_cta_pill: "Programează-te online",
+      footer_col_salon: "Kamelia Studio",
+      footer_col_services: "Categorii",
+      footer_col_contact: "Informații",
+      footer_rights: "Kamelia Nail Studio. Toate drepturile rezervate.",
+      review_back: "Mergi înapoi",
+      review_page_title: "Lasă o recenzie",
+      review_page_sub: "Opinia ta ajută alte cliente să aleagă cu încredere Kamelia Nail Studio.",
+      review_rating_label: "Evaluarea ta",
+      review_name_label: "Numele tău",
+      review_name_ph: "ex: Maria Rusu",
+      review_master_label: "Meșter (opțional)",
+      review_master_any: "Oricare meșter / Studio",
+      review_comment_label: "Recenzia ta",
+      review_comment_ph: "Povestește-ne despre manichiură, rezistență și atmosferă...",
+      review_photo_label: "Poză cu rezultatul (opțional, max 2 MB WebP)",
+      review_photo_pick: "Alege fotografia",
+      review_submit_btn: "Trimite recenzia",
+      review_sending_btn: "Se optimizează și se trimite...",
+      review_success_msg: "Mulțumim! Recenzia a fost trimisă și așteaptă aprobare.",
+      review_err_msg: "Nu s-a putut trimite recenzia. Verifică datele și încearcă din nou.",
+    },
+    ru: {
+      page_title_home: "Kamelia Nail Studio — Маникюр, наращивание и педикюр в Кишинёве",
+      page_title_review: "Оставить отзыв — Kamelia Nail Studio",
+      nav_about: "О нас",
+      nav_services: "Услуги",
+      nav_gallery: "Работы",
+      nav_team: "Команда",
+      nav_booking: "Запись",
+      nav_reviews: "Отзывы",
+      nav_contact: "Контакты",
+      nav_admin: "Вход для салона",
+      cta_book: "Записаться",
+      badge_partner: "ПАРТНЁР",
+      badge_studio: "Кишинёв · Официальная студия",
+      pay_card: "Карта и терминал",
+      pay_cash: "Наличные",
+      gallery_view_all: "Смотреть все фото",
+      about_title: "О нас",
+      about_body:
+        "Kamelia Nail Studio — студия комбинированного и архитектурного маникюра, моделирования гелем и эстетического педикюра в Кишинёве. Мы обеспечиваем медицинскую стерилизацию в автоклаве, индивидуальные крафт-пакеты и гипоаллергенные материалы.",
+      about_more: "Показать больше",
+      about_less: "Скрыть",
+      sidebar_contacts: "Контакты",
+      sidebar_show_phone: "Показать",
+      sidebar_hours: "График работы",
+      sidebar_request_maps: "Открыть в Google Maps",
+      sidebar_leave_review: "Оставить отзыв",
+      promo_pill_contest: "АКТИВНЫЙ КОНКУРС",
+      promo_pill_offer: "ГОРЯЧАЯ АКЦИЯ",
+      promo_ends_in: "До конца",
+      promo_days: "Д",
+      promo_hours: "Ч",
+      promo_mins: "М",
+      promo_secs: "С",
+      promo_enter_title: "Участие за 10 секунд",
+      promo_name_ph: "Ваше имя",
+      promo_contact_ph: "Телефон или @instagram",
+      promo_submit: "Участвовать",
+      promo_submitting: "Отправка...",
+      promo_success: "Вы участвуете в конкурсе! Желаем удачи!",
+      promo_duplicate: "Этот контакт уже зарегистрирован.",
+      promo_error: "Проверьте данные и попробуйте снова.",
+      promo_book_offer: "Записаться со скидкой",
+      promo_code_label: "Промокод",
+      promo_share: "Поделиться",
+      promo_copy_link: "Копировать ссылку",
+      promo_download: "Скачать фото",
+      promo_view_page: "Открыть акцию",
+      promo_copied: "Скопировано!",
+      services_title: "Услуги",
+      services_search_ph: "Поиск услуг...",
+      cat_all: "Все услуги",
+      cat_manichiura: "Маникюр",
+      cat_alungire: "Наращивание",
+      cat_pedichiura: "Педикюр",
+      cat_design: "Дизайн",
+      service_women_tag: "Только для женщин",
+      duration_min: "мин",
+      currency_mdl: "MDL",
+      services_empty: "По выбранному фильтру услуги не найдены.",
+      service_book_btn: "Записаться",
+      services_show_all: "Показать все услуги",
+      services_hide: "Скрыть",
+      team_title: "Команда",
+      team_owner: "Основатель и Топ-мастер",
+      team_staff: "Мастер маникюра",
+      gallery_title: "Свежие работы",
+      gallery_results_word: "результатов",
+      gallery_search_ph: "Фильтр работ...",
+      gallery_filter_title: "Фильтры",
+      gallery_reset_filter: "Сбросить",
+      gallery_load_more: "Загрузить ещё работы",
+      gallery_loading: "Загрузка...",
+      gallery_empty: "Новые работы скоро появятся здесь.",
+      gallery_by: "Мастер",
+      booking_title: "Онлайн-запись",
+      booking_subtitle: "Выберите мастера и свободное время — подтверждение придёт на ваш email.",
+      booking_master_label: "Выберите мастера",
+      booking_no_cal: "Календарь мастера настраивается. Используйте телефон в блоке контактов.",
+      booking_empty: "Сейчас нет доступных мастеров.",
+      reviews_title: "Отзывы",
+      reviews_count_label: "отзывов",
+      reviews_leave_cta: "Оставить отзыв",
+      reviews_empty: "Станьте первой, кто оставит отзыв о Kamelia Nail Studio.",
+      reviews_show_all: "Смотреть все отзывы",
+      footer_tagline: "Студия маникюра, наращивания и педикюра в Кишинёве. Удобная и быстрая онлайн-запись.",
+      footer_cta_pill: "Записаться онлайн",
+      footer_col_salon: "Kamelia Studio",
+      footer_col_services: "Категории",
+      footer_col_contact: "Информация",
+      footer_rights: "Kamelia Nail Studio. Все права защищены.",
+      review_back: "Назад",
+      review_page_title: "Оставить отзыв",
+      review_page_sub: "Ваш отзыв помогает клиенткам с уверенностью выбирать Kamelia Nail Studio.",
+      review_rating_label: "Ваша оценка",
+      review_name_label: "Ваше имя",
+      review_name_ph: "напр.: Мария Русу",
+      review_master_label: "Мастер (необязательно)",
+      review_master_any: "Любой мастер / Студия",
+      review_comment_label: "Ваш отзыв",
+      review_comment_ph: "Расскажите о качестве маникюра, стойкости и атмосфере...",
+      review_photo_label: "Фото работы (необязательно, до 2 МБ WebP)",
+      review_photo_pick: "Выбрать фото",
+      review_submit_btn: "Отправить отзыв",
+      review_sending_btn: "Оптимизация и отправка...",
+      review_success_msg: "Спасибо! Отзыв отправлен на модерацию.",
+      review_err_msg: "Не удалось отправить отзыв. Проверьте поля и попробуйте ещё раз.",
+    },
+    en: {
+      page_title_home: "Kamelia Nail Studio — Manicure, Extensions & Pedicure in Chișinău",
+      page_title_review: "Leave a Review — Kamelia Nail Studio",
+      nav_about: "About",
+      nav_services: "Services",
+      nav_gallery: "Portfolio",
+      nav_team: "Team",
+      nav_booking: "Booking",
+      nav_reviews: "Reviews",
+      nav_contact: "Contacts",
+      nav_admin: "Salon login",
+      cta_book: "Book Now",
+      badge_partner: "PARTNER",
+      badge_studio: "Chișinău · Official Studio",
+      pay_card: "Card & terminal",
+      pay_cash: "Cash accepted",
+      gallery_view_all: "View all photos",
+      about_title: "About us",
+      about_body:
+        "Kamelia Nail Studio specializes in architectural manicure, structured gel extensions, and aesthetic pedicure in Chișinău. We use medical autoclave sterilization, sealed instrument pouches for every guest, and hypoallergenic materials.",
+      about_more: "Show more",
+      about_less: "Show less",
+      sidebar_contacts: "Contacts",
+      sidebar_show_phone: "Show",
+      sidebar_hours: "Working hours",
+      sidebar_request_maps: "Open in Google Maps",
+      sidebar_leave_review: "Leave a review",
+      promo_pill_contest: "ACTIVE GIVEAWAY",
+      promo_pill_offer: "HOT OFFER",
+      promo_ends_in: "Ends in",
+      promo_days: "D",
+      promo_hours: "H",
+      promo_mins: "M",
+      promo_secs: "S",
+      promo_enter_title: "Enter in 10 seconds",
+      promo_name_ph: "Your name",
+      promo_contact_ph: "Phone or @instagram",
+      promo_submit: "Enter now",
+      promo_submitting: "Submitting...",
+      promo_success: "You're entered in the giveaway! Good luck!",
+      promo_duplicate: "This contact is already entered.",
+      promo_error: "Please check your details and try again.",
+      promo_book_offer: "Book with discount",
+      promo_code_label: "Promo code",
+      promo_share: "Share",
+      promo_copy_link: "Copy link",
+      promo_download: "Download photo",
+      promo_view_page: "Open offer",
+      promo_copied: "Copied!",
+      services_title: "Services",
+      services_search_ph: "Search services...",
+      cat_all: "All services",
+      cat_manichiura: "Manicure",
+      cat_alungire: "Extensions",
+      cat_pedichiura: "Pedicure",
+      cat_design: "Nail Art",
+      service_women_tag: "Women only",
+      duration_min: "min",
+      currency_mdl: "MDL",
+      services_empty: "No services match your current filter.",
+      service_book_btn: "Book now",
+      services_show_all: "View all services",
+      services_hide: "Hide",
+      team_title: "Team",
+      team_owner: "Founder & Top Artist",
+      team_staff: "Nail Specialist",
+      gallery_title: "Recent works",
+      gallery_results_word: "results",
+      gallery_search_ph: "Filter works...",
+      gallery_filter_title: "Filters",
+      gallery_reset_filter: "Reset",
+      gallery_load_more: "Load more works",
+      gallery_loading: "Loading...",
+      gallery_empty: "Fresh studio work will appear here shortly.",
+      gallery_by: "Artist",
+      booking_title: "Online booking",
+      booking_subtitle: "Choose your artist and preferred time slot — confirmation arrives straight to your inbox.",
+      booking_master_label: "Select specialist",
+      booking_no_cal: "This specialist's calendar is being set up. Please use the studio phone in the contact card.",
+      booking_empty: "No specialists are currently available.",
+      reviews_title: "Reviews",
+      reviews_count_label: "reviews",
+      reviews_leave_cta: "Leave a review",
+      reviews_empty: "Be the first to review Kamelia Nail Studio.",
+      reviews_show_all: "View all reviews",
+      footer_tagline: "Specialized nail studio for manicure, extensions, and pedicure in Chișinău. Simple & fast online booking.",
+      footer_cta_pill: "Book online",
+      footer_col_salon: "Kamelia Studio",
+      footer_col_services: "Categories",
+      footer_col_contact: "Information",
+      footer_rights: "Kamelia Nail Studio. All rights reserved.",
+      review_back: "Go back",
+      review_page_title: "Leave a review",
+      review_page_sub: "Your feedback helps new guests choose Kamelia Nail Studio with confidence.",
+      review_rating_label: "Your rating",
+      review_name_label: "Your name",
+      review_name_ph: "e.g., Maria Rusu",
+      review_master_label: "Specialist (optional)",
+      review_master_any: "Any specialist / Studio",
+      review_comment_label: "Your review",
+      review_comment_ph: "Share how the manicure, longevity, and atmosphere felt...",
+      review_photo_label: "Nail photo (optional, max 2 MB WebP)",
+      review_photo_pick: "Choose photo",
+      review_submit_btn: "Submit review",
+      review_sending_btn: "Optimizing & sending...",
+      review_success_msg: "Thank you! Your review has been sent for moderation.",
+      review_err_msg: "Could not submit review. Please check fields and try again.",
+    },
+  };
+
+  var LANG_COLORS = {
+    ro: "#fc7171",
+    ru: "#3a87bc",
+    en: "#ffc140",
+  };
+
+  function normalize(lang) {
+    var l = String(lang || "").trim().toLowerCase().slice(0, 2);
+    return SUPPORTED.indexOf(l) !== -1 ? l : "ro";
+  }
+
+  function getLang() {
+    try {
+      return normalize(window.localStorage.getItem(STORAGE_KEY) || document.documentElement.lang || "ro");
+    } catch (_) {
+      return normalize(document.documentElement.lang || "ro");
+    }
+  }
+
+  function t(key, langOverride) {
+    var lang = normalize(langOverride || getLang());
+    return (DICT[lang] && DICT[lang][key]) || DICT.ro[key] || key;
+  }
+
+  function pick(record, fieldPrefix, fallback) {
+    if (!record) return fallback || "";
+    var lang = getLang();
+    var primary = record[fieldPrefix + "_" + lang];
+    if (primary !== undefined && primary !== null && String(primary).trim() !== "") {
+      return String(primary);
+    }
+    var roVal = record[fieldPrefix + "_ro"];
+    if (roVal !== undefined && roVal !== null && String(roVal).trim() !== "") {
+      return String(roVal);
+    }
+    return fallback || "";
+  }
+
+  function applyDom(lang) {
+    var active = normalize(lang);
+    document.documentElement.lang = active;
+
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n");
+      if (key) el.textContent = t(key, active);
+    });
+
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n-placeholder");
+      if (key) el.setAttribute("placeholder", t(key, active));
+    });
+
+    var titleKey = document.body ? document.body.getAttribute("data-i18n-title") : "";
+    if (titleKey) {
+      document.title = t(titleKey, active);
+    }
+
+    document.querySelectorAll("[data-lang-code]").forEach(function (el) {
+      el.textContent = active.toUpperCase();
+    });
+
+    document.querySelectorAll("[data-lang-pill]").forEach(function (el) {
+      el.style.backgroundColor = LANG_COLORS[active] || LANG_COLORS.ro;
+    });
+
+    document.querySelectorAll("[data-lang-option]").forEach(function (btn) {
+      var opt = btn.getAttribute("data-lang-option");
+      var isCurrent = opt === active;
+      btn.setAttribute("aria-selected", isCurrent ? "true" : "false");
+      btn.classList.toggle("bg-[#f6f6f6]", isCurrent);
+      btn.classList.toggle("font-semibold", isCurrent);
+      btn.classList.toggle("text-[#00be91]", isCurrent);
+    });
+  }
+
+  function setLang(lang) {
+    var next = normalize(lang);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, next);
+    } catch (_) {}
+    applyDom(next);
+    window.dispatchEvent(new CustomEvent("kamelia:langchange", { detail: { lang: next } }));
+    return next;
+  }
+
+  function initSwitcher() {
+    var urlLang = new URLSearchParams(window.location.search).get("lang");
+    var initial = urlLang ? normalize(urlLang) : getLang();
+    try {
+      if (urlLang) window.localStorage.setItem(STORAGE_KEY, initial);
+    } catch (_) {}
+    applyDom(initial);
+
+    document.querySelectorAll("[data-lang-trigger]").forEach(function (trigger) {
+      var menuId = trigger.getAttribute("data-lang-trigger");
+      var menu = menuId ? document.getElementById(menuId) : null;
+      if (!menu) return;
+
+      trigger.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        var hidden = menu.classList.contains("hidden");
+        menu.classList.toggle("hidden", !hidden);
+        trigger.setAttribute("aria-expanded", hidden ? "true" : "false");
+      });
+
+      document.addEventListener("click", function (ev) {
+        if (!menu.contains(ev.target) && !trigger.contains(ev.target)) {
+          menu.classList.add("hidden");
+          trigger.setAttribute("aria-expanded", "false");
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-lang-option]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var chosen = btn.getAttribute("data-lang-option");
+        setLang(chosen);
+        var menu = btn.closest("[role='listbox']");
+        if (menu) menu.classList.add("hidden");
+      });
+    });
+
+    return initial;
+  }
+
+  window.KameliaI18n = {
+    SUPPORTED: SUPPORTED,
+    getLang: getLang,
+    setLang: setLang,
+    applyDom: applyDom,
+    t: t,
+    pick: pick,
+    initSwitcher: initSwitcher,
+  };
+})(window);

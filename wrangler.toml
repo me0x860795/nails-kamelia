@@ -1,0 +1,17 @@
+name = "nails-kamelia"
+compatibility_date = "2026-12-21"
+pages_build_output_dir = "./public"
+
+[vars]
+MEDIA_PUBLIC_URL = "https://media.kamelia.md"
+MAX_UPLOAD_SIZE_MB = "2"
+SENDER_EMAIL = "programari@kamelia.md"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nails-kamelia-db"
+database_id = "99cf92cb-23e2-40fc-a4db-42c070b09995"
+
+[[r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "nails-kamelia-media"

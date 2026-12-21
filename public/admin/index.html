@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Administrare — Kamelia Nails</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #fafafa;
+      color: #2d394c;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[#eaebed]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <img src="/assets/brand-mark.svg" alt="Kamelia" class="w-9 h-9">
+        <div>
+          <div class="font-bold text-sm sm:text-base text-[#00be91]">Kamelia Admin</div>
+          <div id="authUserLabel" class="text-xs text-[#64748b]">Se verifică accesul Zero Trust...</div>
+        </div>
+      </div>
+
+      <a href="/" class="px-4 py-2 rounded-full bg-[#fafafa] border border-[#eaebed] text-xs font-semibold text-[#00be91] hover:bg-[#e6f9f4] transition">
+        Vezi site-ul
+      </a>
+    </div>
+  </header>
+
+  <!-- Toast Banner -->
+  <div id="toastBox" class="hidden fixed bottom-5 right-5 left-5 sm:left-auto sm:max-w-sm z-50 px-4 py-3 rounded-[10px] shadow-lg text-sm font-medium text-white"></div>
+
+  <!-- Access Denied View -->
+  <section id="accessDeniedView" class="hidden max-w-lg mx-auto px-4 py-16">
+    <div class="bg-white border border-[#eaebed] rounded-[12px] p-8 text-center shadow-sm space-y-4">
+      <div class="w-12 h-12 rounded-[10px] bg-rose-50 text-rose-700 flex items-center justify-center mx-auto text-xl font-bold">!</div>
+      <h1 class="text-xl font-bold text-[#2d394c]">Acces restricționat</h1>
+      <p id="accessDeniedMsg" class="text-sm text-[#2d394c]">
+        Panoul de administrare este protejat prin Cloudflare Zero Trust. Asigură-te că ești autentificată și că adresa Gmail este activă în echipa salonului.
+      </p>
+      <div class="pt-2">
+        <a href="/" class="inline-flex px-5 py-2.5 rounded-full bg-[#00be91] text-white text-sm font-semibold">Înapoi la site</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Authenticated Workspace -->
+  <main id="adminWorkspace" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- Navigation Tabs -->
+    <nav class="flex gap-2 overflow-x-auto no-scrollbar pb-1" aria-label="Secțiuni administrare">
+      <button type="button" data-tab="works" class="admin-tab shrink-0 px-4 py-2.5 rounded-[8px] text-xs sm:text-sm font-semibold bg-[#00be91] text-white transition">
+        1. Publică lucrare
+      </button>
+      <button type="button" data-tab="reviews" class="admin-tab shrink-0 px-4 py-2.5 rounded-[8px] text-xs sm:text-sm font-semibold bg-white border border-[#eaebed] text-[#2d394c] transition">
+        2. Recenzii
+      </button>
+      <button type="button" data-tab="promos" class="owner-only hidden admin-tab shrink-0 px-4 py-2.5 rounded-[8px] text-xs sm:text-sm font-semibold bg-white border border-[#eaebed] text-[#2d394c] transition">
+        3. Concursuri &amp; Oferte Bombă
+      </button>
+      <button type="button" data-tab="services" class="owner-only hidden admin-tab shrink-0 px-4 py-2.5 rounded-[8px] text-xs sm:text-sm font-semibold bg-white border border-[#eaebed] text-[#2d394c] transition">
+        4. Servicii &amp; Prețuri
+      </button>
+      <button type="button" data-tab="staff" class="owner-only hidden admin-tab shrink-0 px-4 py-2.5 rounded-[8px] text-xs sm:text-sm font-semibold bg-white border border-[#eaebed] text-[#2d394c] transition">
+        5. Echipă
+      </button>
+      <button type="button" data-tab="settings" class="owner-only hidden admin-tab shrink-0 px-4 py-2.5 rounded-[8px] text-xs sm:text-sm font-semibold bg-white border border-[#eaebed] text-[#2d394c] transition">
+        6. Setări &amp; Locație
+      </button>
+    </nav>
+
+    <!-- TAB 1: PUBLICĂ LUCRARE -->
+    <section id="panel-works" class="tab-panel space-y-6">
+      <div class="bg-white border border-[#eaebed] rounded-[12px] p-5 sm:p-8 shadow-sm">
+        <h2 class="text-lg sm:text-xl font-bold text-[#2d394c] mb-1">Publică lucrări noi de pe telefon sau PC</h2>
+        <p class="text-xs sm:text-sm text-[#2d394c] mb-5">
+          Selectezi 1–10 fotografii, iar site-ul le redimensionează automat (max 1400px) și le comprimă în WebP înainte de salvare.
+        </p>
+
+        <form id="workUploadForm" class="space-y-4">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1.5">Categorie *</label>
+              <select id="workCategory" required class="w-full px-4 py-3 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm font-medium focus:outline-none focus:border-[#00be91]">
+                <option value="manichiura">Manichiură</option>
+                <option value="alungire">Alungire</option>
+                <option value="pedichiura">Pedichiură</option>
+                <option value="design">Design</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1.5">Titlu scurt (opțional)</label>
+              <input id="workTitle" maxlength="120" placeholder="ex: French milky gel" class="w-full px-4 py-3 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm focus:outline-none focus:border-[#00be91]">
+            </div>
+          </div>
+
+          <label class="block border-2 border-dashed border-[#cbd5e1] rounded-[10px] p-6 text-center cursor-pointer hover:bg-[#fafafa] transition">
+            <span class="block text-sm font-semibold text-[#00be91]">Apasă pentru a selecta 1–10 poze din galerie / cameră</span>
+            <span class="block text-xs text-[#64748b] mt-1">JPG, PNG sau WebP · optimizare automată WebP</span>
+            <input id="workFilesInput" type="file" multiple accept="image/jpeg,image/png,image/webp" class="sr-only">
+          </label>
+
+          <div id="workPreviewGrid" class="hidden grid grid-cols-3 sm:grid-cols-5 gap-3"></div>
+
+          <button id="workPublishBtn" type="submit" disabled class="w-full sm:w-auto px-8 py-3.5 rounded-full bg-[#00be91] text-white text-sm font-semibold disabled:opacity-45 hover:bg-[#00a67f] transition">
+            Publică
+          </button>
+        </form>
+      </div>
+
+      <div class="bg-white border border-[#eaebed] rounded-[12px] p-5 sm:p-8 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h3 class="text-base sm:text-lg font-bold text-[#2d394c]">Lucrări publicate recent</h3>
+          <select id="adminWorksFilter" class="px-3.5 py-2 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-xs font-semibold">
+            <option value="all">Toate categoriile</option>
+            <option value="manichiura">Manichiură</option>
+            <option value="alungire">Alungire</option>
+            <option value="pedichiura">Pedichiură</option>
+            <option value="design">Design</option>
+          </select>
+        </div>
+        <div id="adminWorksList" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3"></div>
+        <div id="adminWorksMoreWrap" class="hidden text-center pt-2">
+          <button id="adminWorksMoreBtn" type="button" class="px-5 py-2 rounded-full border border-[#eaebed] text-xs font-semibold text-[#00be91]">Încarcă mai multe</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: RECENZII -->
+    <section id="panel-reviews" class="tab-panel hidden space-y-5">
+      <div class="bg-white border border-[#eaebed] rounded-[12px] p-5 sm:p-8 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-[#2d394c]">Moderare recenzii</h2>
+            <p class="text-xs text-[#2d394c]">Aprobă sau respinge recenziile trimise de cliente.</p>
+          </div>
+          <select id="reviewsStatusFilter" class="px-3.5 py-2 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-xs font-semibold">
+            <option value="">Toate</option>
+            <option value="pending">În așteptare</option>
+            <option value="approved">Aprobate</option>
+            <option value="rejected">Respinse</option>
+          </select>
+        </div>
+        <div id="adminReviewsList" class="grid md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CONCURSURI & OFERTE BOMBĂ -->
+    <section id="panel-promos" class="tab-panel hidden space-y-6">
+      <div class="bg-white border border-[#eaebed] rounded-[12px] p-5 sm:p-8 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-5">
+          <h2 id="promoFormHeading" class="text-lg sm:text-xl font-bold text-[#2d394c]">Creează Concurs / Ofertă Bombă</h2>
+          <button id="promoCancelEditBtn" type="button" class="hidden text-xs font-semibold text-[#00be91] underline">Anulează editarea</button>
+        </div>
+
+        <form id="promoForm" class="space-y-4">
+          <input type="hidden" id="promoEditId" value="">
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Tip *</label>
+              <select id="pType" required class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+                <option value="offer">Ofertă Bombă (Reducere)</option>
+                <option value="contest">Concurs (Giveaway)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Slug URL (/oferta/slug) *</label>
+              <input id="pSlug" required placeholder="oferta-primavara" class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Text reducere / badge</label>
+              <input id="pDiscount" placeholder="-20% sau CADOU" class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Titlu RO *</label>
+              <input id="pTitleRo" required class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Titlu RU *</label>
+              <input id="pTitleRu" required class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Titlu EN *</label>
+              <input id="pTitleEn" required class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Descriere RO</label>
+              <textarea id="pDescRo" rows="2" class="w-full px-3.5 py-2 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Descriere RU</label>
+              <textarea id="pDescRu" rows="2" class="w-full px-3.5 py-2 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Descriere EN</label>
+              <textarea id="pDescEn" rows="2" class="w-full px-3.5 py-2 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm"></textarea>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Cod promoțional</label>
+              <input id="pCode" placeholder="KAMELIA20" class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm uppercase">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Începe la *</label>
+              <input id="pStarts" type="datetime-local" required class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Expiră la *</label>
+              <input id="pEnds" type="datetime-local" required class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Imagine promo (WebP auto)</label>
+              <input id="pImageInput" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-xs text-[#2d394c] file:mr-2 file:py-2 file:px-3 file:rounded-full file:border-0 file:bg-[#e6f9f4] file:text-[#00be91] file:font-semibold">
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-6">
+            <label class="inline-flex items-center gap-2 text-sm font-medium">
+              <input id="pShowHome" type="checkbox" checked class="rounded border-[#00be91] text-[#00be91]">
+              Afișează pe pagina principală
+            </label>
+            <label class="inline-flex items-center gap-2 text-sm font-medium">
+              <input id="pActive" type="checkbox" checked class="rounded border-[#00be91] text-[#00be91]">
+              Activă
+            </label>
+          </div>
+
+          <button id="promoSaveBtn" type="submit" class="px-7 py-3 rounded-full bg-[#00be91] text-white text-sm font-semibold hover:bg-[#00a67f] transition">
+            Salvează promoția
+          </button>
+        </form>
+      </div>
+
+      <div class="bg-white border border-[#eaebed] rounded-[12px] p-5 sm:p-8 shadow-sm space-y-4">
+        <h3 class="text-base sm:text-lg font-bold text-[#2d394c]">Promoții și concursuri</h3>
+        <div id="adminPromosList" class="space-y-3"></div>
+      </div>
+
+      <!-- Contest Entries Drawer -->
+      <div id="entriesPanel" class="hidden bg-white border border-[#eaebed] rounded-[12px] p-5 sm:p-8 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 id="entriesTitle" class="text-base sm:text-lg font-bold text-[#2d394c]">Înscrieri concurs</h3>
+            <p class="text-xs text-[#2d394c]">Alege un câștigător aleatoriu sau exportă lista în CSV.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="pickWinnerBtn" type="button" class="px-4 py-2 rounded-full bg-[#00be91] text-white text-xs font-semibold">Alege câștigător aleatoriu</button>
+            <a id="exportCsvBtn" href="#" class="px-4 py-2 rounded-full bg-[#fafafa] border border-[#eaebed] text-xs font-semibold text-[#00be91]">Export CSV</a>
+            <button id="closeEntriesBtn" type="button" class="px-3 py-2 text-xs text-[#64748b] underline">Închide</button>
+          </div>
+        </div>
+        <div id="winnerBanner" class="hidden p-4 rounded-[10px] bg-amber-50 border border-amber-200 text-amber-950 text-sm font-semibold"></div>
+        <div id="entriesTableWrap" class="overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SERVICII & PREȚURI -->
+    <section id="panel-services" class="tab-panel hidden space-y-6">
+      <div class="bg-white border border-[#eaebed] rounded-[12px] p-5 sm:p-8 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-5">
+          <h2 id="svcFormHeading" class="text-lg sm:text-xl font-bold text-[#2d394c]">Adaugă serviciu</h2>
+          <button id="svcCancelEditBtn" type="button" class="hidden text-xs font-semibold text-[#00be91] underline">Anulează editarea</button>
+        </div>
+
+        <form id="serviceForm" class="space-y-4">
+          <input type="hidden" id="svcEditId" value="">
+          <div class="grid sm:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Categorie *</label>
+              <select id="sCat" required class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+                <option value="manichiura">Manichiură</option>
+                <option value="alungire">Alungire</option>
+                <option value="pedichiura">Pedichiură</option>
+                <option value="design">Design</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Preț (MDL) *</label>
+              <input id="sPrice" type="number" min="0" max="100000" required class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Durată (min) *</label>
+              <input id="sDuration" type="number" min="5" max="600" value="60" required class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Ordine afișare</label>
+              <input id="sSort" type="number" value="10" class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Nume RO *</label>
+              <input id="sNameRo" required class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Nume RU *</label>
+              <input id="sNameRu" required class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Nume EN *</label>
+              <input id="sNameEn" required class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Descriere RO</label>
+              <input id="sDescRo" class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Descriere RU</label>
+              <input id="sDescRu" class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Descriere EN</label>
+              <input id="sDescEn" class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+            </div>
+          </div>
+
+          <label class="inline-flex items-center gap-2 text-sm font-medium">
+            <input id="sActive" type="checkbox" checked class="rounded border-[#00be91] text-[#00be91]">
+            Serviciu activ pe site
+          </label>
+
+          <div>
+            <button type="submit" class="px-7 py-3 rounded-full bg-[#00be91] text-white text-sm font-semibold hover:bg-[#00a67f] transition">Salvează serviciul</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white border border-[#eaebed] rounded-[12px] p-5 sm:p-8 shadow-sm space-y-4">
+        <h3 class="text-base sm:text-lg font-bold text-[#2d394c]">Lista de servicii</h3>
+        <div id="adminServicesList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: ECHIPĂ -->
+    <section id="panel-staff" class="tab-panel hidden space-y-6">
+      <div class="bg-white border border-[#eaebed] rounded-[12px] p-5 sm:p-8 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-5">
+          <h2 id="staffFormHeading" class="text-lg sm:text-xl font-bold text-[#2d394c]">Adaugă membru în echipă</h2>
+          <button id="staffCancelEditBtn" type="button" class="hidden text-xs font-semibold text-[#00be91] underline">Anulează editarea</button>
+        </div>
+
+        <form id="staffForm" class="space-y-4">
+          <input type="hidden" id="stEditId" value="">
+          <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Nume *</label>
+              <input id="stName" required minlength="2" class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Email Gmail (Zero Trust) *</label>
+              <input id="stEmail" type="email" required class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Telegram User ID</label>
+              <input id="stTgId" pattern="[0-9]{5,20}" placeholder="123456789" class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Cal.com link / slug</label>
+              <input id="stCalLink" placeholder="kamelia/manichiura" class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Rol</label>
+              <select id="stRole" class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+                <option value="staff">Staff (Angajat)</option>
+                <option value="owner">Owner (Principal)</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="px-7 py-3 rounded-full bg-[#00be91] text-white text-sm font-semibold hover:bg-[#00a67f] transition">Salvează membru</button>
+        </form>
+      </div>
+
+      <div class="bg-white border border-[#eaebed] rounded-[12px] p-5 sm:p-8 shadow-sm space-y-4">
+        <h3 class="text-base sm:text-lg font-bold text-[#2d394c]">Membrii echipei (dezactivare logică sigură)</h3>
+        <div id="adminStaffList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: SETĂRI & LOCAȚIE -->
+    <section id="panel-settings" class="tab-panel hidden">
+      <div class="bg-white border border-[#eaebed] rounded-[12px] p-5 sm:p-8 shadow-sm">
+        <h2 class="text-lg sm:text-xl font-bold text-[#2d394c] mb-1">Setări &amp; Locație</h2>
+        <p class="text-xs sm:text-sm text-[#2d394c] mb-6">
+          Modificările se reflectă instant pe site și în emailurile trimise clientelor.
+        </p>
+
+        <form id="settingsForm" class="space-y-5">
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Adresă RO</label>
+              <input id="set_address_ro" class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Adresă RU</label>
+              <input id="set_address_ru" class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Adresă EN</label>
+              <input id="set_address_en" class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Program RO</label>
+              <input id="set_work_hours_ro" class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Program RU</label>
+              <input id="set_work_hours_ru" class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Program EN</label>
+              <input id="set_work_hours_en" class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Telefon</label>
+              <input id="set_phone" class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Viber / WhatsApp</label>
+              <input id="set_viber_whatsapp" class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Google Maps URL</label>
+              <input id="set_maps_url" type="url" class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">Instagram URL</label>
+              <input id="set_instagram_url" type="url" class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2d394c] mb-1">TikTok URL</label>
+              <input id="set_tiktok_url" type="url" class="w-full px-3.5 py-2.5 rounded-[8px] bg-[#fafafa] border border-[#eaebed] text-sm">
+            </div>
+          </div>
+
+          <button type="submit" class="px-8 py-3.5 rounded-full bg-[#00be91] text-white text-sm font-semibold hover:bg-[#00a67f] transition">
+            Salvează setările
+          </button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="/assets/utils.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var U = window.KameliaUtils;
+      var me = null;
+      var activeTab = "works";
+      var preparedWorks = [];
+      var adminWorks = [];
+      var adminWorksCursor = null;
+      var adminWorksHasMore = false;
+      var currentEntriesPromoId = null;
+      var promosCache = [];
+      var servicesCache = [];
+      var staffCache = [];
+
+      function showToast(msg, isError) {
+        var box = document.getElementById("toastBox");
+        box.textContent = msg;
+        box.className =
+          "fixed bottom-5 right-5 left-5 sm:left-auto sm:max-w-sm z-50 px-4 py-3 rounded-[10px] shadow-lg text-sm font-medium text-white " +
+          (isError ? "bg-rose-700" : "bg-emerald-700");
+        box.classList.remove("hidden");
+        window.clearTimeout(box._timer);
+        box._timer = window.setTimeout(function () {
+          box.classList.add("hidden");
+        }, 3500);
+      }
+
+      function slugifyText(str) {
+        return String(str || "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "")
+          .slice(0, 70);
+      }
+
+      function toDatetimeLocalVal(utcStr) {
+        if (!utcStr) return "";
+        var iso = String(utcStr).replace(" ", "T");
+        if (!iso.endsWith("Z")) iso += "Z";
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return "";
+        var pad = function (n) { return String(n).padStart(2, "0"); };
+        return (
+          d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) +
+          "T" + pad(d.getHours()) + ":" + pad(d.getMinutes())
+        );
+      }
+
+      function localValToIso(val) {
+        if (!val) return "";
+        var d = new Date(val);
+        return isNaN(d.getTime()) ? val : d.toISOString();
+      }
+
+      function switchTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll(".admin-tab").forEach(function (btn) {
+          var isOn = btn.getAttribute("data-tab") === tab;
+          btn.className = btn.className.replace(/bg-\[#00be91\] text-white|bg-white border border-\[#eaebed\] text-\[#2d394c\]/g, "").trim() +
+            (isOn ? " bg-[#00be91] text-white" : " bg-white border border-[#eaebed] text-[#2d394c]");
+        });
+        document.querySelectorAll(".tab-panel").forEach(function (sec) {
+          sec.classList.toggle("hidden", sec.id !== "panel-" + tab);
+        });
+
+        if (tab === "works") loadAdminWorks(true);
+        if (tab === "reviews") loadAdminReviews();
+        if (tab === "promos" && me.role === "owner") loadPromos();
+        if (tab === "services" && me.role === "owner") loadServices();
+        if (tab === "staff" && me.role === "owner") loadStaff();
+        if (tab === "settings" && me.role === "owner") loadSettings();
+      }
+
+      document.querySelectorAll(".admin-tab").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          switchTab(btn.getAttribute("data-tab"));
+        });
+      });
+
+      /* ===== TAB 1: WORKS ===== */
+      var workFilesInput = document.getElementById("workFilesInput");
+      var workPreviewGrid = document.getElementById("workPreviewGrid");
+      var workPublishBtn = document.getElementById("workPublishBtn");
+
+      workFilesInput.addEventListener("change", async function () {
+        var selected = Array.from(workFilesInput.files || []).slice(0, 10);
+        preparedWorks = [];
+        workPreviewGrid.innerHTML = "";
+        if (selected.length === 0) {
+          workPreviewGrid.classList.add("hidden");
+          workPublishBtn.disabled = true;
+          return;
+        }
+        workPublishBtn.disabled = true;
+        workPublishBtn.textContent = "Se optimizează pozele WebP...";
+
+        for (var i = 0; i < selected.length; i += 1) {
+          try {
+            var item = await U.compressImageToWebP(selected[i], { maxSide: 1400, maxBytes: 2 * 1024 * 1024 });
+            preparedWorks.push(item);
+            var previewUrl = URL.createObjectURL(item.blob);
+            var card = document.createElement("div");
+            card.className = "rounded-[8px] overflow-hidden border border-[#eaebed] bg-[#fafafa]";
+            card.innerHTML =
+              '<img src="' + previewUrl + '" class="w-full h-24 object-cover" alt="">' +
+              '<div class="p-1.5 text-[10px] text-[#2d394c] text-center">' +
+              U.escapeHtml(item.width + "×" + item.height + " · " + U.formatBytes(item.sizeBytes)) +
+              "</div>";
+            workPreviewGrid.appendChild(card);
+          } catch (err) {
+            showToast(err.message || "Eroare la procesarea unei imagini.", true);
+          }
+        }
+
+        workPreviewGrid.classList.toggle("hidden", preparedWorks.length === 0);
+        workPublishBtn.disabled = preparedWorks.length === 0;
+        workPublishBtn.textContent = "Publică (" + preparedWorks.length + ")";
+      });
+
+      document.getElementById("workUploadForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        if (preparedWorks.length === 0) return;
+
+        workPublishBtn.disabled = true;
+        workPublishBtn.textContent = "Se publică...";
+        try {
+          var fd = new FormData();
+          fd.append("category", document.getElementById("workCategory").value);
+          fd.append("title", document.getElementById("workTitle").value.trim());
+          var dims = preparedWorks.map(function (item) {
+            fd.append("files", item.file);
+            return { width: item.width, height: item.height };
+          });
+          fd.append("dimensions", JSON.stringify(dims));
+
+          var res = await U.apiFetch("/api/works", { method: "POST", body: fd });
+          showToast("Au fost publicate " + (res.created?.length || 0) + " lucrări!");
+          preparedWorks = [];
+          workFilesInput.value = "";
+          document.getElementById("workTitle").value = "";
+          workPreviewGrid.innerHTML = "";
+          workPreviewGrid.classList.add("hidden");
+          workPublishBtn.textContent = "Publică";
+          loadAdminWorks(true);
+        } catch (err) {
+          showToast(err.message || "Eroare la publicare.", true);
+          workPublishBtn.disabled = false;
+          workPublishBtn.textContent = "Publică";
+        }
+      });
+
+      async function loadAdminWorks(reset) {
+        var cat = document.getElementById("adminWorksFilter").value;
+        var qs = new URLSearchParams({ limit: "24" });
+        if (cat && cat !== "all") qs.set("category", cat);
+        if (!reset && adminWorksCursor) qs.set("cursor", adminWorksCursor);
+
+        try {
+          var data = await U.apiFetch("/api/works?" + qs.toString());
+          adminWorks = reset ? data.works || [] : adminWorks.concat(data.works || []);
+          adminWorksCursor = data.next_cursor || null;
+          adminWorksHasMore = Boolean(data.has_more);
+          renderAdminWorks();
+        } catch (err) {
+          showToast(err.message || "Nu s-au putut încărca lucrările.", true);
+        }
+      }
+
+      function renderAdminWorks() {
+        var box = document.getElementById("adminWorksList");
+        document.getElementById("adminWorksMoreWrap").classList.toggle("hidden", !adminWorksHasMore);
+        if (adminWorks.length === 0) {
+          box.innerHTML = '<div class="col-span-full text-sm text-[#64748b] py-6 text-center">Nu există lucrări în această categorie.</div>';
+          return;
+        }
+
+        box.innerHTML = adminWorks
+          .map(function (w) {
+            var canDelete = me.role === "owner" || Number(w.staff_id) === Number(me.id);
+            return (
+              '<div class="rounded-[10px] overflow-hidden border border-[#eaebed] bg-[#fafafa] flex flex-col justify-between">' +
+              '  <img src="' + U.escapeHtml(U.sanitizeUrl(w.image_url)) + '" alt="" loading="lazy" class="w-full aspect-square object-cover">' +
+              '  <div class="p-2.5 space-y-1">' +
+              '    <div class="text-xs font-semibold truncate">' + U.escapeHtml(w.title || w.category) + "</div>" +
+              '    <div class="text-[11px] text-[#64748b] truncate">' + U.escapeHtml(w.staff_name || "") + "</div>" +
+              (canDelete
+                ? '<button type="button" data-del-work="' + w.id + '" class="mt-1 w-full py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-semibold hover:bg-rose-100">Șterge</button>'
+                : "") +
+              "  </div>" +
+              "</div>"
+            );
+          })
+          .join("");
+
+        box.querySelectorAll("[data-del-work]").forEach(function (btn) {
+          btn.addEventListener("click", async function () {
+            var id = btn.getAttribute("data-del-work");
+            if (!window.confirm("Ștergi definitiv această lucrare?")) return;
+            try {
+              await U.apiFetch("/api/works?id=" + encodeURIComponent(id), { method: "DELETE" });
+              showToast("Lucrarea a fost ștearsă.");
+              loadAdminWorks(true);
+            } catch (err) {
+              showToast(err.message || "Eroare la ștergere.", true);
+            }
+          });
+        });
+      }
+
+      document.getElementById("adminWorksFilter").addEventListener("change", function () {
+        adminWorksCursor = null;
+        loadAdminWorks(true);
+      });
+      document.getElementById("adminWorksMoreBtn").addEventListener("click", function () {
+        loadAdminWorks(false);
+      });
+
+      /* ===== TAB 2: REVIEWS ===== */
+      async function loadAdminReviews() {
+        var st = document.getElementById("reviewsStatusFilter").value;
+        var qs = new URLSearchParams({ admin: "1" });
+        if (st) qs.set("status", st);
+        try {
+          var data = await U.apiFetch("/api/reviews?" + qs.toString());
+          renderAdminReviews(data.reviews || []);
+        } catch (err) {
+          showToast(err.message || "Eroare la încărcarea recenziilor.", true);
+        }
+      }
+
+      function renderAdminReviews(list) {
+        var box = document.getElementById("adminReviewsList");
+        if (list.length === 0) {
+          box.innerHTML = '<div class="col-span-full text-sm text-[#64748b] py-6 text-center">Nu există recenzii.</div>';
+          return;
+        }
+        var badges = {
+          pending: "bg-amber-50 text-amber-800 border-amber-200",
+          approved: "bg-emerald-50 text-emerald-800 border-emerald-200",
+          rejected: "bg-rose-50 text-rose-800 border-rose-200",
+        };
+        box.innerHTML = list
+          .map(function (r) {
+            return (
+              '<div class="p-4 rounded-[10px] border border-[#eaebed] bg-[#fafafa] flex flex-col justify-between gap-3">' +
+              "  <div>" +
+              '    <div class="flex items-center justify-between gap-2 mb-2">' +
+              '      <span class="font-semibold text-sm">' + U.escapeHtml(r.client_name) + " · " + "★".repeat(Number(r.rating || 5)) + "</span>" +
+              '      <span class="px-2.5 py-0.5 rounded-full border text-[11px] font-semibold ' + (badges[r.status] || "") + '">' + U.escapeHtml(r.status) + "</span>" +
+              "    </div>" +
+              '    <p class="text-sm text-[#2d394c]">' + U.escapeHtml(r.comment) + "</p>" +
+              (r.image_url ? '<img src="' + U.escapeHtml(U.sanitizeUrl(r.image_url)) + '" alt="" class="mt-2 w-20 h-20 rounded-[8px] object-cover border border-[#eaebed]">' : "") +
+              "  </div>" +
+              '  <div class="flex flex-wrap gap-2 pt-2 border-t border-[#eaebed]">' +
+              '    <button type="button" data-rev-act="approved" data-rev-id="' + r.id + '" class="px-3 py-1.5 rounded-full bg-emerald-700 text-white text-xs font-semibold">Aprobă</button>' +
+              '    <button type="button" data-rev-act="rejected" data-rev-id="' + r.id + '" class="px-3 py-1.5 rounded-full bg-amber-700 text-white text-xs font-semibold">Respinge</button>' +
+              (me.role === "owner" ? '<button type="button" data-rev-del="' + r.id + '" class="px-3 py-1.5 rounded-full bg-rose-100 text-rose-800 text-xs font-semibold">Șterge</button>' : "") +
+              "  </div>" +
+              "</div>"
+            );
+          })
+          .join("");
+
+        box.querySelectorAll("[data-rev-act]").forEach(function (btn) {
+          btn.addEventListener("click", async function () {
+            try {
+              await U.apiFetch("/api/reviews", {
+                method: "PUT",
+                json: { id: Number(btn.getAttribute("data-rev-id")), status: btn.getAttribute("data-rev-act") },
+              });
+              showToast("Status recenzie actualizat.");
+              loadAdminReviews();
+            } catch (err) {
+              showToast(err.message || "Eroare.", true);
+            }
+          });
+        });
+
+        box.querySelectorAll("[data-rev-del]").forEach(function (btn) {
+          btn.addEventListener("click", async function () {
+            if (!window.confirm("Ștergi definitiv această recenzie?")) return;
+            try {
+              await U.apiFetch("/api/reviews?id=" + encodeURIComponent(btn.getAttribute("data-rev-del")), { method: "DELETE" });
+              showToast("Recenzia a fost ștearsă.");
+              loadAdminReviews();
+            } catch (err) {
+              showToast(err.message || "Eroare.", true);
+            }
+          });
+        });
+      }
+
+      document.getElementById("reviewsStatusFilter").addEventListener("change", loadAdminReviews);
+
+      /* ===== TAB 3: PROMOTIONS ===== */
+      var pTitleRo = document.getElementById("pTitleRo");
+      var pSlug = document.getElementById("pSlug");
+      pTitleRo.addEventListener("input", function () {
+        if (!document.getElementById("promoEditId").value && !pSlug.dataset.manual) {
+          pSlug.value = slugifyText(pTitleRo.value);
+        }
+      });
+      pSlug.addEventListener("input", function () {
+        pSlug.dataset.manual = "1";
+      });
+
+      function resetPromoForm() {
+        document.getElementById("promoForm").reset();
+        document.getElementById("promoEditId").value = "";
+        delete pSlug.dataset.manual;
+        document.getElementById("promoFormHeading").textContent = "Creează Concurs / Ofertă Bombă";
+        document.getElementById("promoCancelEditBtn").classList.add("hidden");
+        var now = new Date();
+        var week = new Date(Date.now() + 7 * 86400000);
+        document.getElementById("pStarts").value = toDatetimeLocalVal(now.toISOString());
+        document.getElementById("pEnds").value = toDatetimeLocalVal(week.toISOString());
+      }
+      resetPromoForm();
+
+      document.getElementById("promoCancelEditBtn").addEventListener("click", resetPromoForm);
+
+      document.getElementById("promoForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        var editId = document.getElementById("promoEditId").value;
+        var saveBtn = document.getElementById("promoSaveBtn");
+        saveBtn.disabled = true;
+
+        try {
+          var fd = new FormData();
+          if (editId) fd.append("id", editId);
+          fd.append("type", document.getElementById("pType").value);
+          fd.append("slug", pSlug.value.trim());
+          fd.append("discount_text", document.getElementById("pDiscount").value.trim());
+          fd.append("title_ro", document.getElementById("pTitleRo").value.trim());
+          fd.append("title_ru", document.getElementById("pTitleRu").value.trim());
+          fd.append("title_en", document.getElementById("pTitleEn").value.trim());
+          fd.append("description_ro", document.getElementById("pDescRo").value.trim());
+          fd.append("description_ru", document.getElementById("pDescRu").value.trim());
+          fd.append("description_en", document.getElementById("pDescEn").value.trim());
+          fd.append("promo_code", document.getElementById("pCode").value.trim());
+          fd.append("starts_at", localValToIso(document.getElementById("pStarts").value));
+          fd.append("ends_at", localValToIso(document.getElementById("pEnds").value));
+          fd.append("show_on_home", document.getElementById("pShowHome").checked ? "1" : "0");
+          fd.append("is_active", document.getElementById("pActive").checked ? "1" : "0");
+
+          var imgFile = document.getElementById("pImageInput").files?.[0];
+          if (imgFile) {
+            var comp = await U.compressImageToWebP(imgFile, { maxSide: 1400, maxBytes: 2 * 1024 * 1024 });
+            fd.append("image", comp.file);
+          }
+
+          await U.apiFetch("/api/promotions", { method: editId ? "PUT" : "POST", body: fd });
+          showToast(editId ? "Promoția a fost actualizată!" : "Promoția a fost creată!");
+          resetPromoForm();
+          loadPromos();
+        } catch (err) {
+          showToast(err.message || "Nu s-a putut salva promoția.", true);
+        } finally {
+          saveBtn.disabled = false;
+        }
+      });
+
+      async function loadPromos() {
+        try {
+          var data = await U.apiFetch("/api/promotions?admin=1");
+          promosCache = data.promotions || [];
+          renderPromos();
+        } catch (err) {
+          showToast(err.message || "Eroare la încărcarea promoțiilor.", true);
+        }
+      }
+
+      function renderPromos() {
+        var box = document.getElementById("adminPromosList");
+        if (promosCache.length === 0) {
+          box.innerHTML = '<div class="text-sm text-[#64748b] py-4">Nicio promoție creată încă.</div>';
+          return;
+        }
+        box.innerHTML = promosCache
+          .map(function (p) {
+            return (
+              '<div class="p-4 rounded-[10px] border border-[#eaebed] bg-[#fafafa] flex flex-col lg:flex-row lg:items-center justify-between gap-4">' +
+              '  <div class="flex items-start gap-3">' +
+              (p.image_url ? '<img src="' + U.escapeHtml(U.sanitizeUrl(p.image_url)) + '" alt="" class="w-16 h-16 rounded-[8px] object-cover shrink-0 border border-[#eaebed]">' : "") +
+              "    <div>" +
+              '      <div class="flex flex-wrap items-center gap-2">' +
+              '        <span class="font-bold text-sm text-[#2d394c]">' + U.escapeHtml(p.title_ro) + "</span>" +
+              '        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ' + (p.is_active ? "bg-emerald-100 text-emerald-800" : "bg-stone-200 text-stone-700") + '">' + (p.is_active ? "Activă" : "Inactivă") + "</span>" +
+              (p.show_on_home ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#e6f9f4] text-[#00be91]">Pe Home</span>' : "") +
+              "      </div>" +
+              '      <div class="text-xs text-[#2d394c] mt-0.5">/oferta/' + U.escapeHtml(p.slug) + " · " + (p.type === "contest" ? "Concurs (" + (p.entries_count || 0) + " înscrieri)" : "Ofertă") + "</div>" +
+              "    </div>" +
+              "  </div>" +
+              '  <div class="flex flex-wrap gap-2">' +
+              '    <button type="button" data-promo-share="' + U.escapeHtml(p.slug) + '" class="px-3 py-1.5 rounded-full bg-white border border-[#eaebed] text-xs font-semibold">Share Ofertă</button>' +
+              (p.type === "contest" ? '<button type="button" data-promo-entries="' + p.id + '" class="px-3 py-1.5 rounded-full bg-[#00be91] text-white text-xs font-semibold">Înscrieri (' + (p.entries_count || 0) + ")</button>" : "") +
+              '    <button type="button" data-promo-toggle-active="' + p.id + '" class="px-3 py-1.5 rounded-full bg-white border border-[#eaebed] text-xs font-semibold">' + (p.is_active ? "Dezactivează" : "Activează") + "</button>" +
+              '    <button type="button" data-promo-edit="' + p.id + '" class="px-3 py-1.5 rounded-full bg-white border border-[#eaebed] text-xs font-semibold">Editează</button>' +
+              '    <button type="button" data-promo-del="' + p.id + '" class="px-3 py-1.5 rounded-full bg-rose-100 text-rose-800 text-xs font-semibold">Șterge</button>' +
+              "  </div>" +
+              "</div>"
+            );
+          })
+          .join("");
+
+        box.querySelectorAll("[data-promo-share]").forEach(function (btn) {
+          btn.addEventListener("click", async function () {
+            var shareUrl = window.location.origin + "/oferta/" + encodeURIComponent(btn.getAttribute("data-promo-share"));
+            if (navigator.share) {
+              try { await navigator.share({ title: "Kamelia Nails Ofertă", url: shareUrl }); return; } catch (_) {}
+            }
+            navigator.clipboard?.writeText(shareUrl);
+            showToast("Link copiat: " + shareUrl);
+          });
+        });
+
+        box.querySelectorAll("[data-promo-toggle-active]").forEach(function (btn) {
+          btn.addEventListener("click", async function () {
+            var id = Number(btn.getAttribute("data-promo-toggle-active"));
+            var p = promosCache.find(function (x) { return x.id === id; });
+            if (!p) return;
+            try {
+              await U.apiFetch("/api/promotions", { method: "PATCH", json: { id: id, is_active: p.is_active ? 0 : 1 } });
+              loadPromos();
+            } catch (err) { showToast(err.message, true); }
+          });
+        });
+
+        box.querySelectorAll("[data-promo-edit]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var id = Number(btn.getAttribute("data-promo-edit"));
+            var p = promosCache.find(function (x) { return x.id === id; });
+            if (!p) return;
+            document.getElementById("promoEditId").value = String(p.id);
+            document.getElementById("pType").value = p.type;
+            pSlug.value = p.slug;
+            pSlug.dataset.manual = "1";
+            document.getElementById("pDiscount").value = p.discount_text || "";
+            document.getElementById("pTitleRo").value = p.title_ro || "";
+            document.getElementById("pTitleRu").value = p.title_ru || "";
+            document.getElementById("pTitleEn").value = p.title_en || "";
+            document.getElementById("pDescRo").value = p.description_ro || "";
+            document.getElementById("pDescRu").value = p.description_ru || "";
+            document.getElementById("pDescEn").value = p.description_en || "";
+            document.getElementById("pCode").value = p.promo_code || "";
+            document.getElementById("pStarts").value = toDatetimeLocalVal(p.starts_at);
+            document.getElementById("pEnds").value = toDatetimeLocalVal(p.ends_at);
+            document.getElementById("pShowHome").checked = Boolean(p.show_on_home);
+            document.getElementById("pActive").checked = Boolean(p.is_active);
+            document.getElementById("promoFormHeading").textContent = "Editează promoția";
+            document.getElementById("promoCancelEditBtn").classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+        });
+
+        box.querySelectorAll("[data-promo-del]").forEach(function (btn) {
+          btn.addEventListener("click", async function () {
+            if (!window.confirm("Ștergi promoția și toate înscrierile asociate?")) return;
+            try {
+              await U.apiFetch("/api/promotions?id=" + encodeURIComponent(btn.getAttribute("data-promo-del")), { method: "DELETE" });
+              showToast("Promoție ștearsă.");
+              loadPromos();
+            } catch (err) { showToast(err.message, true); }
+          });
+        });
+
+        box.querySelectorAll("[data-promo-entries]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            loadPromoEntries(Number(btn.getAttribute("data-promo-entries")));
+          });
+        });
+      }
+
+      async function loadPromoEntries(promoId) {
+        currentEntriesPromoId = promoId;
+        var panel = document.getElementById("entriesPanel");
+        var winnerBanner = document.getElementById("winnerBanner");
+        winnerBanner.classList.add("hidden");
+        try {
+          var data = await U.apiFetch("/api/promotions?entries=1&id=" + promoId);
+          document.getElementById("entriesTitle").textContent = "Înscrieri: " + (data.promotion?.title_ro || "");
+          document.getElementById("exportCsvBtn").href = "/api/promotions?entries=1&id=" + promoId + "&format=csv";
+          var rows = data.entries || [];
+          var wrap = document.getElementById("entriesTableWrap");
+          if (rows.length === 0) {
+            wrap.innerHTML = '<div class="text-sm text-[#64748b] py-3">Nicio înscriere încă.</div>';
+          } else {
+            wrap.innerHTML =
+              '<table class="w-full text-left text-xs sm:text-sm border-collapse">' +
+              '<thead><tr class="border-b border-[#eaebed] text-[#64748b]"><th class="py-2 pr-3">Nume</th><th class="py-2 pr-3">Contact</th><th class="py-2 pr-3">Limbă</th><th class="py-2">Data</th></tr></thead>' +
+              "<tbody>" +
+              rows.map(function (e) {
+                return (
+                  '<tr class="border-b border-[#f1f5f9]">' +
+                  '<td class="py-2 pr-3 font-medium">' + U.escapeHtml(e.client_name) + "</td>" +
+                  '<td class="py-2 pr-3">' + U.escapeHtml(e.client_contact) + "</td>" +
+                  '<td class="py-2 pr-3 uppercase">' + U.escapeHtml(e.client_lang) + "</td>" +
+                  '<td class="py-2 text-xs text-[#64748b]">' + U.escapeHtml(e.created_at) + "</td>" +
+                  "</tr>"
+                );
+              }).join("") +
+              "</tbody></table>";
+          }
+          panel.classList.remove("hidden");
+          panel.scrollIntoView({ behavior: "smooth" });
+        } catch (err) {
+          showToast(err.message || "Eroare la încărcarea înscrierilor.", true);
+        }
+      }
+
+      document.getElementById("closeEntriesBtn").addEventListener("click", function () {
+        document.getElementById("entriesPanel").classList.add("hidden");
+      });
+
+      document.getElementById("pickWinnerBtn").addEventListener("click", async function () {
+        if (!currentEntriesPromoId) return;
+        try {
+          var res = await U.apiFetch("/api/promotions", {
+            method: "POST",
+            json: { action: "pick_winner", id: currentEntriesPromoId },
+          });
+          var banner = document.getElementById("winnerBanner");
+          banner.textContent =
+            "Câștigător ales aleatoriu (din " + res.total_entries + " participanți): " +
+            res.winner.client_name + " — " + res.winner.client_contact;
+          banner.classList.remove("hidden");
+        } catch (err) {
+          showToast(err.message || "Nu s-a putut extrage câștigătorul.", true);
+        }
+      });
+
+      /* ===== TAB 4: SERVICES ===== */
+      function resetSvcForm() {
+        document.getElementById("serviceForm").reset();
+        document.getElementById("svcEditId").value = "";
+        document.getElementById("sDuration").value = "60";
+        document.getElementById("sSort").value = "10";
+        document.getElementById("svcFormHeading").textContent = "Adaugă serviciu";
+        document.getElementById("svcCancelEditBtn").classList.add("hidden");
+      }
+      document.getElementById("svcCancelEditBtn").addEventListener("click", resetSvcForm);
+
+      document.getElementById("serviceForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        var editId = document.getElementById("svcEditId").value;
+        var payload = {
+          category: document.getElementById("sCat").value,
+          price_mdl: Number(document.getElementById("sPrice").value),
+          duration_min: Number(document.getElementById("sDuration").value),
+          sort_order: Number(document.getElementById("sSort").value || 0),
+          name_ro: document.getElementById("sNameRo").value.trim(),
+          name_ru: document.getElementById("sNameRu").value.trim(),
+          name_en: document.getElementById("sNameEn").value.trim(),
+          description_ro: document.getElementById("sDescRo").value.trim(),
+          description_ru: document.getElementById("sDescRu").value.trim(),
+          description_en: document.getElementById("sDescEn").value.trim(),
+          is_active: document.getElementById("sActive").checked ? 1 : 0,
+        };
+        if (editId) payload.id = Number(editId);
+
+        try {
+          await U.apiFetch("/api/services", { method: editId ? "PUT" : "POST", json: payload });
+          showToast(editId ? "Serviciu actualizat!" : "Serviciu adăugat!");
+          resetSvcForm();
+          loadServices();
+        } catch (err) {
+          showToast(err.message || "Nu s-a putut salva serviciul.", true);
+        }
+      });
+
+      async function loadServices() {
+        try {
+          var data = await U.apiFetch("/api/services?admin=1");
+          servicesCache = data.services || [];
+          renderServices();
+        } catch (err) { showToast(err.message, true); }
+      }
+
+      function renderServices() {
+        var box = document.getElementById("adminServicesList");
+        box.innerHTML = servicesCache
+          .map(function (s) {
+            return (
+              '<div class="p-3.5 rounded-[10px] border border-[#eaebed] bg-[#fafafa] flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+              "  <div>" +
+              '    <div class="font-semibold text-sm">' + U.escapeHtml(s.name_ro) + ' <span class="text-xs font-normal text-[#64748b]">(' + U.escapeHtml(s.category) + ")</span></div>" +
+              '    <div class="text-xs text-[#2d394c]">' + U.escapeHtml(s.price_mdl) + " MDL · " + U.escapeHtml(s.duration_min) + " min · " + (s.is_active ? "Activ" : "Inactiv") + "</div>" +
+              "  </div>" +
+              '  <div class="flex gap-2">' +
+              '    <button type="button" data-svc-edit="' + s.id + '" class="px-3 py-1.5 rounded-full bg-white border border-[#eaebed] text-xs font-semibold">Editează</button>' +
+              '    <button type="button" data-svc-del="' + s.id + '" class="px-3 py-1.5 rounded-full bg-rose-100 text-rose-800 text-xs font-semibold">Șterge</button>' +
+              "  </div>" +
+              "</div>"
+            );
+          })
+          .join("");
+
+        box.querySelectorAll("[data-svc-edit]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var s = servicesCache.find(function (x) { return x.id === Number(btn.getAttribute("data-svc-edit")); });
+            if (!s) return;
+            document.getElementById("svcEditId").value = String(s.id);
+            document.getElementById("sCat").value = s.category;
+            document.getElementById("sPrice").value = String(s.price_mdl);
+            document.getElementById("sDuration").value = String(s.duration_min);
+            document.getElementById("sSort").value = String(s.sort_order || 0);
+            document.getElementById("sNameRo").value = s.name_ro || "";
+            document.getElementById("sNameRu").value = s.name_ru || "";
+            document.getElementById("sNameEn").value = s.name_en || "";
+            document.getElementById("sDescRo").value = s.description_ro || "";
+            document.getElementById("sDescRu").value = s.description_ru || "";
+            document.getElementById("sDescEn").value = s.description_en || "";
+            document.getElementById("sActive").checked = Boolean(s.is_active);
+            document.getElementById("svcFormHeading").textContent = "Editează serviciul";
+            document.getElementById("svcCancelEditBtn").classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+        });
+
+        box.querySelectorAll("[data-svc-del]").forEach(function (btn) {
+          btn.addEventListener("click", async function () {
+            if (!window.confirm("Ștergi acest serviciu?")) return;
+            try {
+              await U.apiFetch("/api/services?id=" + encodeURIComponent(btn.getAttribute("data-svc-del")), { method: "DELETE" });
+              showToast("Serviciu șters.");
+              loadServices();
+            } catch (err) { showToast(err.message, true); }
+          });
+        });
+      }
+
+      /* ===== TAB 5: STAFF ===== */
+      function resetStaffForm() {
+        document.getElementById("staffForm").reset();
+        document.getElementById("stEditId").value = "";
+        document.getElementById("staffFormHeading").textContent = "Adaugă membru în echipă";
+        document.getElementById("staffCancelEditBtn").classList.add("hidden");
+      }
+      document.getElementById("staffCancelEditBtn").addEventListener("click", resetStaffForm);
+
+      document.getElementById("staffForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        var editId = document.getElementById("stEditId").value;
+        var payload = {
+          name: document.getElementById("stName").value.trim(),
+          email: document.getElementById("stEmail").value.trim(),
+          telegram_user_id: document.getElementById("stTgId").value.trim(),
+          cal_link: document.getElementById("stCalLink").value.trim(),
+          role: document.getElementById("stRole").value,
+        };
+        if (editId) payload.id = Number(editId);
+
+        try {
+          await U.apiFetch("/api/staff", { method: editId ? "PUT" : "POST", json: payload });
+          showToast(editId ? "Membru actualizat!" : "Membru adăugat!");
+          resetStaffForm();
+          loadStaff();
+        } catch (err) { showToast(err.message, true); }
+      });
+
+      async function loadStaff() {
+        try {
+          var data = await U.apiFetch("/api/staff");
+          staffCache = data.staff || [];
+          renderStaff();
+        } catch (err) { showToast(err.message, true); }
+      }
+
+      function renderStaff() {
+        var box = document.getElementById("adminStaffList");
+        box.innerHTML = staffCache
+          .map(function (m) {
+            var isSelf = Number(m.id) === Number(me.id);
+            return (
+              '<div class="p-4 rounded-[10px] border border-[#eaebed] bg-[#fafafa] flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+              "  <div>" +
+              '    <div class="flex items-center gap-2">' +
+              '      <span class="font-bold text-sm">' + U.escapeHtml(m.name) + "</span>" +
+              '      <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#e6f9f4] text-[#00be91]">' + U.escapeHtml(m.role) + "</span>" +
+              '      <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ' + (m.is_active ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800") + '">' + (m.is_active ? "Activ" : "Dezactivat") + "</span>" +
+              "    </div>" +
+              '    <div class="text-xs text-[#2d394c] mt-0.5">' +
+              U.escapeHtml(m.email) +
+              (m.telegram_user_id ? " · TG: " + U.escapeHtml(m.telegram_user_id) : "") +
+              (m.cal_link ? " · Cal: " + U.escapeHtml(m.cal_link) : "") +
+              (!m.is_active && m.deactivated_at ? " · Dezactivat la " + U.escapeHtml(m.deactivated_at) : "") +
+              "    </div>" +
+              "  </div>" +
+              '  <div class="flex flex-wrap gap-2">' +
+              '    <button type="button" data-st-edit="' + m.id + '" class="px-3 py-1.5 rounded-full bg-white border border-[#eaebed] text-xs font-semibold">Editează</button>' +
+              (!isSelf
+                ? m.is_active
+                  ? '<button type="button" data-st-deact="' + m.id + '" class="px-3 py-1.5 rounded-full bg-rose-100 text-rose-800 text-xs font-semibold">Dezactivează</button>'
+                  : '<button type="button" data-st-react="' + m.id + '" class="px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">Reactivează</button>'
+                : "") +
+              "  </div>" +
+              "</div>"
+            );
+          })
+          .join("");
+
+        box.querySelectorAll("[data-st-edit]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var m = staffCache.find(function (x) { return x.id === Number(btn.getAttribute("data-st-edit")); });
+            if (!m) return;
+            document.getElementById("stEditId").value = String(m.id);
+            document.getElementById("stName").value = m.name || "";
+            document.getElementById("stEmail").value = m.email || "";
+            document.getElementById("stTgId").value = m.telegram_user_id || "";
+            document.getElementById("stCalLink").value = m.cal_link || "";
+            document.getElementById("stRole").value = m.role || "staff";
+            document.getElementById("staffFormHeading").textContent = "Editează membru";
+            document.getElementById("staffCancelEditBtn").classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+        });
+
+        box.querySelectorAll("[data-st-deact]").forEach(function (btn) {
+          btn.addEventListener("click", async function () {
+            if (!window.confirm("Dezactivezi logic acest membru? Accesul la /admin și Telegram va fi tăiat instant, dar istoricul lucrărilor și programărilor rămâne intact.")) return;
+            try {
+              var res = await U.apiFetch("/api/staff?id=" + encodeURIComponent(btn.getAttribute("data-st-deact")), { method: "DELETE" });
+              showToast(res.message || "Membru dezactivat.");
+              loadStaff();
+            } catch (err) { showToast(err.message, true); }
+          });
+        });
+
+        box.querySelectorAll("[data-st-react]").forEach(function (btn) {
+          btn.addEventListener("click", async function () {
+            try {
+              await U.apiFetch("/api/staff", { method: "PATCH", json: { id: Number(btn.getAttribute("data-st-react")), is_active: 1 } });
+              showToast("Membru reactivat.");
+              loadStaff();
+            } catch (err) { showToast(err.message, true); }
+          });
+        });
+      }
+
+      /* ===== TAB 6: SETTINGS ===== */
+      var SETTING_FIELDS = [
+        "address_ro", "address_ru", "address_en",
+        "work_hours_ro", "work_hours_ru", "work_hours_en",
+        "phone", "viber_whatsapp", "maps_url", "instagram_url", "tiktok_url"
+      ];
+
+      async function loadSettings() {
+        try {
+          var data = await U.apiFetch("/api/settings");
+          var s = data.settings || {};
+          SETTING_FIELDS.forEach(function (k) {
+            var el = document.getElementById("set_" + k);
+            if (el) el.value = s[k] || "";
+          });
+        } catch (err) { showToast(err.message, true); }
+      }
+
+      document.getElementById("settingsForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        var settings = {};
+        SETTING_FIELDS.forEach(function (k) {
+          var el = document.getElementById("set_" + k);
+          if (el) settings[k] = el.value.trim();
+        });
+        try {
+          await U.apiFetch("/api/settings", { method: "PUT", json: { settings: settings } });
+          showToast("Setările au fost salvate și sunt active imediat!");
+        } catch (err) { showToast(err.message, true); }
+      });
+
+      /* ===== INIT ===== */
+      async function initAdmin() {
+        try {
+          var data = await U.apiFetch("/api/staff?me=1");
+          me = data.staff;
+          document.getElementById("authUserLabel").textContent = me.name + " · " + (me.role === "owner" ? "Proprietar (Owner)" : "Meșter (Staff)");
+          if (me.role === "owner") {
+            document.querySelectorAll(".owner-only").forEach(function (el) {
+              el.classList.remove("hidden");
+            });
+          }
+          document.getElementById("adminWorkspace").classList.remove("hidden");
+          switchTab("works");
+        } catch (err) {
+          document.getElementById("authUserLabel").textContent = "Neautorizat";
+          document.getElementById("accessDeniedMsg").textContent =
+            err.message || "Acces interzis. Conectează-te prin Cloudflare Zero Trust cu contul tău de salon.";
+          document.getElementById("accessDeniedView").classList.remove("hidden");
+        }
+      }
+
+      initAdmin();
+    })();
+  </script>
+</body>
+</html>

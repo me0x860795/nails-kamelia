@@ -1,0 +1,115 @@
+import { requireAdminAccess } from "./utils/auth.js";
+import { loadSettingsMap } from "./utils/email.js";
+import {
+  NO_STORE_HEADERS,
+  isSameOriginMutation,
+  jsonErr,
+  jsonOk,
+  safeJson,
+  sanitizeText,
+} from "./utils/http.js";
+
+const TEXT_SETTING_KEYS = new Set([
+  "address_ro",
+  "address_ru",
+  "address_en",
+  "phone",
+  "viber_whatsapp",
+  "work_hours_ro",
+  "work_hours_ru",
+  "work_hours_en",
+]);
+
+const URL_SETTING_KEYS = new Set(["maps_url", "instagram_url", "tiktok_url"]);
+
+function validateHttpUrlOrEmpty(raw) {
+  const cleaned = sanitizeText(raw, 500);
+  if (!cleaned) return { ok: true, value: "" };
+  try {
+    const parsed = new URL(cleaned);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return { ok: false, error: "URL-ul trebuie să înceapă cu http:// sau https://." };
+    }
+    return { ok: true, value: parsed.toString() };
+  } catch {
+    return { ok: false, error: `Link invalid: ${cleaned}` };
+  }
+}
+
+export async function onRequestGet({ env }) {
+  if (!env.DB) {
+    return jsonErr("Configurația bazei de date lipsește.", 500, NO_STORE_HEADERS);
+  }
+  try {
+    const settings = await loadSettingsMap(env.DB);
+    return jsonOk(
+      {
+        settings,
+        turnstile_site_key: env.TURNSTILE_SITE_KEY || "",
+      },
+      200,
+      NO_STORE_HEADERS
+    );
+  } catch (err) {
+    console.error(JSON.stringify({ route: "api/settings", method: "GET", error: err?.message }));
+    return jsonErr("Nu s-au putut încărca setările.", 500, NO_STORE_HEADERS);
+  }
+}
+
+export async function onRequestPut(context) {
+  const { request, env } = context;
+  if (!env.DB) {
+    return jsonErr("Configurația bazei de date lipsește.", 500, NO_STORE_HEADERS);
+  }
+  if (!isSameOriginMutation(request)) {
+    return jsonErr("Cerere respinsă: origine invalidă.", 403, NO_STORE_HEADERS);
+  }
+
+  const auth = await requireAdminAccess(context, { ownerOnly: true });
+  if (!auth.ok) return auth.response;
+
+  const parsed = await safeJson(request);
+  if (!parsed.ok) {
+    return jsonErr("Corp JSON invalid.", 400, NO_STORE_HEADERS);
+  }
+
+  const payload =
+    parsed.body.settings && typeof parsed.body.settings === "object"
+      ? parsed.body.settings
+      : parsed.body;
+
+  const updates = [];
+  for (const [key, rawVal] of Object.entries(payload)) {
+    if (TEXT_SETTING_KEYS.has(key)) {
+      updates.push({ key, value: sanitizeText(rawVal, 300) });
+    } else if (URL_SETTING_KEYS.has(key)) {
+      const check = validateHttpUrlOrEmpty(rawVal);
+      if (!check.ok) {
+        return jsonErr(`${key}: ${check.error}`, 400, NO_STORE_HEADERS);
+      }
+      updates.push({ key, value: check.value });
+    }
+  }
+
+  if (updates.length === 0) {
+    return jsonErr("Nicio setare validă de actualizat.", 400, NO_STORE_HEADERS);
+  }
+
+  try {
+    const statements = updates.map(({ key, value }) =>
+      env.DB.prepare(
+        `INSERT INTO settings (key, value, updated_at)
+         VALUES (?1, ?2, datetime('now'))
+         ON CONFLICT(key) DO UPDATE SET
+           value = excluded.value,
+           updated_at = datetime('now')`
+      ).bind(key, value)
+    );
+    await env.DB.batch(statements);
+    const settings = await loadSettingsMap(env.DB);
+    return jsonOk({ settings }, 200, NO_STORE_HEADERS);
+  } catch (err) {
+    console.error(JSON.stringify({ route: "api/settings", method: "PUT", error: err?.message }));
+    return jsonErr("Nu s-au putut salva setările.", 500, NO_STORE_HEADERS);
+  }
+}

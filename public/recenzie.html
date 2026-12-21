@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lasă recenzie — Kamelia Nail Studio</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <style>
+    body {
+      font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #fafafa;
+      color: #2d394c;
+    }
+  </style>
+</head>
+<body data-i18n-title="page_title_review" class="min-h-screen antialiased">
+
+  <header class="sticky top-0 z-30 bg-white border-b border-[#00be91]/10">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="/" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-[#2d394c]/15 text-[13px] font-semibold text-[#2d394c] hover:border-[#00be91] hover:text-[#00be91] transition">
+          <span>&larr;</span>
+          <span data-i18n="review_back">Mergi înapoi</span>
+        </a>
+        <a href="/" class="hidden sm:inline-flex items-center gap-2 font-extrabold text-[17px] tracking-wider text-[#040507]">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-[6px] bg-[#00be91] text-white text-xs">K</span>
+          KAMELIA
+        </a>
+      </div>
+
+      <div class="relative">
+        <button
+          type="button"
+          data-lang-trigger="revLangMenu"
+          aria-haspopup="listbox"
+          aria-expanded="false"
+          class="inline-flex items-center gap-1.5 p-1 pr-2 rounded-full border border-[#2d394c]/10 bg-white hover:border-[#00be91] transition"
+        >
+          <span data-lang-pill class="w-[26px] h-[26px] rounded-full bg-[#fc7171] text-white text-[10px] font-bold flex items-center justify-center">
+            <span data-lang-code>RO</span>
+          </span>
+          <svg class="w-3.5 h-3.5 text-[#2d394c]/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 0 1 0 18M12 3a14.5 14.5 0 0 0 0 18"/>
+          </svg>
+        </button>
+
+        <div id="revLangMenu" role="listbox" class="hidden absolute right-0 mt-2 w-40 bg-white border border-[#eaebed] rounded-[10px] shadow-lg py-1.5 z-50">
+          <button type="button" role="option" data-lang-option="ro" class="w-full text-left px-3.5 py-2 text-[13px] text-[#2d394c] hover:bg-[#f6f6f6] flex items-center justify-between">
+            <span>Română</span><span class="w-5 h-5 rounded-full bg-[#fc7171] text-white text-[10px] font-bold flex items-center justify-center">RO</span>
+          </button>
+          <button type="button" role="option" data-lang-option="ru" class="w-full text-left px-3.5 py-2 text-[13px] text-[#2d394c] hover:bg-[#f6f6f6] flex items-center justify-between">
+            <span>Русский</span><span class="w-5 h-5 rounded-full bg-[#3a87bc] text-white text-[10px] font-bold flex items-center justify-center">RU</span>
+          </button>
+          <button type="button" role="option" data-lang-option="en" class="w-full text-left px-3.5 py-2 text-[13px] text-[#2d394c] hover:bg-[#f6f6f6] flex items-center justify-between">
+            <span>English</span><span class="w-5 h-5 rounded-full bg-[#ffc140] text-white text-[10px] font-bold flex items-center justify-center">EN</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-2xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <div class="bg-white border border-[#2d394c]/10 rounded-[12px] p-6 sm:p-8 shadow-sm">
+      <div class="inline-flex items-center px-3 py-1 rounded-[8px] bg-[#2d394c] text-white text-[11px] font-bold uppercase tracking-wider mb-3">Kamelia Nail Studio</div>
+      <h1 data-i18n="review_page_title" class="text-[24px] sm:text-[28px] font-bold text-[#2d394c] tracking-tight mb-1.5">Lasă o recenzie</h1>
+      <p data-i18n="review_page_sub" class="text-[13px] sm:text-[14px] text-[#2d394c]/70 mb-6">
+        Opinia ta ajută alte cliente să aleagă cu încredere Kamelia Nail Studio.
+      </p>
+
+      <form id="reviewForm" class="space-y-4">
+        <div>
+          <label data-i18n="review_rating_label" class="block text-[12px] font-bold uppercase tracking-wider text-[#2d394c]/70 mb-2">Evaluarea ta</label>
+          <div id="starPicker" class="inline-flex items-center gap-1.5" role="radiogroup">
+            <button type="button" data-star="1" aria-label="1 star" class="star-btn text-3xl text-[#ffda44] transition hover:scale-110">★</button>
+            <button type="button" data-star="2" aria-label="2 stars" class="star-btn text-3xl text-[#ffda44] transition hover:scale-110">★</button>
+            <button type="button" data-star="3" aria-label="3 stars" class="star-btn text-3xl text-[#ffda44] transition hover:scale-110">★</button>
+            <button type="button" data-star="4" aria-label="4 stars" class="star-btn text-3xl text-[#ffda44] transition hover:scale-110">★</button>
+            <button type="button" data-star="5" aria-label="5 stars" class="star-btn text-3xl text-[#ffda44] transition hover:scale-110">★</button>
+          </div>
+          <input type="hidden" id="ratingInput" value="5">
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label for="revName" data-i18n="review_name_label" class="block text-[12px] font-semibold text-[#2d394c] mb-1">Numele tău</label>
+            <input id="revName" required minlength="2" maxlength="80" data-i18n-placeholder="review_name_ph" placeholder="ex: Maria Rusu" class="w-full px-3.5 py-2.5 rounded-[8px] bg-white border border-[#eaebed] text-[14px] focus:outline-none focus:border-[#00be91]">
+          </div>
+          <div>
+            <label for="revStaff" data-i18n="review_master_label" class="block text-[12px] font-semibold text-[#2d394c] mb-1">Meșter (opțional)</label>
+            <select id="revStaff" class="w-full px-3.5 py-2.5 rounded-[8px] bg-white border border-[#eaebed] text-[14px] focus:outline-none focus:border-[#00be91]">
+              <option value="" data-i18n="review_master_any">Oricare meșter / Studio</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="revComment" data-i18n="review_comment_label" class="block text-[12px] font-semibold text-[#2d394c] mb-1">Recenzia ta</label>
+          <textarea id="revComment" rows="4" required minlength="5" maxlength="1200" data-i18n-placeholder="review_comment_ph" placeholder="Povestește-ne despre manichiură, rezistență și atmosferă..." class="w-full px-3.5 py-2.5 rounded-[8px] bg-white border border-[#eaebed] text-[14px] focus:outline-none focus:border-[#00be91]"></textarea>
+        </div>
+
+        <div>
+          <span data-i18n="review_photo_label" class="block text-[12px] font-semibold text-[#2d394c] mb-2">Poză cu rezultatul (opțional, max 2 MB WebP)</span>
+          <label class="inline-flex items-center gap-2 px-4 py-2 rounded-[8px] bg-[#f6f6f6] border border-[#eaebed] text-[13px] font-semibold text-[#2d394c] cursor-pointer hover:border-[#00be91] hover:text-[#00be91] transition">
+            <span data-i18n="review_photo_pick">Alege fotografia</span>
+            <input id="revPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only">
+          </label>
+          <div id="revPhotoPreviewWrap" class="hidden mt-3 flex items-center gap-3 p-3 rounded-[8px] bg-[#fafafa] border border-[#eaebed]">
+            <img id="revPhotoPreview" src="" alt="" class="w-14 h-14 rounded-[8px] object-cover">
+            <div class="text-xs text-[#2d394c]/70 flex-1" id="revPhotoMeta"></div>
+            <button id="revPhotoClear" type="button" class="text-sm font-bold text-[#e02424] px-2 py-1">&times;</button>
+          </div>
+        </div>
+
+        <div id="revTurnstile"></div>
+
+        <button id="revSubmitBtn" type="submit" data-i18n="review_submit_btn" class="w-full py-3 rounded-[8px] bg-[#00be91] hover:bg-[#00a67f] text-white text-[14px] font-semibold transition">
+          Trimite recenzia
+        </button>
+
+        <p id="revStatus" class="hidden text-[13px] font-semibold text-center"></p>
+      </form>
+    </div>
+  </main>
+
+  <script src="/assets/i18n.js"></script>
+  <script src="/assets/utils.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var I18n = window.KameliaI18n;
+      var U = window.KameliaUtils;
+      var compressedPhoto = null;
+      var turnstileWidgetId = null;
+      var workId = new URLSearchParams(window.location.search).get("work_id") || "";
+
+      I18n.initSwitcher();
+
+      function updateStars(val) {
+        var rating = Math.max(1, Math.min(5, Number(val || 5)));
+        document.getElementById("ratingInput").value = String(rating);
+        document.querySelectorAll(".star-btn").forEach(function (btn) {
+          var s = Number(btn.getAttribute("data-star"));
+          btn.style.color = s <= rating ? "#ffda44" : "#dde2e5";
+        });
+      }
+
+      document.querySelectorAll(".star-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () { updateStars(btn.getAttribute("data-star")); });
+      });
+      updateStars(5);
+
+      var photoInput = document.getElementById("revPhotoInput");
+      var previewWrap = document.getElementById("revPhotoPreviewWrap");
+      var previewImg = document.getElementById("revPhotoPreview");
+      var photoMeta = document.getElementById("revPhotoMeta");
+
+      photoInput.addEventListener("change", async function () {
+        var file = photoInput.files && photoInput.files[0];
+        if (!file) return;
+        try {
+          compressedPhoto = await U.compressImageToWebP(file, { maxSide: 1400, maxBytes: 2 * 1024 * 1024 });
+          previewImg.src = URL.createObjectURL(compressedPhoto.blob);
+          photoMeta.textContent = compressedPhoto.width + "×" + compressedPhoto.height + " · " + U.formatBytes(compressedPhoto.sizeBytes);
+          previewWrap.classList.remove("hidden");
+        } catch (err) {
+          compressedPhoto = null;
+          photoInput.value = "";
+          previewWrap.classList.add("hidden");
+          var st = document.getElementById("revStatus");
+          st.className = "text-[13px] font-semibold text-center text-[#e02424]";
+          st.textContent = err.message || I18n.t("review_err_msg");
+          st.classList.remove("hidden");
+        }
+      });
+
+      document.getElementById("revPhotoClear").addEventListener("click", function () {
+        compressedPhoto = null;
+        photoInput.value = "";
+        previewWrap.classList.add("hidden");
+        previewImg.src = "";
+      });
+
+      document.getElementById("reviewForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        var btn = document.getElementById("revSubmitBtn");
+        var statusEl = document.getElementById("revStatus");
+        var tsToken = this.querySelector("[name='cf-turnstile-response']")?.value || "";
+        btn.disabled = true;
+        btn.textContent = I18n.t("review_sending_btn");
+        statusEl.className = "hidden";
+
+        try {
+          var fd = new FormData();
+          fd.append("client_name", document.getElementById("revName").value.trim());
+          fd.append("rating", document.getElementById("ratingInput").value);
+          fd.append("comment", document.getElementById("revComment").value.trim());
+          var staffId = document.getElementById("revStaff").value;
+          if (staffId) fd.append("staff_id", staffId);
+          if (workId) fd.append("work_id", workId);
+          if (tsToken) fd.append("cf-turnstile-response", tsToken);
+          if (compressedPhoto && compressedPhoto.file) fd.append("photo", compressedPhoto.file);
+
+          await U.apiFetch("/api/reviews", { method: "POST", body: fd });
+          statusEl.className = "text-[13px] font-semibold text-center text-[#00be91]";
+          statusEl.textContent = I18n.t("review_success_msg");
+          statusEl.classList.remove("hidden");
+          this.reset();
+          updateStars(5);
+          compressedPhoto = null;
+          previewWrap.classList.add("hidden");
+        } catch (err) {
+          statusEl.className = "text-[13px] font-semibold text-center text-[#e02424]";
+          statusEl.textContent = err.message || I18n.t("review_err_msg");
+          statusEl.classList.remove("hidden");
+        } finally {
+          if (turnstileWidgetId !== null && window.turnstile) window.turnstile.reset(turnstileWidgetId);
+          btn.disabled = false;
+          btn.textContent = I18n.t("review_submit_btn");
+        }
+      });
+
+      Promise.allSettled([
+        U.apiFetch("/api/staff?public=1"),
+        U.apiFetch("/api/settings"),
+      ]).then(function (res) {
+        if (res[0].status === "fulfilled" && res[0].value?.staff) {
+          var sel = document.getElementById("revStaff");
+          res[0].value.staff.forEach(function (member) {
+            var opt = document.createElement("option");
+            opt.value = String(member.id);
+            opt.textContent = member.name;
+            sel.appendChild(opt);
+          });
+        }
+        if (res[1].status === "fulfilled" && res[1].value?.turnstile_site_key) {
+          U.mountTurnstile(document.getElementById("revTurnstile"), res[1].value.turnstile_site_key, "review")
+            .then(function (wid) { turnstileWidgetId = wid; });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
