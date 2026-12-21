@@ -515,6 +515,37 @@
           <div id="reviewsGrid" class="space-y-3"></div>
         </section>
 
+        <!-- 7. Locația pe hartă (Google Maps Embed sincronizat cu settings) -->
+        <section id="location" class="space-y-4 pt-2 border-t border-[#eaebed]">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 data-i18n="location_map_title" class="text-[22px] sm:text-[24px] font-bold text-[#2d394c] tracking-[-0.03em]">Locația pe hartă</h2>
+              <p id="mapAddressCaption" class="text-[13px] text-[#2d394c]/70 mt-0.5"></p>
+            </div>
+            <a
+              id="sectionMapsBtn"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-i18n="sidebar_request_maps"
+              class="inline-flex items-center justify-center px-4 py-2 rounded-[8px] border border-[#2d394c]/15 bg-white text-[13px] font-semibold text-[#2d394c] hover:border-[#00be91] hover:text-[#00be91] transition"
+            >
+              Deschide în Google Maps
+            </a>
+          </div>
+
+          <div class="stilio-card overflow-hidden">
+            <iframe
+              id="googleMapFrame"
+              title="Kamelia Nail Studio Google Maps"
+              src="about:blank"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              class="w-full h-[280px] sm:h-[340px] border-0 bg-[#f6f6f6]"
+            ></iframe>
+          </div>
+        </section>
+
       </div>
     </div>
   </main>
@@ -675,6 +706,30 @@
         renderPhoneBox();
       });
 
+      function buildGoogleMapsEmbedUrl(mapsUrl, addressFallback, lang) {
+        var raw = String(mapsUrl || "").trim();
+        var hl = encodeURIComponent(lang || "ro");
+        if (raw) {
+          try {
+            var u = new URL(raw);
+            var isGoogle = /(^|\.)google\.[a-z.]+$/i.test(u.hostname);
+            if (isGoogle && (u.searchParams.get("output") === "embed" || u.pathname.indexOf("/maps/embed") === 0)) {
+              return u.toString();
+            }
+            var coordMatch = /@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(raw);
+            if (coordMatch) {
+              return "https://www.google.com/maps?q=" + encodeURIComponent(coordMatch[1] + "," + coordMatch[2]) + "&hl=" + hl + "&z=16&output=embed";
+            }
+            var qParam = u.searchParams.get("q") || u.searchParams.get("query");
+            if (isGoogle && qParam) {
+              return "https://www.google.com/maps?q=" + encodeURIComponent(qParam) + "&hl=" + hl + "&z=16&output=embed";
+            }
+          } catch (_) {}
+        }
+        var addrQuery = String(addressFallback || "Chisinau, Moldova").trim();
+        return "https://www.google.com/maps?q=" + encodeURIComponent(addrQuery) + "&hl=" + hl + "&z=16&output=embed";
+      }
+
       function renderSettings() {
         var lang = I18n.getLang();
         var s = state.settings || {};
@@ -683,10 +738,20 @@
 
         document.getElementById("heroAddress").textContent = addr;
         document.getElementById("sidebarAddressText").textContent = addr;
+        document.getElementById("mapAddressCaption").textContent = addr;
         document.getElementById("sidebarHoursText").textContent = hrs;
         document.getElementById("sidebarViberWa").textContent = s.viber_whatsapp || "";
-        document.getElementById("sidebarMapsBtn").href = U.sanitizeUrl(s.maps_url, "#");
-        document.getElementById("footerMapsLink").href = U.sanitizeUrl(s.maps_url, "#");
+        var safeMaps = U.sanitizeUrl(s.maps_url, "#");
+        document.getElementById("sidebarMapsBtn").href = safeMaps;
+        document.getElementById("sectionMapsBtn").href = safeMaps;
+        document.getElementById("footerMapsLink").href = safeMaps;
+        var mapFrame = document.getElementById("googleMapFrame");
+        if (mapFrame) {
+          var nextMapSrc = buildGoogleMapsEmbedUrl(s.maps_url, s.address_ro || addr, lang);
+          if (mapFrame.getAttribute("src") !== nextMapSrc) {
+            mapFrame.src = nextMapSrc;
+          }
+        }
         renderPhoneBox();
 
         var igTop = document.getElementById("topIgBtn");
