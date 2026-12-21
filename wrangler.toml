@@ -3,7 +3,9 @@ compatibility_date = "2026-12-21"
 pages_build_output_dir = "./public"
 
 [vars]
-MEDIA_PUBLIC_URL = "https://media.kamelia.md"
+GITHUB_OWNER = "me0x860795"
+GITHUB_REPO = "nails-kamelia"
+GITHUB_BRANCH = "main"
 MAX_UPLOAD_SIZE_MB = "2"
 SENDER_EMAIL = "programari@kamelia.md"
 
@@ -11,8 +13,3 @@ SENDER_EMAIL = "programari@kamelia.md"
 binding = "DB"
 database_name = "nails-kamelia-db"
 database_id = "99cf92cb-23e2-40fc-a4db-42c070b09995"
-
-# Activează R2 în Cloudflare Dashboard și decomentează blocul de mai jos după crearea bucket-ului:
-# [[r2_buckets]]
-# binding = "MEDIA_BUCKET"
-# bucket_name = "nails-kamelia-media"

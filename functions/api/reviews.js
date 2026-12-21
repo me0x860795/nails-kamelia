@@ -1,4 +1,5 @@
 import { requireAdminAccess } from "./utils/auth.js";
+import { deleteImagesFromGitHub, uploadSingleImageToGitHub } from "./utils/github.js";
 import {
   NO_STORE_HEADERS,
   isSameOriginMutation,
@@ -7,7 +8,6 @@ import {
   readPositiveInt,
   safeJson,
   sanitizeText,
-  uploadImageToR2,
   verifyTurnstile,
 } from "./utils/http.js";
 import { notifyTelegramReview } from "./utils/telegram.js";
@@ -192,10 +192,13 @@ export async function onRequestPost(context) {
   let imageKey = null;
   let imageUrl = null;
   if (photoFile) {
-    if (!env.MEDIA_BUCKET) {
-      return jsonErr("Serviciul de stocare imagini nu este configurat.", 500, NO_STORE_HEADERS);
-    }
-    const up = await uploadImageToR2(env, photoFile, "reviews");
+    const up = await uploadSingleImageToGitHub(
+      env,
+      photoFile,
+      "reviews",
+      `media(reviews): client review photo from ${clientName}`,
+      context
+    );
     if (!up.ok) {
       return jsonErr(up.error, up.status || 400, NO_STORE_HEADERS);
     }
@@ -246,8 +249,13 @@ export async function onRequestPost(context) {
       NO_STORE_HEADERS
     );
   } catch (err) {
-    if (imageKey && env.MEDIA_BUCKET) {
-      await env.MEDIA_BUCKET.delete(imageKey).catch(() => {});
+    if (imageKey) {
+      await deleteImagesFromGitHub(
+        env,
+        imageKey,
+        "media(reviews): rollback failed D1 insert",
+        context
+      ).catch(() => {});
     }
     console.error(JSON.stringify({ route: "api/reviews", method: "POST", error: err?.message }));
     return jsonErr("Nu s-a putut salva recenzia.", 500, NO_STORE_HEADERS);
@@ -338,8 +346,13 @@ export async function onRequestDelete(context) {
     }
 
     await env.DB.prepare("DELETE FROM reviews WHERE id = ?1").bind(id).run();
-    if (existing.image_key && env.MEDIA_BUCKET) {
-      await env.MEDIA_BUCKET.delete(existing.image_key).catch(() => {});
+    if (existing.image_key) {
+      await deleteImagesFromGitHub(
+        env,
+        existing.image_key,
+        `media(reviews): delete review #${id}`,
+        context
+      ).catch(() => {});
     }
     return jsonOk({ deleted: id }, 200, NO_STORE_HEADERS);
   } catch (err) {

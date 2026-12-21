@@ -1,4 +1,5 @@
 import { requireAdminAccess } from "./utils/auth.js";
+import { deleteImagesFromGitHub, uploadSingleImageToGitHub } from "./utils/github.js";
 import {
   NO_STORE_HEADERS,
   isSameOriginMutation,
@@ -8,7 +9,6 @@ import {
   readPositiveInt,
   safeJson,
   sanitizeText,
-  uploadImageToR2,
   verifyTurnstile,
 } from "./utils/http.js";
 
@@ -426,10 +426,13 @@ export async function onRequestPost(context) {
   let imageKey = null;
   let imageUrl = sanitizeText(parsed.fields.image_url || "", 500) || null;
   if (parsed.file) {
-    if (!env.MEDIA_BUCKET) {
-      return jsonErr("Configurația R2 lipsește.", 500, NO_STORE_HEADERS);
-    }
-    const up = await uploadImageToR2(env, parsed.file, "promos");
+    const up = await uploadSingleImageToGitHub(
+      env,
+      parsed.file,
+      "promos",
+      `media(promos): upload promo banner`,
+      context
+    );
     if (!up.ok) return jsonErr(up.error, up.status || 400, NO_STORE_HEADERS);
     imageKey = up.key;
     imageUrl = up.url;
@@ -473,8 +476,8 @@ export async function onRequestPost(context) {
 
     return jsonOk({ promotion: promo }, 201, NO_STORE_HEADERS);
   } catch (err) {
-    if (imageKey && env.MEDIA_BUCKET) {
-      await env.MEDIA_BUCKET.delete(imageKey).catch(() => {});
+    if (imageKey) {
+      await deleteImagesFromGitHub(env, imageKey, "media(promos): rollback", context).catch(() => {});
     }
     const msg = String(err?.message || "");
     if (msg.includes("UNIQUE")) {
@@ -520,10 +523,13 @@ async function handlePromoUpdate(context) {
     let newUploadedKey = null;
 
     if (parsed.file) {
-      if (!env.MEDIA_BUCKET) {
-        return jsonErr("Configurația R2 lipsește.", 500, NO_STORE_HEADERS);
-      }
-      const up = await uploadImageToR2(env, parsed.file, "promos");
+      const up = await uploadSingleImageToGitHub(
+        env,
+        parsed.file,
+        "promos",
+        `media(promos): update promo #${id} image`,
+        context
+      );
       if (!up.ok) return jsonErr(up.error, up.status || 400, NO_STORE_HEADERS);
       newUploadedKey = up.key;
       imageKey = up.key;
@@ -561,14 +567,14 @@ async function handlePromoUpdate(context) {
         )
         .run();
     } catch (err) {
-      if (newUploadedKey && env.MEDIA_BUCKET) {
-        await env.MEDIA_BUCKET.delete(newUploadedKey).catch(() => {});
+      if (newUploadedKey) {
+        await deleteImagesFromGitHub(env, newUploadedKey, "media(promos): rollback update", context).catch(() => {});
       }
       throw err;
     }
 
-    if (newUploadedKey && existing.image_key && existing.image_key !== newUploadedKey && env.MEDIA_BUCKET) {
-      await env.MEDIA_BUCKET.delete(existing.image_key).catch(() => {});
+    if (newUploadedKey && existing.image_key && existing.image_key !== newUploadedKey) {
+      await deleteImagesFromGitHub(env, existing.image_key, `media(promos): remove replaced promo #${id} image`, context).catch(() => {});
     }
 
     const updated = await env.DB.prepare(
@@ -629,8 +635,13 @@ export async function onRequestDelete(context) {
     }
 
     await env.DB.prepare("DELETE FROM promotions WHERE id = ?1").bind(id).run();
-    if (existing.image_key && env.MEDIA_BUCKET) {
-      await env.MEDIA_BUCKET.delete(existing.image_key).catch(() => {});
+    if (existing.image_key) {
+      await deleteImagesFromGitHub(
+        env,
+        existing.image_key,
+        `media(promos): delete promo #${id}`,
+        context
+      ).catch(() => {});
     }
     return jsonOk({ deleted: id }, 200, NO_STORE_HEADERS);
   } catch (err) {

@@ -158,15 +158,12 @@ export function detectImageMime(bytes) {
   return null;
 }
 
-export async function uploadImageToR2(env, file, prefix) {
-  if (!env?.MEDIA_BUCKET) {
-    return { ok: false, status: 503, error: "Bucket-ul R2 MEDIA_BUCKET nu este configurat." };
-  }
+export async function validateImageFile(env, file) {
   if (!file || typeof file.arrayBuffer !== "function") {
     return { ok: false, status: 400, error: "Fișier imagine lipsă." };
   }
 
-  const maxMb = Number(env.MAX_UPLOAD_SIZE_MB || 2);
+  const maxMb = Number(env?.MAX_UPLOAD_SIZE_MB || 2);
   const maxBytes = (Number.isFinite(maxMb) && maxMb > 0 ? maxMb : 2) * 1024 * 1024;
   if (typeof file.size === "number" && (file.size <= 0 || file.size > maxBytes)) {
     return {
@@ -175,10 +172,6 @@ export async function uploadImageToR2(env, file, prefix) {
       error: `Imaginea depășește limita admisă de ${maxMb} MB sau este goală.`
     };
   }
-
-  const safePrefix = typeof prefix === "string" && /^[a-z0-9/_-]+$/.test(prefix) && !prefix.includes("..")
-    ? prefix.replace(/^\/+|\/+$/g, "")
-    : "uploads";
 
   const buf = await file.arrayBuffer();
   if (buf.byteLength === 0 || buf.byteLength > maxBytes) {
@@ -199,20 +192,11 @@ export async function uploadImageToR2(env, file, prefix) {
     };
   }
 
-  const key = `${safePrefix}/${crypto.randomUUID()}.${detected.ext}`;
-  await env.MEDIA_BUCKET.put(key, bytes, {
-    httpMetadata: {
-      contentType: detected.mime,
-      cacheControl: "public, max-age=31536000, immutable"
-    }
-  });
-
-  const mediaBase = String(env.MEDIA_PUBLIC_URL || "https://media.kamelia.md").replace(/\/+$/, "");
   return {
     ok: true,
-    key,
-    url: `${mediaBase}/${key}`,
+    bytes,
     mime: detected.mime,
+    ext: detected.ext,
     sizeBytes: bytes.byteLength
   };
 }

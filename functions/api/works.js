@@ -1,4 +1,5 @@
 import { requireAdminAccess } from "./utils/auth.js";
+import { deleteImagesFromGitHub, uploadImagesToGitHub } from "./utils/github.js";
 import {
   NO_STORE_HEADERS,
   isSameOriginMutation,
@@ -7,7 +8,6 @@ import {
   readPositiveInt,
   safeJson,
   sanitizeText,
-  uploadImageToR2,
 } from "./utils/http.js";
 
 const VALID_CATEGORIES = new Set(["manichiura", "alungire", "pedichiura", "design"]);
@@ -101,8 +101,8 @@ export async function onRequestGet(context) {
 
 export async function onRequestPost(context) {
   const { request, env } = context;
-  if (!env.DB || !env.MEDIA_BUCKET) {
-    return jsonErr("Configurația DB/R2 lipsește.", 500, NO_STORE_HEADERS);
+  if (!env.DB) {
+    return jsonErr("Configurația bazei de date lipsește.", 500, NO_STORE_HEADERS);
   }
   if (!isSameOriginMutation(request)) {
     return jsonErr("Cerere respinsă: origine invalidă.", 403, NO_STORE_HEADERS);
@@ -150,62 +150,69 @@ export async function onRequestPost(context) {
     }
   }
 
+  const uploadRes = await uploadImagesToGitHub(
+    env,
+    rawFiles,
+    "works",
+    `media(works): add ${rawFiles.length} ${category} photo(s) by ${auth.staff.name}`,
+    context
+  );
+  if (!uploadRes.ok) {
+    return jsonErr(uploadRes.error, uploadRes.status || 400, NO_STORE_HEADERS);
+  }
+
   const created = [];
-  const errors = [];
-  const uploadedKeys = [];
+  const errors = [...(uploadRes.errors || [])];
+  const uploadedKeys = uploadRes.items.map((it) => it.key);
 
-  for (let i = 0; i < rawFiles.length; i += 1) {
-    const file = rawFiles[i];
-    const up = await uploadImageToR2(env, file, "works");
-    if (!up.ok) {
-      errors.push({ index: i, name: sanitizeText(file.name, 80), error: up.error });
-      continue;
-    }
-
-    uploadedKeys.push(up.key);
-    const dim = dims[i] && typeof dims[i] === "object" ? dims[i] : {};
-    const width = clampDim(dim.width);
-    const height = clampDim(dim.height);
-
-    try {
-      const res = await env.DB.prepare(
+  try {
+    const insertStmts = uploadRes.items.map((it) => {
+      const dim = dims[it.index] && typeof dims[it.index] === "object" ? dims[it.index] : {};
+      const width = clampDim(dim.width);
+      const height = clampDim(dim.height);
+      return env.DB.prepare(
         `INSERT INTO works (
            staff_id, title, category, image_key, image_url, width, height, size_bytes
          ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)`
-      )
-        .bind(
-          auth.staff.id,
-          baseTitle,
-          category,
-          up.key,
-          up.url,
-          width,
-          height,
-          up.sizeBytes
-        )
-        .run();
+      ).bind(
+        auth.staff.id,
+        baseTitle,
+        category,
+        it.key,
+        it.url,
+        width,
+        height,
+        it.sizeBytes
+      );
+    });
 
-      const inserted = await env.DB.prepare(
-        `SELECT w.id, w.staff_id, w.title, w.category, w.image_key, w.image_url,
-                w.width, w.height, w.size_bytes, w.created_at,
-                s.name AS staff_name
-         FROM works w
-         LEFT JOIN staff s ON s.id = w.staff_id
-         WHERE w.id = ?1`
-      )
-        .bind(res.meta?.last_row_id)
-        .first();
+    await env.DB.batch(insertStmts);
 
-      if (inserted) created.push(inserted);
-    } catch (err) {
-      await env.MEDIA_BUCKET.delete(up.key).catch(() => {});
-      console.error(JSON.stringify({ route: "api/works", method: "POST_INSERT", error: err?.message }));
-      errors.push({ index: i, name: sanitizeText(file.name, 80), error: "Eroare la salvarea în baza de date." });
+    const placeholders = uploadedKeys.map((_, idx) => `?${idx + 1}`).join(", ");
+    const { results } = await env.DB.prepare(
+      `SELECT w.id, w.staff_id, w.title, w.category, w.image_key, w.image_url,
+              w.width, w.height, w.size_bytes, w.created_at,
+              s.name AS staff_name
+       FROM works w
+       LEFT JOIN staff s ON s.id = w.staff_id
+       WHERE w.image_key IN (${placeholders})
+       ORDER BY w.id DESC`
+    )
+      .bind(...uploadedKeys)
+      .all();
+
+    if (Array.isArray(results)) {
+      created.push(...results);
     }
-  }
-
-  if (created.length === 0) {
-    return jsonErr(errors[0]?.error || "Nicio imagine nu a putut fi publicată.", 400, NO_STORE_HEADERS);
+  } catch (err) {
+    await deleteImagesFromGitHub(
+      env,
+      uploadedKeys,
+      "media(works): rollback failed D1 batch",
+      context
+    ).catch(() => {});
+    console.error(JSON.stringify({ route: "api/works", method: "POST_INSERT", error: err?.message }));
+    return jsonErr("Eroare la salvarea lucrărilor în baza de date.", 500, NO_STORE_HEADERS);
   }
 
   return jsonOk({ created, errors }, 201, NO_STORE_HEADERS);
@@ -213,8 +220,8 @@ export async function onRequestPost(context) {
 
 export async function onRequestDelete(context) {
   const { request, env } = context;
-  if (!env.DB || !env.MEDIA_BUCKET) {
-    return jsonErr("Configurația DB/R2 lipsește.", 500, NO_STORE_HEADERS);
+  if (!env.DB) {
+    return jsonErr("Configurația bazei de date lipsește.", 500, NO_STORE_HEADERS);
   }
   if (!isSameOriginMutation(request)) {
     return jsonErr("Cerere respinsă: origine invalidă.", 403, NO_STORE_HEADERS);
@@ -248,8 +255,13 @@ export async function onRequestDelete(context) {
 
     await env.DB.prepare("DELETE FROM works WHERE id = ?1").bind(id).run();
     if (work.image_key) {
-      await env.MEDIA_BUCKET.delete(work.image_key).catch((err) => {
-        console.error(JSON.stringify({ route: "api/works", action: "R2_DELETE", error: err?.message }));
+      await deleteImagesFromGitHub(
+        env,
+        work.image_key,
+        `media(works): delete work #${id}`,
+        context
+      ).catch((err) => {
+        console.error(JSON.stringify({ route: "api/works", action: "GH_DELETE", error: err?.message }));
       });
     }
 

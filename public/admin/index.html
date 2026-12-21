@@ -613,7 +613,7 @@
           fd.append("dimensions", JSON.stringify(dims));
 
           var res = await U.apiFetch("/api/works", { method: "POST", body: fd });
-          showToast("Au fost publicate " + (res.created?.length || 0) + " lucrări!");
+          showToast("Au fost publicate " + (res.created?.length || 0) + " lucrări! Vizibile imediat (CDN actualizat în ~15-20s).");
           preparedWorks = [];
           workFilesInput.value = "";
           document.getElementById("workTitle").value = "";

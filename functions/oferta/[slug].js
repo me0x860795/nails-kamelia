@@ -186,7 +186,8 @@ export async function onRequestGet({ request, env, params }) {
     const metaLoc = localized[lang] || localized.ro;
     const ogTitle = `${metaLoc.title}${promo.discount_text ? ` — ${promo.discount_text}` : ""} | Kamelia Nail Studio`;
     const ogDesc = metaLoc.desc || "Salon de manichiură, alungire cu gel și pedichiură în Chișinău.";
-    const ogImage = promo.image_url ? sanitizeUrl(promo.image_url, `${url.origin}/assets/hero-manicure.svg`) : `${url.origin}/assets/hero-manicure.svg`;
+    const rawOgImage = promo.image_url ? sanitizeUrl(promo.image_url, `${url.origin}/assets/hero-manicure.svg`) : `${url.origin}/assets/hero-manicure.svg`;
+    const ogImage = rawOgImage.startsWith("/") ? `${url.origin}${rawOgImage}` : rawOgImage;
     const pageUrl = `${url.origin}/oferta/${encodeURIComponent(promo.slug)}`;
 
     const safePayload = {
