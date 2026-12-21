@@ -378,7 +378,9 @@
 
     document.querySelectorAll("[data-i18n]").forEach(function (el) {
       var key = el.getAttribute("data-i18n");
-      if (key) el.textContent = t(key, active);
+      if (key && ((DICT[active] && DICT[active][key]) || DICT.ro[key])) {
+        el.textContent = t(key, active);
+      }
     });
 
     document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
