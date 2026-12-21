@@ -12,6 +12,7 @@ binding = "DB"
 database_name = "nails-kamelia-db"
 database_id = "99cf92cb-23e2-40fc-a4db-42c070b09995"
 
-[[r2_buckets]]
-binding = "MEDIA_BUCKET"
-bucket_name = "nails-kamelia-media"
+# Activează R2 în Cloudflare Dashboard și decomentează blocul de mai jos după crearea bucket-ului:
+# [[r2_buckets]]
+# binding = "MEDIA_BUCKET"
+# bucket_name = "nails-kamelia-media"
