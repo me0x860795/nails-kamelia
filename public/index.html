@@ -1206,9 +1206,13 @@
         var calExternalUrl = "https://cal.com/" + encodeURI(cleanCalSlug) + "?locale=" + encodeURIComponent(lang);
 
         box.innerHTML =
-          '<div id="cal-mount" class="w-full min-h-[520px] flex flex-col items-center justify-center p-6 text-center">' +
-          '  <p class="text-[13px] font-semibold text-[#2d394c]/70 mb-3">' + U.escapeHtml(current.name) + " · Cal.com (" + U.escapeHtml(lang.toUpperCase()) + ")</p>" +
-          '  <a href="' + U.escapeHtml(calExternalUrl) + '" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-[8px] bg-[#00be91] text-white text-[13px] font-semibold">' + U.escapeHtml(I18n.t("cta_book")) + " (Cal.com)</a>" +
+          '<div class="w-full">' +
+          '  <div id="cal-mount" class="w-full min-h-[520px] bg-white rounded-[8px]"></div>' +
+          '  <div class="pt-3 text-center">' +
+          '    <a href="' + U.escapeHtml(calExternalUrl) + '" target="_blank" rel="noopener noreferrer" class="text-[12px] font-semibold text-[#00be91] hover:underline">' +
+          U.escapeHtml(current.name) + " · Cal.com (" + U.escapeHtml(lang.toUpperCase()) + ") ↗" +
+          "    </a>" +
+          "  </div>" +
           "</div>";
 
         ensureCalScript(function () {
