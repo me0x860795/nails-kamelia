@@ -303,7 +303,7 @@ export async function onRequestGet({ request, params, env }) {
       </a>
       <div class="flex items-center gap-2.5">
         <div id="chisinauClock" class="hidden md:flex flex-col items-end leading-tight text-right pr-2 border-r border-[#E0D5C7]" aria-label="Ora locală Chișinău">
-          <span class="text-[9px] uppercase tracking-[0.2em] text-[#8E7B68] font-semibold">${escapeHtml(copy.clockLabel)}</span>
+          <span data-clock-city class="text-[9px] uppercase tracking-[0.2em] text-[#8E7B68] font-semibold">${escapeHtml(copy.clockLabel)}</span>
           <span class="text-xs font-semibold tabular-nums text-[#23262A]" data-clock-time>--:--:--</span>
           <span class="text-[10px] text-[#6B7178]" data-clock-date></span>
         </div>

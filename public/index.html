@@ -139,15 +139,15 @@
 
   <!-- Sticky Luxury Navigation -->
   <header id="topNav" class="sticky top-0 z-40 bg-[#F5F1EB]/95 backdrop-blur-md border-b border-[#D8C5B5]/55 transition-shadow duration-300">
-    <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[78px] flex items-center justify-between gap-4">
+    <div class="max-w-[1240px] mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-[78px] flex items-center justify-between gap-2 sm:gap-4">
       <!-- Brand Wordmark -->
-      <a href="#top" class="flex items-center gap-3 shrink-0 group" aria-label="Kamelia Nail Studio">
-        <img src="/assets/brand-mark.svg" alt="Kamelia Crest" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl transition-transform duration-300 group-hover:scale-105">
+      <a href="#top" class="flex items-center gap-2 sm:gap-3 shrink-0 group min-w-0" aria-label="Kamelia Nail Studio">
+        <img src="/assets/brand-mark.svg" alt="Kamelia Crest" class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl transition-transform duration-300 group-hover:scale-105 shrink-0">
         <div class="leading-none">
-          <div class="font-editorial text-[22px] sm:text-[25px] font-bold tracking-[0.1em] text-[#23262A] group-hover:text-[#0D967A] transition-colors">
+          <div class="font-editorial text-[18px] sm:text-[25px] font-bold tracking-[0.08em] sm:tracking-[0.1em] text-[#23262A] group-hover:text-[#0D967A] transition-colors">
             KAMELIA
           </div>
-          <div class="text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.28em] text-[#34383D]/60 mt-0.5">
+          <div class="text-[8px] sm:text-[10px] font-semibold uppercase tracking-[0.2em] sm:tracking-[0.28em] text-[#34383D]/60 mt-0.5">
             Nail Studio
           </div>
         </div>
@@ -165,15 +165,15 @@
       </nav>
 
       <!-- Right Controls: Clock + Language + Admin + Book CTA -->
-      <div class="flex items-center gap-2 sm:gap-3">
+      <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
         <!-- Live Europe/Chisinau Clock -->
         <div
           id="chisinauClock"
-          class="flex items-center sm:flex-col sm:items-end gap-1 sm:gap-0 leading-tight text-right px-2.5 py-1 sm:py-0 sm:px-0 sm:pr-3 rounded-full sm:rounded-none bg-white/80 sm:bg-transparent border sm:border-0 sm:border-r border-[#D8C5B5]/70 shrink-0"
+          class="flex items-center sm:flex-col sm:items-end gap-1 sm:gap-0 leading-tight text-right px-2 py-1 sm:py-0 sm:px-0 sm:pr-3 rounded-full sm:rounded-none bg-white/80 sm:bg-transparent border sm:border-0 sm:border-r border-[#D8C5B5]/70 shrink-0"
           aria-label="Ora locală Chișinău"
         >
           <span data-clock-city class="hidden sm:block text-[9px] font-bold uppercase tracking-[0.18em] text-[#8E7B68]">CHIȘINĂU</span>
-          <span data-clock-time class="text-[11px] sm:text-[13px] font-bold tabular-nums text-[#23262A]">--:--:--</span>
+          <span data-clock-time class="text-[10.5px] sm:text-[13px] font-bold tabular-nums text-[#23262A]">--:--:--</span>
           <span data-clock-date class="hidden md:block text-[10px] text-[#34383D]/65 whitespace-nowrap"></span>
         </div>
 
@@ -185,7 +185,7 @@
             aria-haspopup="listbox"
             aria-expanded="false"
             aria-label="Select Language"
-            class="inline-flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-full bg-white/80 border border-[#D8C5B5]/70 text-[12px] font-semibold text-[#34383D] hover:border-[#12B896] transition"
+            class="inline-flex items-center gap-1 h-8 sm:h-9 px-2 sm:px-3 rounded-full bg-white/80 border border-[#D8C5B5]/70 text-[11px] sm:text-[12px] font-semibold text-[#34383D] hover:border-[#12B896] transition"
           >
             <svg class="w-3.5 h-3.5 text-[#12B896]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
               <circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
@@ -237,7 +237,7 @@
           type="button"
           aria-label="Menu"
           aria-expanded="false"
-          class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/80 border border-[#D8C5B5]/70 text-[#34383D]"
+          class="lg:hidden inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/80 border border-[#D8C5B5]/70 text-[#34383D] shrink-0"
         >
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/>
@@ -749,12 +749,12 @@
             <div id="bookingWizardBody" class="grid lg:grid-cols-12 gap-6 min-w-0">
               <!-- Monthly Chisinau Calendar -->
               <div class="lg:col-span-6 rounded-2xl bg-white border border-[#D8C5B5]/65 p-4 sm:p-6 space-y-4 min-w-0">
-                <div class="flex items-center justify-between gap-2">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                   <span data-i18n="booking_choose_date" class="text-[12px] font-bold uppercase tracking-[0.16em] text-[#23262A]">Selectează data</span>
-                  <div class="flex items-center gap-1.5">
-                    <button id="bkPrevMonthBtn" type="button" aria-label="Previous month" class="w-8 h-8 rounded-full border border-[#D8C5B5]/70 bg-[#FAF8F4] hover:border-[#12B896] text-[#34383D] font-bold text-sm transition">&lsaquo;</button>
-                    <span id="bkMonthLabel" class="min-w-[126px] text-center text-[13px] font-bold text-[#23262A] capitalize"></span>
-                    <button id="bkNextMonthBtn" type="button" aria-label="Next month" class="w-8 h-8 rounded-full border border-[#D8C5B5]/70 bg-[#FAF8F4] hover:border-[#12B896] text-[#34383D] font-bold text-sm transition">&rsaquo;</button>
+                  <div class="flex items-center justify-between sm:justify-end gap-1.5">
+                    <button id="bkPrevMonthBtn" type="button" aria-label="Previous month" class="w-8 h-8 rounded-full border border-[#D8C5B5]/70 bg-[#FAF8F4] hover:border-[#12B896] text-[#34383D] font-bold text-sm transition shrink-0">&lsaquo;</button>
+                    <span id="bkMonthLabel" class="min-w-[116px] sm:min-w-[126px] text-center text-[13px] font-bold text-[#23262A] capitalize"></span>
+                    <button id="bkNextMonthBtn" type="button" aria-label="Next month" class="w-8 h-8 rounded-full border border-[#D8C5B5]/70 bg-[#FAF8F4] hover:border-[#12B896] text-[#34383D] font-bold text-sm transition shrink-0">&rsaquo;</button>
                   </div>
                 </div>
                 <div id="bkCalWeekdays" class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold uppercase text-[#34383D]/55"></div>
