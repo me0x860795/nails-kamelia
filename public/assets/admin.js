@@ -203,8 +203,13 @@
         hintEl.textContent = "Cont înregistrat: " + state.security.owner_hint_email;
         hintEl.classList.remove("hidden");
       }
-      if (!state.security.has_password) {
+      if (!state.security.has_password || state.security.zero_trust_logout_url) {
         document.getElementById("authZeroTrustNotice").classList.remove("hidden");
+        var swBtn = document.getElementById("zeroTrustSwitchBtn");
+        if (swBtn && state.security.zero_trust_logout_url) {
+          swBtn.href = state.security.zero_trust_logout_url;
+          swBtn.classList.remove("hidden");
+        }
       }
       if (state.security.totp_enabled) {
         document.getElementById("loginTotpWrap").classList.remove("hidden");
@@ -224,9 +229,6 @@
     }
 
     var alerts = [];
-    if (!state.security.email_recovery_available) {
-      alerts.push("Notificările email (Zoho Mail) necesită configurarea secretului ZOHO_API_TOKEN în Cloudflare Pages.");
-    }
     if (!state.security.has_password) {
       alerts.push("Sfat securitate: setează o parolă locală OWNER în secțiunea 10. Securitate OWNER.");
     }

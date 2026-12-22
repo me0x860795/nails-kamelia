@@ -62,18 +62,21 @@
         <p id="authOwnerHint" class="hidden text-[11px] font-semibold text-[#0D967A] bg-[#E8F8F4] inline-block px-3 py-1 rounded-full"></p>
       </div>
 
-      <!-- Alert for initial setup -->
-      <div id="authZeroTrustNotice" class="hidden rounded-2xl bg-[#FAF8F4] border border-[#D8C5B5] p-4 text-[12px] text-[#34383D]/85 space-y-2">
-        <p class="font-semibold text-[#23262A]">Parola locală nu a fost setată încă.</p>
-        <p>Autentifică-te prin Cloudflare Zero Trust Access cu contul OWNER pentru configurarea inițială.</p>
-        <a href="/admin/" class="inline-block px-4 py-2 rounded-full bg-[#23262A] text-white text-[12px] font-semibold">Reîncarcă sesiunea Zero Trust</a>
+      <!-- Alert for initial setup / Zero Trust account switch -->
+      <div id="authZeroTrustNotice" class="hidden rounded-2xl bg-[#FAF8F4] border border-[#D8C5B5] p-4 text-[12px] text-[#34383D]/85 space-y-2.5">
+        <p class="font-semibold text-[#23262A]">Autentificare rapidă prin Cloudflare Zero Trust Access</p>
+        <p id="authZtDesc">Autentifică-te prin Cloudflare Zero Trust cu contul OWNER pentru acces imediat sau pentru configurarea parolei locale.</p>
+        <div class="flex flex-wrap gap-2 pt-0.5">
+          <a href="/admin/" class="inline-block px-4 py-2 rounded-full bg-[#23262A] text-white text-[12px] font-semibold">Reîncarcă sesiunea</a>
+          <a id="zeroTrustSwitchBtn" href="#" class="hidden inline-block px-4 py-2 rounded-full border border-[#D8C5B5] bg-white text-[#34383D] text-[12px] font-semibold hover:border-[#12B896]">Schimbă contul Zero Trust</a>
+        </div>
       </div>
 
       <!-- Password Login Form -->
       <form id="ownerLoginForm" class="space-y-4">
         <div>
           <label for="loginEmail" class="adm-label">Email OWNER</label>
-          <input id="loginEmail" type="email" required autocomplete="username" placeholder="mamolea.igor@gmail.com" class="adm-input">
+          <input id="loginEmail" type="email" required autocomplete="username" placeholder="email@exemplu.md" class="adm-input">
         </div>
         <div>
           <label for="loginPassword" class="adm-label">Parolă</label>
@@ -98,7 +101,7 @@
         <p class="text-[12px] text-[#34383D]/75">Introdu adresa email OWNER pentru trimiterea linkului de resetare.</p>
         <div>
           <label for="resetReqEmail" class="adm-label">Email OWNER</label>
-          <input id="resetReqEmail" type="email" required placeholder="mamolea.igor@gmail.com" class="adm-input">
+          <input id="resetReqEmail" type="email" required placeholder="email@exemplu.md" class="adm-input">
         </div>
         <p id="resetReqStatus" class="hidden text-[12px] font-semibold rounded-xl px-3.5 py-2"></p>
         <button id="resetReqBtn" type="submit" class="w-full py-3 rounded-full bg-[#23262A] text-white text-[13px] font-semibold">Trimite link de resetare</button>
@@ -751,6 +754,6 @@
   </div>
 
   <script src="/assets/utils.js?v=4"></script>
-  <script src="/assets/admin.js?v=1"></script>
+  <script src="/assets/admin.js?v=2"></script>
 </body>
 </html>
