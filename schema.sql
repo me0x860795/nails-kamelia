@@ -23,7 +23,9 @@ CREATE TABLE IF NOT EXISTS services (
   duration_min INTEGER NOT NULL DEFAULT 60 CHECK (duration_min > 0),
   price_mdl INTEGER NOT NULL DEFAULT 0 CHECK (price_mdl >= 0),
   sort_order INTEGER NOT NULL DEFAULT 100,
-  is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1))
+  is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+  image_key TEXT,
+  image_url TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_services_active_sort
@@ -39,7 +41,17 @@ CREATE TABLE IF NOT EXISTS staff (
   cal_link TEXT NOT NULL DEFAULT '',
   is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
   deactivated_at TEXT,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  photo_key TEXT,
+  photo_url TEXT,
+  specialty_ro TEXT NOT NULL DEFAULT '',
+  specialty_ru TEXT NOT NULL DEFAULT '',
+  specialty_en TEXT NOT NULL DEFAULT '',
+  bio_ro TEXT NOT NULL DEFAULT '',
+  bio_ru TEXT NOT NULL DEFAULT '',
+  bio_en TEXT NOT NULL DEFAULT '',
+  experience_years INTEGER NOT NULL DEFAULT 0 CHECK (experience_years >= 0 AND experience_years <= 60),
+  service_categories TEXT NOT NULL DEFAULT ''
 );
 
 CREATE INDEX IF NOT EXISTS idx_staff_active

@@ -343,8 +343,25 @@
             Serviciu activ pe site
           </label>
 
+          <div class="p-4 rounded-[10px] bg-[#fafafa] border border-[#eaebed] space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold text-[#2d394c]">Fotografie reprezentativă serviciu (opțional)</div>
+                <div class="text-[11px] text-[#64748b]">Dacă nu încarci o poză proprie, cardul va folosi automat o lucrare reală din categoria respectivă.</div>
+              </div>
+              <button id="sRemoveImageBtn" type="button" class="hidden text-xs font-semibold text-rose-700 underline">Elimină poza</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-4">
+              <div id="sImagePreviewWrap" class="hidden w-16 h-16 rounded-[8px] overflow-hidden border border-[#eaebed] bg-white shrink-0">
+                <img id="sImagePreviewImg" src="" alt="" class="w-full h-full object-cover">
+              </div>
+              <input id="sImageInput" type="file" accept="image/jpeg,image/png,image/webp" class="text-xs text-[#2d394c] file:mr-3 file:py-2 file:px-3.5 file:rounded-full file:border-0 file:bg-[#e6f9f4] file:text-[#00be91] file:font-semibold cursor-pointer">
+            </div>
+            <input type="hidden" id="sRemoveImageFlag" value="0">
+          </div>
+
           <div>
-            <button type="submit" class="px-7 py-3 rounded-full bg-[#00be91] text-white text-sm font-semibold hover:bg-[#00a67f] transition">Salvează serviciul</button>
+            <button id="svcSaveBtn" type="submit" class="px-7 py-3 rounded-full bg-[#00be91] text-white text-sm font-semibold hover:bg-[#00a67f] transition">Salvează serviciul</button>
           </div>
         </form>
       </div>
@@ -391,7 +408,72 @@
             </div>
           </div>
 
-          <button type="submit" class="px-7 py-3 rounded-full bg-[#00be91] text-white text-sm font-semibold hover:bg-[#00a67f] transition">Salvează membru</button>
+          <div class="p-4 rounded-[10px] bg-[#fafafa] border border-[#eaebed] space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold text-[#2d394c]">Profil Luxury pe site (opțional)</div>
+                <div class="text-[11px] text-[#64748b]">Portret specialist, ani experiență, specializare și prezentare afișate în secțiunea Echipa.</div>
+              </div>
+              <button id="stRemovePhotoBtn" type="button" class="hidden text-xs font-semibold text-rose-700 underline">Elimină portretul</button>
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-4 items-start">
+              <div class="flex items-center gap-3">
+                <div id="stPhotoPreviewWrap" class="hidden w-14 h-14 rounded-full overflow-hidden border border-[#eaebed] bg-white shrink-0">
+                  <img id="stPhotoPreviewImg" src="" alt="" class="w-full h-full object-cover">
+                </div>
+                <input id="stPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-xs text-[#2d394c] file:mr-2 file:py-2 file:px-3 file:rounded-full file:border-0 file:bg-[#e6f9f4] file:text-[#00be91] file:font-semibold cursor-pointer">
+                <input type="hidden" id="stRemovePhotoFlag" value="0">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-[#2d394c] mb-1">Ani experiență (0 = ascuns)</label>
+                <input id="stExpYears" type="number" min="0" max="60" value="0" class="w-full px-3.5 py-2.5 rounded-[8px] bg-white border border-[#eaebed] text-sm">
+              </div>
+
+              <div>
+                <span class="block text-xs font-semibold text-[#2d394c] mb-1.5">Servicii oferite</span>
+                <div class="flex flex-wrap gap-2.5 text-xs">
+                  <label class="inline-flex items-center gap-1.5"><input type="checkbox" name="stCat" value="manichiura" class="rounded border-[#00be91] text-[#00be91]"> Manichiură</label>
+                  <label class="inline-flex items-center gap-1.5"><input type="checkbox" name="stCat" value="alungire" class="rounded border-[#00be91] text-[#00be91]"> Alungire</label>
+                  <label class="inline-flex items-center gap-1.5"><input type="checkbox" name="stCat" value="pedichiura" class="rounded border-[#00be91] text-[#00be91]"> Pedichiură</label>
+                  <label class="inline-flex items-center gap-1.5"><input type="checkbox" name="stCat" value="design" class="rounded border-[#00be91] text-[#00be91]"> Design</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-[#2d394c] mb-1">Specializare RO</label>
+                <input id="stSpecRo" placeholder="ex: Top Meșter Arhitectură Gel" class="w-full px-3.5 py-2 rounded-[8px] bg-white border border-[#eaebed] text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#2d394c] mb-1">Specializare RU</label>
+                <input id="stSpecRu" placeholder="Топ-мастер маникюра и геля" class="w-full px-3.5 py-2 rounded-[8px] bg-white border border-[#eaebed] text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#2d394c] mb-1">Specializare EN</label>
+                <input id="stSpecEn" placeholder="Senior Gel Architecture Artist" class="w-full px-3.5 py-2 rounded-[8px] bg-white border border-[#eaebed] text-sm">
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-[#2d394c] mb-1">Prezentare RO</label>
+                <textarea id="stBioRo" rows="2" class="w-full px-3.5 py-2 rounded-[8px] bg-white border border-[#eaebed] text-sm"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#2d394c] mb-1">Prezentare RU</label>
+                <textarea id="stBioRu" rows="2" class="w-full px-3.5 py-2 rounded-[8px] bg-white border border-[#eaebed] text-sm"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#2d394c] mb-1">Prezentare EN</label>
+                <textarea id="stBioEn" rows="2" class="w-full px-3.5 py-2 rounded-[8px] bg-white border border-[#eaebed] text-sm"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <button id="staffSaveBtn" type="submit" class="px-7 py-3 rounded-full bg-[#00be91] text-white text-sm font-semibold hover:bg-[#00a67f] transition">Salvează membru</button>
         </form>
       </div>
 
@@ -1014,36 +1096,76 @@
         document.getElementById("svcEditId").value = "";
         document.getElementById("sDuration").value = "60";
         document.getElementById("sSort").value = "10";
+        document.getElementById("sRemoveImageFlag").value = "0";
+        document.getElementById("sImagePreviewWrap").classList.add("hidden");
+        document.getElementById("sImagePreviewImg").src = "";
+        document.getElementById("sRemoveImageBtn").classList.add("hidden");
         document.getElementById("svcFormHeading").textContent = "Adaugă serviciu";
         document.getElementById("svcCancelEditBtn").classList.add("hidden");
       }
       document.getElementById("svcCancelEditBtn").addEventListener("click", resetSvcForm);
 
+      document.getElementById("sImageInput").addEventListener("change", async function () {
+        var f = this.files && this.files[0];
+        if (!f) return;
+        try {
+          var previewComp = await U.compressImageToWebP(f, { maxSide: 600, maxBytes: 2 * 1024 * 1024 });
+          document.getElementById("sImagePreviewImg").src = URL.createObjectURL(previewComp.blob);
+          document.getElementById("sImagePreviewWrap").classList.remove("hidden");
+          document.getElementById("sRemoveImageFlag").value = "0";
+          document.getElementById("sRemoveImageBtn").classList.remove("hidden");
+        } catch (err) {
+          this.value = "";
+          showToast(err.message || "Imagine invalidă.", true);
+        }
+      });
+
+      document.getElementById("sRemoveImageBtn").addEventListener("click", function () {
+        document.getElementById("sImageInput").value = "";
+        document.getElementById("sImagePreviewImg").src = "";
+        document.getElementById("sImagePreviewWrap").classList.add("hidden");
+        document.getElementById("sRemoveImageFlag").value = "1";
+        this.classList.add("hidden");
+      });
+
       document.getElementById("serviceForm").addEventListener("submit", async function (e) {
         e.preventDefault();
         var editId = document.getElementById("svcEditId").value;
-        var payload = {
-          category: document.getElementById("sCat").value,
-          price_mdl: Number(document.getElementById("sPrice").value),
-          duration_min: Number(document.getElementById("sDuration").value),
-          sort_order: Number(document.getElementById("sSort").value || 0),
-          name_ro: document.getElementById("sNameRo").value.trim(),
-          name_ru: document.getElementById("sNameRu").value.trim(),
-          name_en: document.getElementById("sNameEn").value.trim(),
-          description_ro: document.getElementById("sDescRo").value.trim(),
-          description_ru: document.getElementById("sDescRu").value.trim(),
-          description_en: document.getElementById("sDescEn").value.trim(),
-          is_active: document.getElementById("sActive").checked ? 1 : 0,
-        };
-        if (editId) payload.id = Number(editId);
+        var saveBtn = document.getElementById("svcSaveBtn");
+        saveBtn.disabled = true;
 
         try {
-          await U.apiFetch("/api/services", { method: editId ? "PUT" : "POST", json: payload });
+          var fd = new FormData();
+          if (editId) fd.append("id", editId);
+          fd.append("category", document.getElementById("sCat").value);
+          fd.append("price_mdl", String(Number(document.getElementById("sPrice").value)));
+          fd.append("duration_min", String(Number(document.getElementById("sDuration").value)));
+          fd.append("sort_order", String(Number(document.getElementById("sSort").value || 0)));
+          fd.append("name_ro", document.getElementById("sNameRo").value.trim());
+          fd.append("name_ru", document.getElementById("sNameRu").value.trim());
+          fd.append("name_en", document.getElementById("sNameEn").value.trim());
+          fd.append("description_ro", document.getElementById("sDescRo").value.trim());
+          fd.append("description_ru", document.getElementById("sDescRu").value.trim());
+          fd.append("description_en", document.getElementById("sDescEn").value.trim());
+          fd.append("is_active", document.getElementById("sActive").checked ? "1" : "0");
+          if (document.getElementById("sRemoveImageFlag").value === "1") {
+            fd.append("remove_image", "1");
+          }
+
+          var imgFile = document.getElementById("sImageInput").files?.[0];
+          if (imgFile) {
+            var comp = await U.compressImageToWebP(imgFile, { maxSide: 1400, maxBytes: 2 * 1024 * 1024 });
+            fd.append("image", comp.file);
+          }
+
+          await U.apiFetch("/api/services", { method: editId ? "PUT" : "POST", body: fd });
           showToast(editId ? "Serviciu actualizat!" : "Serviciu adăugat!");
           resetSvcForm();
           loadServices();
         } catch (err) {
           showToast(err.message || "Nu s-a putut salva serviciul.", true);
+        } finally {
+          saveBtn.disabled = false;
         }
       });
 
@@ -1061,11 +1183,16 @@
           .map(function (s) {
             return (
               '<div class="p-3.5 rounded-[10px] border border-[#eaebed] bg-[#fafafa] flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
-              "  <div>" +
-              '    <div class="font-semibold text-sm">' + U.escapeHtml(s.name_ro) + ' <span class="text-xs font-normal text-[#64748b]">(' + U.escapeHtml(s.category) + ")</span></div>" +
-              '    <div class="text-xs text-[#2d394c]">' + U.escapeHtml(s.price_mdl) + " MDL · " + U.escapeHtml(s.duration_min) + " min · " + (s.is_active ? "Activ" : "Inactiv") + "</div>" +
+              '  <div class="flex items-center gap-3 min-w-0">' +
+              (s.image_url
+                ? '<img src="' + U.escapeHtml(U.sanitizeUrl(s.image_url)) + '" alt="" class="w-12 h-12 rounded-[8px] object-cover shrink-0 border border-[#eaebed] bg-white">'
+                : '<div class="w-12 h-12 rounded-[8px] border border-dashed border-[#cbd5e1] bg-white flex items-center justify-center text-[10px] text-[#64748b] shrink-0">Auto</div>') +
+              "    <div class='min-w-0'>" +
+              '      <div class="font-semibold text-sm truncate">' + U.escapeHtml(s.name_ro) + ' <span class="text-xs font-normal text-[#64748b]">(' + U.escapeHtml(s.category) + ")</span></div>" +
+              '      <div class="text-xs text-[#2d394c]">' + U.escapeHtml(s.price_mdl) + " MDL · " + U.escapeHtml(s.duration_min) + " min · " + (s.is_active ? "Activ" : "Inactiv") + "</div>" +
+              "    </div>" +
               "  </div>" +
-              '  <div class="flex gap-2">' +
+              '  <div class="flex gap-2 shrink-0">' +
               '    <button type="button" data-svc-edit="' + s.id + '" class="px-3 py-1.5 rounded-full bg-white border border-[#eaebed] text-xs font-semibold">Editează</button>' +
               '    <button type="button" data-svc-del="' + s.id + '" class="px-3 py-1.5 rounded-full bg-rose-100 text-rose-800 text-xs font-semibold">Șterge</button>' +
               "  </div>" +
@@ -1090,6 +1217,16 @@
             document.getElementById("sDescRu").value = s.description_ru || "";
             document.getElementById("sDescEn").value = s.description_en || "";
             document.getElementById("sActive").checked = Boolean(s.is_active);
+            document.getElementById("sImageInput").value = "";
+            document.getElementById("sRemoveImageFlag").value = "0";
+            if (s.image_url) {
+              document.getElementById("sImagePreviewImg").src = U.sanitizeUrl(s.image_url);
+              document.getElementById("sImagePreviewWrap").classList.remove("hidden");
+              document.getElementById("sRemoveImageBtn").classList.remove("hidden");
+            } else {
+              document.getElementById("sImagePreviewWrap").classList.add("hidden");
+              document.getElementById("sRemoveImageBtn").classList.add("hidden");
+            }
             document.getElementById("svcFormHeading").textContent = "Editează serviciul";
             document.getElementById("svcCancelEditBtn").classList.remove("hidden");
             window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1112,29 +1249,87 @@
       function resetStaffForm() {
         document.getElementById("staffForm").reset();
         document.getElementById("stEditId").value = "";
+        document.getElementById("stExpYears").value = "0";
+        document.getElementById("stRemovePhotoFlag").value = "0";
+        document.getElementById("stPhotoPreviewWrap").classList.add("hidden");
+        document.getElementById("stPhotoPreviewImg").src = "";
+        document.getElementById("stRemovePhotoBtn").classList.add("hidden");
+        document.querySelectorAll("input[name='stCat']").forEach(function (cb) { cb.checked = false; });
         document.getElementById("staffFormHeading").textContent = "Adaugă membru în echipă";
         document.getElementById("staffCancelEditBtn").classList.add("hidden");
       }
       document.getElementById("staffCancelEditBtn").addEventListener("click", resetStaffForm);
 
+      document.getElementById("stPhotoInput").addEventListener("change", async function () {
+        var f = this.files && this.files[0];
+        if (!f) return;
+        try {
+          var previewComp = await U.compressImageToWebP(f, { maxSide: 600, maxBytes: 2 * 1024 * 1024 });
+          document.getElementById("stPhotoPreviewImg").src = URL.createObjectURL(previewComp.blob);
+          document.getElementById("stPhotoPreviewWrap").classList.remove("hidden");
+          document.getElementById("stRemovePhotoFlag").value = "0";
+          document.getElementById("stRemovePhotoBtn").classList.remove("hidden");
+        } catch (err) {
+          this.value = "";
+          showToast(err.message || "Portret invalid.", true);
+        }
+      });
+
+      document.getElementById("stRemovePhotoBtn").addEventListener("click", function () {
+        document.getElementById("stPhotoInput").value = "";
+        document.getElementById("stPhotoPreviewImg").src = "";
+        document.getElementById("stPhotoPreviewWrap").classList.add("hidden");
+        document.getElementById("stRemovePhotoFlag").value = "1";
+        this.classList.add("hidden");
+      });
+
       document.getElementById("staffForm").addEventListener("submit", async function (e) {
         e.preventDefault();
         var editId = document.getElementById("stEditId").value;
-        var payload = {
-          name: document.getElementById("stName").value.trim(),
-          email: document.getElementById("stEmail").value.trim(),
-          telegram_user_id: document.getElementById("stTgId").value.trim(),
-          cal_link: document.getElementById("stCalLink").value.trim(),
-          role: document.getElementById("stRole").value,
-        };
-        if (editId) payload.id = Number(editId);
+        var saveBtn = document.getElementById("staffSaveBtn");
+        saveBtn.disabled = true;
 
         try {
-          await U.apiFetch("/api/staff", { method: editId ? "PUT" : "POST", json: payload });
+          var fd = new FormData();
+          if (editId) fd.append("id", editId);
+          fd.append("name", document.getElementById("stName").value.trim());
+          fd.append("email", document.getElementById("stEmail").value.trim());
+          fd.append("telegram_user_id", document.getElementById("stTgId").value.trim());
+          fd.append("cal_link", document.getElementById("stCalLink").value.trim());
+          fd.append("role", document.getElementById("stRole").value);
+          fd.append("experience_years", String(Number(document.getElementById("stExpYears").value || 0)));
+
+          var cats = [];
+          document.querySelectorAll("input[name='stCat']:checked").forEach(function (cb) {
+            cats.push(cb.value);
+          });
+          fd.append("service_categories", cats.join(","));
+
+          fd.append("specialty_ro", document.getElementById("stSpecRo").value.trim());
+          fd.append("specialty_ru", document.getElementById("stSpecRu").value.trim());
+          fd.append("specialty_en", document.getElementById("stSpecEn").value.trim());
+          fd.append("bio_ro", document.getElementById("stBioRo").value.trim());
+          fd.append("bio_ru", document.getElementById("stBioRu").value.trim());
+          fd.append("bio_en", document.getElementById("stBioEn").value.trim());
+          if (document.getElementById("stRemovePhotoFlag").value === "1") {
+            fd.append("remove_photo", "1");
+          }
+
+          var photoFile = document.getElementById("stPhotoInput").files?.[0];
+          if (photoFile) {
+            var comp = await U.compressImageToWebP(photoFile, { maxSide: 1400, maxBytes: 2 * 1024 * 1024 });
+            fd.append("photo", comp.file);
+          }
+
+          await U.apiFetch("/api/staff", { method: editId ? "PUT" : "POST", body: fd });
           showToast(editId ? "Membru actualizat!" : "Membru adăugat!");
           resetStaffForm();
           loadStaff();
-        } catch (err) { showToast(err.message, true); }
+        } catch (err) {
+          showToast(err.message, true);
+        } finally {
+          saveBtn.disabled = false;
+        }
       });
 
       async function loadStaff() {
@@ -1150,19 +1345,27 @@
         box.innerHTML = staffCache
           .map(function (m) {
             var isSelf = Number(m.id) === Number(me.id);
+            var initials = String(m.name || "K").trim().slice(0, 2).toUpperCase();
             return (
               '<div class="p-4 rounded-[10px] border border-[#eaebed] bg-[#fafafa] flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
-              "  <div>" +
-              '    <div class="flex items-center gap-2">' +
-              '      <span class="font-bold text-sm">' + U.escapeHtml(m.name) + "</span>" +
-              '      <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#e6f9f4] text-[#00be91]">' + U.escapeHtml(m.role) + "</span>" +
-              '      <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ' + (m.is_active ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800") + '">' + (m.is_active ? "Activ" : "Dezactivat") + "</span>" +
-              "    </div>" +
-              '    <div class="text-xs text-[#2d394c] mt-0.5">' +
+              '  <div class="flex items-start gap-3">' +
+              (m.photo_url
+                ? '<img src="' + U.escapeHtml(U.sanitizeUrl(m.photo_url)) + '" alt="" class="w-12 h-12 rounded-full object-cover shrink-0 border border-[#eaebed] bg-white">'
+                : '<div class="w-12 h-12 rounded-full bg-[#e6f9f4] text-[#00be91] font-bold text-sm flex items-center justify-center shrink-0">' + U.escapeHtml(initials) + "</div>") +
+              "    <div>" +
+              '      <div class="flex flex-wrap items-center gap-2">' +
+              '        <span class="font-bold text-sm">' + U.escapeHtml(m.name) + "</span>" +
+              '        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#e6f9f4] text-[#00be91]">' + U.escapeHtml(m.role) + "</span>" +
+              '        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ' + (m.is_active ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800") + '">' + (m.is_active ? "Activ" : "Dezactivat") + "</span>" +
+              "      </div>" +
+              (m.specialty_ro ? '<div class="text-xs font-medium text-[#2d394c] mt-0.5">' + U.escapeHtml(m.specialty_ro) + (m.experience_years > 0 ? " · " + U.escapeHtml(m.experience_years) + " ani exp." : "") + "</div>" : "") +
+              '      <div class="text-xs text-[#64748b] mt-0.5">' +
               U.escapeHtml(m.email) +
               (m.telegram_user_id ? " · TG: " + U.escapeHtml(m.telegram_user_id) : "") +
               (m.cal_link ? " · Cal: " + U.escapeHtml(m.cal_link) : "") +
+              (m.service_categories ? " · Categorii: " + U.escapeHtml(m.service_categories) : "") +
               (!m.is_active && m.deactivated_at ? " · Dezactivat la " + U.escapeHtml(m.deactivated_at) : "") +
+              "      </div>" +
               "    </div>" +
               "  </div>" +
               '  <div class="flex flex-wrap gap-2">' +
@@ -1188,6 +1391,27 @@
             document.getElementById("stTgId").value = m.telegram_user_id || "";
             document.getElementById("stCalLink").value = m.cal_link || "";
             document.getElementById("stRole").value = m.role || "staff";
+            document.getElementById("stExpYears").value = String(m.experience_years || 0);
+            document.getElementById("stSpecRo").value = m.specialty_ro || "";
+            document.getElementById("stSpecRu").value = m.specialty_ru || "";
+            document.getElementById("stSpecEn").value = m.specialty_en || "";
+            document.getElementById("stBioRo").value = m.bio_ro || "";
+            document.getElementById("stBioRu").value = m.bio_ru || "";
+            document.getElementById("stBioEn").value = m.bio_en || "";
+            var catSet = new Set(String(m.service_categories || "").split(",").map(function (c) { return c.trim(); }).filter(Boolean));
+            document.querySelectorAll("input[name='stCat']").forEach(function (cb) {
+              cb.checked = catSet.has(cb.value);
+            });
+            document.getElementById("stPhotoInput").value = "";
+            document.getElementById("stRemovePhotoFlag").value = "0";
+            if (m.photo_url) {
+              document.getElementById("stPhotoPreviewImg").src = U.sanitizeUrl(m.photo_url);
+              document.getElementById("stPhotoPreviewWrap").classList.remove("hidden");
+              document.getElementById("stRemovePhotoBtn").classList.remove("hidden");
+            } else {
+              document.getElementById("stPhotoPreviewWrap").classList.add("hidden");
+              document.getElementById("stRemovePhotoBtn").classList.add("hidden");
+            }
             document.getElementById("staffFormHeading").textContent = "Editează membru";
             document.getElementById("staffCancelEditBtn").classList.remove("hidden");
             window.scrollTo({ top: 0, behavior: "smooth" });

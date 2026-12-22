@@ -114,15 +114,15 @@ function renderNotFoundHtml(urlOrigin, lang) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${escapeHtml(t.notFoundTitle)}</title>
-  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-[#fafafa] text-[#2d394c] min-h-screen flex items-center justify-center p-6" style="font-family:'Open Sans',sans-serif;">
-  <div class="max-w-md w-full bg-white border border-[#2d394c]/10 rounded-[12px] p-8 text-center shadow-sm">
-    <span class="inline-flex px-3 py-1 rounded-[8px] bg-[#2d394c] text-white text-xs font-bold uppercase mb-4">Kamelia Studio</span>
-    <h1 class="text-2xl font-bold text-[#2d394c] mb-2">${escapeHtml(t.notFoundTitle)}</h1>
-    <p class="text-sm text-[#2d394c]/70 mb-6">${escapeHtml(t.notFoundBody)}</p>
-    <a href="${escapeHtml(urlOrigin)}/" class="inline-flex items-center justify-center px-6 py-2.5 rounded-[8px] bg-[#00be91] text-white text-sm font-semibold hover:bg-[#00a67f] transition">
+<body class="bg-[#F5F1EB] text-[#34383D] min-h-screen flex items-center justify-center p-6" style="font-family:'Plus Jakarta Sans',sans-serif;">
+  <div class="max-w-md w-full bg-white border border-[#D8C5B5]/65 rounded-[24px] p-8 text-center shadow-sm">
+    <span class="inline-flex px-3.5 py-1 rounded-full bg-[#23262A] text-white text-[11px] font-bold uppercase tracking-wider mb-4">Kamelia Studio</span>
+    <h1 class="text-3xl font-bold text-[#23262A] mb-2" style="font-family:'Cormorant Garamond',Georgia,serif;">${escapeHtml(t.notFoundTitle)}</h1>
+    <p class="text-sm text-[#34383D]/70 mb-6">${escapeHtml(t.notFoundBody)}</p>
+    <a href="${escapeHtml(urlOrigin)}/" class="inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-[#12B896] text-white text-sm font-semibold hover:bg-[#0D967A] transition">
       ${escapeHtml(t.back)}
     </a>
   </div>
@@ -228,28 +228,29 @@ export async function onRequestGet({ request, env, params }) {
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <style>
-    body { font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #F5F1EB; color: #34383D; }
+    .font-editorial { font-family: 'Cormorant Garamond', Georgia, serif; }
   </style>
 </head>
-<body class="bg-[#fafafa] text-[#2d394c] min-h-screen antialiased">
-  <header class="sticky top-0 z-30 bg-white border-b border-[#00be91]/10">
+<body class="min-h-screen antialiased">
+  <header class="sticky top-0 z-30 bg-[#F5F1EB]/92 backdrop-blur-md border-b border-[#D8C5B5]/45">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <a href="/" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-[#2d394c]/15 text-[13px] font-semibold text-[#2d394c] hover:border-[#00be91] hover:text-[#00be91] transition">
+        <a href="/" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-[#D8C5B5]/70 text-[13px] font-semibold text-[#34383D] hover:border-[#12B896] hover:text-[#0D967A] transition">
           <span>&larr;</span>
           <span data-lbl="back">${escapeHtml(t.back)}</span>
         </a>
-        <a href="/" class="hidden sm:inline-flex items-center gap-2 font-extrabold text-[17px] tracking-wider text-[#040507]">
-          <span class="inline-flex items-center justify-center w-6 h-6 rounded-[6px] bg-[#00be91] text-white text-xs">K</span>
-          KAMELIA
+        <a href="/" class="hidden sm:inline-flex items-center gap-2.5">
+          <img src="/assets/brand-mark.svg" alt="Kamelia" class="w-8 h-8 rounded-lg">
+          <span class="font-editorial text-[21px] font-bold tracking-[0.08em] text-[#23262A]">KAMELIA</span>
         </a>
       </div>
       <div class="flex items-center gap-2">
-        <select id="langSelect" aria-label="Language" class="bg-white border border-[#eaebed] rounded-[8px] px-3 py-1.5 text-xs font-bold text-[#2d394c] focus:outline-none focus:border-[#00be91]">
+        <select id="langSelect" aria-label="Language" class="bg-white border border-[#D8C5B5]/70 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#34383D] focus:outline-none focus:border-[#12B896]">
           <option value="ro"${lang === "ro" ? " selected" : ""}>RO · Română</option>
           <option value="ru"${lang === "ru" ? " selected" : ""}>RU · Русский</option>
           <option value="en"${lang === "en" ? " selected" : ""}>EN · English</option>
@@ -258,49 +259,49 @@ export async function onRequestGet({ request, env, params }) {
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-    <div class="bg-white border border-[#2d394c]/10 rounded-[12px] shadow-sm overflow-hidden grid lg:grid-cols-12">
-      <div class="lg:col-span-5 bg-[#f3fbf8] flex items-center justify-center p-6 sm:p-8 relative">
-        <img id="promoImg" src="${escapeHtml(ogImage)}" alt="${escapeHtml(metaLoc.title)}" class="w-full max-h-[420px] object-cover rounded-[12px] shadow-sm bg-white">
-        ${promo.discount_text ? `<span id="discountBadge" class="absolute top-8 left-8 px-3.5 py-1.5 rounded-[8px] bg-[#e02424] text-white text-xs font-bold tracking-wide shadow">${escapeHtml(promo.discount_text)}</span>` : ""}
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-14">
+    <div class="bg-white border border-[#D8C5B5]/65 rounded-[24px] shadow-[0_18px_48px_-22px_rgba(35,38,42,0.18)] overflow-hidden grid lg:grid-cols-12">
+      <div class="lg:col-span-5 bg-[#FAF8F4] flex items-center justify-center p-6 sm:p-8 relative">
+        <img id="promoImg" src="${escapeHtml(ogImage)}" alt="${escapeHtml(metaLoc.title)}" class="w-full max-h-[420px] object-cover rounded-2xl shadow-sm bg-white border border-[#D8C5B5]/45">
+        ${promo.discount_text ? `<span id="discountBadge" class="absolute top-8 left-8 px-3.5 py-1.5 rounded-full bg-[#C6A468] text-[#23262A] text-xs font-bold tracking-wide shadow">${escapeHtml(promo.discount_text)}</span>` : ""}
       </div>
 
       <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between gap-6">
         <div>
-          <span id="typeBadge" class="inline-flex items-center px-3 py-1 rounded-[8px] bg-[#00be91]/15 text-[#00be91] text-xs font-bold tracking-wider uppercase mb-3">
+          <span id="typeBadge" class="inline-flex items-center px-3.5 py-1 rounded-full bg-[#E8F8F4] text-[#0D967A] text-xs font-bold tracking-wider uppercase mb-3">
             ${escapeHtml(promo.type === "contest" ? t.contestBadge : t.offerBadge)}
           </span>
-          <h1 id="promoTitle" class="text-[24px] sm:text-[34px] font-bold text-[#2d394c] leading-tight mb-3">
+          <h1 id="promoTitle" class="font-editorial text-[32px] sm:text-[42px] font-semibold text-[#23262A] leading-tight mb-3">
             ${escapeHtml(metaLoc.title)}
           </h1>
-          <p id="promoDesc" class="text-[#2d394c]/80 text-[14px] sm:text-[15px] leading-relaxed whitespace-pre-line mb-6">${escapeHtml(metaLoc.desc)}</p>
+          <p id="promoDesc" class="text-[#34383D]/80 text-[14px] sm:text-[15px] leading-relaxed whitespace-pre-line mb-6">${escapeHtml(metaLoc.desc)}</p>
 
-          <div id="countdownWrap" class="mb-6 p-4 rounded-[10px] bg-[#fafafa] border border-[#eaebed]">
-            <p id="countdownLabel" class="text-[11px] uppercase tracking-wider text-[#2d394c]/60 font-bold mb-2">${escapeHtml(t.endsIn)}</p>
+          <div id="countdownWrap" class="mb-6 p-4 rounded-2xl bg-[#FAF8F4] border border-[#D8C5B5]/55">
+            <p id="countdownLabel" class="text-[11px] uppercase tracking-wider text-[#34383D]/60 font-bold mb-2">${escapeHtml(t.endsIn)}</p>
             <div id="countdownGrid" class="grid grid-cols-4 gap-2 text-center">
-              <div class="bg-white rounded-[8px] py-2.5 border border-[#eaebed]"><div id="cdDays" class="text-xl sm:text-2xl font-bold text-[#2d394c]">00</div><div data-lbl="days" class="text-[11px] text-[#2d394c]/60">${escapeHtml(t.days)}</div></div>
-              <div class="bg-white rounded-[8px] py-2.5 border border-[#eaebed]"><div id="cdHours" class="text-xl sm:text-2xl font-bold text-[#2d394c]">00</div><div data-lbl="hours" class="text-[11px] text-[#2d394c]/60">${escapeHtml(t.hours)}</div></div>
-              <div class="bg-white rounded-[8px] py-2.5 border border-[#eaebed]"><div id="cdMins" class="text-xl sm:text-2xl font-bold text-[#2d394c]">00</div><div data-lbl="mins" class="text-[11px] text-[#2d394c]/60">${escapeHtml(t.mins)}</div></div>
-              <div class="bg-white rounded-[8px] py-2.5 border border-[#eaebed]"><div id="cdSecs" class="text-xl sm:text-2xl font-bold text-[#2d394c]">00</div><div data-lbl="secs" class="text-[11px] text-[#2d394c]/60">${escapeHtml(t.secs)}</div></div>
+              <div class="bg-white rounded-xl py-2.5 border border-[#D8C5B5]/50"><div id="cdDays" class="text-xl sm:text-2xl font-bold text-[#23262A]">00</div><div data-lbl="days" class="text-[11px] text-[#34383D]/60">${escapeHtml(t.days)}</div></div>
+              <div class="bg-white rounded-xl py-2.5 border border-[#D8C5B5]/50"><div id="cdHours" class="text-xl sm:text-2xl font-bold text-[#23262A]">00</div><div data-lbl="hours" class="text-[11px] text-[#34383D]/60">${escapeHtml(t.hours)}</div></div>
+              <div class="bg-white rounded-xl py-2.5 border border-[#D8C5B5]/50"><div id="cdMins" class="text-xl sm:text-2xl font-bold text-[#23262A]">00</div><div data-lbl="mins" class="text-[11px] text-[#34383D]/60">${escapeHtml(t.mins)}</div></div>
+              <div class="bg-white rounded-xl py-2.5 border border-[#D8C5B5]/50"><div id="cdSecs" class="text-xl sm:text-2xl font-bold text-[#23262A]">00</div><div data-lbl="secs" class="text-[11px] text-[#34383D]/60">${escapeHtml(t.secs)}</div></div>
             </div>
           </div>
 
-          <div id="contestSection" class="${promo.type === "contest" ? "" : "hidden"} bg-[#fafafa] border border-[#eaebed] rounded-[10px] p-5 mb-6">
+          <div id="contestSection" class="${promo.type === "contest" ? "" : "hidden"} bg-[#FAF8F4] border border-[#D8C5B5]/55 rounded-2xl p-5 mb-6">
             <div class="flex items-center justify-between gap-2 mb-4">
-              <h2 data-lbl="formTitle" class="font-bold text-[15px] text-[#2d394c]">${escapeHtml(t.formTitle)}</h2>
-              <span class="text-xs font-bold text-[#00be91]"><span id="entriesCount">${Number(promo.entries_count || 0)}</span> · <span data-lbl="entriesSoFar">${escapeHtml(t.entriesSoFar)}</span></span>
+              <h2 data-lbl="formTitle" class="font-bold text-[15px] text-[#23262A]">${escapeHtml(t.formTitle)}</h2>
+              <span class="text-xs font-bold text-[#0D967A]"><span id="entriesCount">${Number(promo.entries_count || 0)}</span> · <span data-lbl="entriesSoFar">${escapeHtml(t.entriesSoFar)}</span></span>
             </div>
             <form id="contestForm" class="space-y-3">
               <div>
-                <label data-lbl="nameLabel" for="clientName" class="block text-xs font-semibold text-[#2d394c] mb-1">${escapeHtml(t.nameLabel)}</label>
-                <input id="clientName" name="client_name" required minlength="2" maxlength="100" placeholder="${escapeHtml(t.namePh)}" class="w-full px-3.5 py-2.5 rounded-[8px] bg-white border border-[#eaebed] text-sm focus:outline-none focus:border-[#00be91]">
+                <label data-lbl="nameLabel" for="clientName" class="block text-xs font-semibold text-[#23262A] mb-1">${escapeHtml(t.nameLabel)}</label>
+                <input id="clientName" name="client_name" required minlength="2" maxlength="100" placeholder="${escapeHtml(t.namePh)}" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#D8C5B5]/70 text-sm focus:outline-none focus:border-[#12B896]">
               </div>
               <div>
-                <label data-lbl="contactLabel" for="clientContact" class="block text-xs font-semibold text-[#2d394c] mb-1">${escapeHtml(t.contactLabel)}</label>
-                <input id="clientContact" name="client_contact" required minlength="3" maxlength="120" placeholder="${escapeHtml(t.contactPh)}" class="w-full px-3.5 py-2.5 rounded-[8px] bg-white border border-[#eaebed] text-sm focus:outline-none focus:border-[#00be91]">
+                <label data-lbl="contactLabel" for="clientContact" class="block text-xs font-semibold text-[#23262A] mb-1">${escapeHtml(t.contactLabel)}</label>
+                <input id="clientContact" name="client_contact" required minlength="3" maxlength="120" placeholder="${escapeHtml(t.contactPh)}" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#D8C5B5]/70 text-sm focus:outline-none focus:border-[#12B896]">
               </div>
               <div id="turnstileBox"></div>
-              <button id="contestSubmit" type="submit" class="w-full py-3 rounded-[8px] bg-[#00be91] hover:bg-[#00a67f] text-white text-sm font-semibold transition">
+              <button id="contestSubmit" type="submit" class="w-full py-3 rounded-full bg-[#12B896] hover:bg-[#0D967A] text-white text-sm font-semibold transition">
                 ${escapeHtml(t.submitBtn)}
               </button>
               <p id="contestStatus" class="text-xs font-semibold hidden"></p>
@@ -308,27 +309,27 @@ export async function onRequestGet({ request, env, params }) {
           </div>
 
           <div id="offerSection" class="${promo.type === "offer" ? "" : "hidden"} mb-6 space-y-3">
-            ${promo.promo_code ? `<div class="flex items-center justify-between gap-3 p-4 rounded-[10px] bg-[#fafafa] border border-dashed border-[#00be91]">
+            ${promo.promo_code ? `<div class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-[#FAF8F4] border border-dashed border-[#12B896]">
               <div>
-                <div data-lbl="codeLabel" class="text-[11px] uppercase tracking-wider text-[#2d394c]/60 font-bold">${escapeHtml(t.codeLabel)}</div>
-                <div id="promoCodeVal" class="text-lg font-bold tracking-widest text-[#2d394c]">${escapeHtml(promo.promo_code)}</div>
+                <div data-lbl="codeLabel" class="text-[11px] uppercase tracking-wider text-[#34383D]/60 font-bold">${escapeHtml(t.codeLabel)}</div>
+                <div id="promoCodeVal" class="text-lg font-bold tracking-widest text-[#23262A]">${escapeHtml(promo.promo_code)}</div>
               </div>
-              <button id="copyCodeBtn" type="button" class="px-4 py-2 rounded-[8px] bg-white border border-[#eaebed] text-xs font-semibold text-[#2d394c] hover:border-[#00be91] transition">
+              <button id="copyCodeBtn" type="button" class="px-4 py-2 rounded-full bg-white border border-[#D8C5B5] text-xs font-semibold text-[#34383D] hover:border-[#12B896] transition">
                 ${escapeHtml(t.copyCode)}
               </button>
             </div>` : ""}
-            <a href="/#booking" data-lbl="bookCta" class="block w-full text-center py-3 rounded-[8px] bg-[#00be91] hover:bg-[#00a67f] text-white text-sm font-semibold transition">
+            <a href="/#booking" data-lbl="bookCta" class="block w-full text-center py-3 rounded-full bg-[#12B896] hover:bg-[#0D967A] text-white text-sm font-semibold transition">
               ${escapeHtml(t.bookCta)}
             </a>
           </div>
         </div>
 
-        <div class="pt-4 border-t border-[#eaebed] space-y-3">
+        <div class="pt-4 border-t border-[#D8C5B5]/50 space-y-3">
           <div class="flex flex-wrap items-center gap-2">
-            <span data-lbl="shareTitle" class="text-xs font-semibold text-[#2d394c]/60 mr-1">${escapeHtml(t.shareTitle)}:</span>
-            <button id="webShareBtn" type="button" data-lbl="shareBtn" class="px-3.5 py-2 rounded-[8px] bg-[#2d394c] text-white text-xs font-semibold transition">${escapeHtml(t.shareBtn)}</button>
-            <button id="copyLinkBtn" type="button" data-lbl="copyLinkBtn" class="px-3.5 py-2 rounded-[8px] bg-white border border-[#eaebed] text-[#2d394c] text-xs font-semibold hover:border-[#00be91] transition">${escapeHtml(t.copyLinkBtn)}</button>
-            ${promo.image_url ? `<a id="downloadImgBtn" href="${escapeHtml(sanitizeUrl(promo.image_url, "#"))}" download="kamelia-oferta.webp" data-lbl="downloadImgBtn" class="px-3.5 py-2 rounded-[8px] bg-white border border-[#eaebed] text-[#2d394c] text-xs font-semibold hover:border-[#00be91] transition">${escapeHtml(t.downloadImgBtn)}</a>` : ""}
+            <span data-lbl="shareTitle" class="text-xs font-semibold text-[#34383D]/60 mr-1">${escapeHtml(t.shareTitle)}:</span>
+            <button id="webShareBtn" type="button" data-lbl="shareBtn" class="px-4 py-2 rounded-full bg-[#23262A] text-white text-xs font-semibold transition">${escapeHtml(t.shareBtn)}</button>
+            <button id="copyLinkBtn" type="button" data-lbl="copyLinkBtn" class="px-4 py-2 rounded-full bg-white border border-[#D8C5B5] text-[#34383D] text-xs font-semibold hover:border-[#12B896] transition">${escapeHtml(t.copyLinkBtn)}</button>
+            ${promo.image_url ? `<a id="downloadImgBtn" href="${escapeHtml(sanitizeUrl(promo.image_url, "#"))}" download="kamelia-oferta.webp" data-lbl="downloadImgBtn" class="px-4 py-2 rounded-full bg-white border border-[#D8C5B5] text-[#34383D] text-xs font-semibold hover:border-[#12B896] transition">${escapeHtml(t.downloadImgBtn)}</a>` : ""}
           </div>
           <div class="text-xs text-[#2d394c]/65 flex flex-wrap gap-x-5 gap-y-1">
             <span id="studioAddr">${escapeHtml(metaLoc.address)}</span>
@@ -438,7 +439,7 @@ export async function onRequestGet({ request, env, params }) {
             var json = await res.json();
             statusEl.classList.remove("hidden");
             if (res.ok && json.ok) {
-              statusEl.className = "text-xs font-semibold text-[#00be91]";
+              statusEl.className = "text-xs font-semibold text-[#0D967A]";
               statusEl.textContent = tr.successMsg;
               form.reset();
               var countEl = document.getElementById("entriesCount");

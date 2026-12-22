@@ -65,6 +65,48 @@ export function sanitizeUrl(raw, fallback = "#") {
   return fallback;
 }
 
+export function sanitizeOptionalImageUrl(raw, maxLen = 500) {
+  if (typeof raw !== "string") return "";
+  const trimmed = raw.trim().slice(0, maxLen);
+  if (!trimmed) return "";
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//") && !trimmed.includes("..")) {
+    return /^\/[a-z0-9/_\-.]+$/i.test(trimmed) ? trimmed : "";
+  }
+  return sanitizeUrl(trimmed, "") || "";
+}
+
+export async function parseFormOrJson(request, fileFieldNames = ["image", "photo", "file"]) {
+  const ct = (request.headers.get("Content-Type") || "").toLowerCase();
+  if (ct.includes("multipart/form-data")) {
+    try {
+      const fd = await request.formData();
+      const fields = {};
+      for (const [k, v] of fd.entries()) {
+        if (typeof v === "string") fields[k] = v;
+      }
+      let file = null;
+      for (const name of fileFieldNames) {
+        const rawFile = fd.get(name);
+        if (
+          rawFile &&
+          typeof rawFile === "object" &&
+          typeof rawFile.arrayBuffer === "function" &&
+          rawFile.size > 0
+        ) {
+          file = rawFile;
+          break;
+        }
+      }
+      return { ok: true, fields, file, isMultipart: true };
+    } catch {
+      return { ok: false };
+    }
+  }
+  const parsed = await safeJson(request);
+  if (!parsed.ok) return { ok: false };
+  return { ok: true, fields: parsed.body, file: null, isMultipart: false };
+}
+
 export function readPositiveInt(val) {
   const num = Number(val);
   return Number.isInteger(num) && num > 0 ? num : null;

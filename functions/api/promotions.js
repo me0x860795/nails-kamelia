@@ -6,8 +6,8 @@ import {
   jsonErr,
   jsonOk,
   normalizeLang,
+  parseFormOrJson,
   readPositiveInt,
-  safeJson,
   sanitizeText,
   verifyTurnstile,
 } from "./utils/http.js";
@@ -127,33 +127,6 @@ function validatePromotionPayload(fields, existing = null) {
       is_active: isActive,
     },
   };
-}
-
-async function parseFormOrJson(request) {
-  const ct = (request.headers.get("Content-Type") || "").toLowerCase();
-  if (ct.includes("multipart/form-data")) {
-    try {
-      const fd = await request.formData();
-      const fields = {};
-      for (const [k, v] of fd.entries()) {
-        if (typeof v === "string") fields[k] = v;
-      }
-      const rawFile = fd.get("image") ?? fd.get("photo") ?? fd.get("file");
-      const file =
-        rawFile &&
-        typeof rawFile === "object" &&
-        typeof rawFile.arrayBuffer === "function" &&
-        rawFile.size > 0
-          ? rawFile
-          : null;
-      return { ok: true, fields, file, isMultipart: true };
-    } catch {
-      return { ok: false };
-    }
-  }
-  const parsed = await safeJson(request);
-  if (!parsed.ok) return { ok: false };
-  return { ok: true, fields: parsed.body, file: null, isMultipart: false };
 }
 
 export async function onRequestGet(context) {
