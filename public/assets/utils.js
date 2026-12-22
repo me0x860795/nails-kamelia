@@ -195,6 +195,69 @@
     });
   }
 
+  var CHISINAU_LOCALES = { ro: "ro-RO", ru: "ru-RU", en: "en-GB" };
+  var CHISINAU_CITY = { ro: "CHIȘINĂU", ru: "КИШИНЁВ", en: "CHISINAU" };
+
+  function initChisinauClock(rootEl, initialLang) {
+    if (!rootEl) return null;
+    var activeLang = String(
+      initialLang ||
+        (window.KameliaI18n && window.KameliaI18n.getLang ? window.KameliaI18n.getLang() : "ro")
+    ).toLowerCase();
+    if (!CHISINAU_LOCALES[activeLang]) activeLang = "ro";
+
+    var cityEl = rootEl.querySelector("[data-clock-city]");
+    var timeEl = rootEl.querySelector("[data-clock-time]");
+    var dateEl = rootEl.querySelector("[data-clock-date]");
+
+    function renderTick() {
+      var now = new Date();
+      var locale = CHISINAU_LOCALES[activeLang] || "ro-RO";
+      try {
+        var timeText = new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Europe/Chisinau",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false,
+        }).format(now);
+        if (timeText.indexOf("24:") === 0) timeText = "00:" + timeText.slice(3);
+
+        var dateText = new Intl.DateTimeFormat(locale, {
+          timeZone: "Europe/Chisinau",
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        }).format(now);
+
+        if (cityEl) cityEl.textContent = CHISINAU_CITY[activeLang] || "CHIȘINĂU";
+        if (timeEl) timeEl.textContent = timeText;
+        if (dateEl) dateEl.textContent = dateText;
+      } catch (_) {}
+    }
+
+    renderTick();
+    var timer = window.setInterval(renderTick, 1000);
+    window.addEventListener("kamelia:langchange", function (ev) {
+      var next = String(ev && ev.detail && ev.detail.lang ? ev.detail.lang : "ro").toLowerCase();
+      if (CHISINAU_LOCALES[next]) {
+        activeLang = next;
+        renderTick();
+      }
+    });
+    return {
+      destroy: function () {
+        window.clearInterval(timer);
+      },
+      setLang: function (l) {
+        if (CHISINAU_LOCALES[l]) {
+          activeLang = l;
+          renderTick();
+        }
+      },
+    };
+  }
+
   window.KameliaUtils = {
     escapeHtml: escapeHtml,
     sanitizeUrl: sanitizeUrl,
@@ -202,5 +265,6 @@
     compressImageToWebP: compressImageToWebP,
     formatBytes: formatBytes,
     mountTurnstile: mountTurnstile,
+    initChisinauClock: initChisinauClock,
   };
 })(window);

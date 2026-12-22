@@ -1,19 +1,18 @@
 -- Kamelia Nail Studio — D1 Schema (SQLite)
--- Optimizat pentru 20.000+ lucrări cu paginare keyset și integritate relațională strictă.
+-- Arhitectură completă: programări atomice Europe/Chisinau, management echipă, securitate OWNER și audit.
 
 PRAGMA foreign_keys = ON;
 
--- 1. Setări globale salon (adresă multi-limbă, contact, program, social)
 CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL DEFAULT '',
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
--- 2. Servicii & Prețuri (RO / RU / EN)
 CREATE TABLE IF NOT EXISTS services (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   category TEXT NOT NULL CHECK (category IN ('manichiura', 'alungire', 'pedichiura', 'design')),
+  slug TEXT NOT NULL DEFAULT '',
   name_ro TEXT NOT NULL,
   name_ru TEXT NOT NULL,
   name_en TEXT NOT NULL,
@@ -31,15 +30,19 @@ CREATE TABLE IF NOT EXISTS services (
 CREATE INDEX IF NOT EXISTS idx_services_active_sort
   ON services (is_active, category, sort_order, id);
 
--- 3. Echipă (owner + staff cu dezactivare logică pentru păstrarea istoricului)
 CREATE TABLE IF NOT EXISTS staff (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL,
+  first_name TEXT NOT NULL DEFAULT '',
+  last_name TEXT NOT NULL DEFAULT '',
   email TEXT NOT NULL UNIQUE,
+  phone TEXT NOT NULL DEFAULT '',
   role TEXT NOT NULL CHECK (role IN ('owner', 'staff')),
   telegram_user_id TEXT UNIQUE,
   cal_link TEXT NOT NULL DEFAULT '',
   is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+  show_on_site INTEGER NOT NULL DEFAULT 1 CHECK (show_on_site IN (0, 1)),
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'paused', 'inactive')),
   deactivated_at TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   photo_key TEXT,
@@ -57,17 +60,57 @@ CREATE TABLE IF NOT EXISTS staff (
 CREATE INDEX IF NOT EXISTS idx_staff_active
   ON staff (is_active, role, id);
 
--- 4. Portofoliu lucrări (indexare compusă pentru paginare keyset pe 20.000+ poze)
+CREATE TABLE IF NOT EXISTS staff_schedules (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  staff_id INTEGER NOT NULL REFERENCES staff(id) ON DELETE CASCADE,
+  day_of_week INTEGER NOT NULL CHECK (day_of_week BETWEEN 0 AND 6),
+  is_working INTEGER NOT NULL DEFAULT 1 CHECK (is_working IN (0, 1)),
+  start_time TEXT NOT NULL DEFAULT '09:00',
+  end_time TEXT NOT NULL DEFAULT '20:00',
+  break_start TEXT NOT NULL DEFAULT '',
+  break_end TEXT NOT NULL DEFAULT '',
+  UNIQUE (staff_id, day_of_week)
+);
+
+CREATE INDEX IF NOT EXISTS idx_staff_schedules_staff
+  ON staff_schedules (staff_id, day_of_week);
+
+CREATE TABLE IF NOT EXISTS staff_absences (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  staff_id INTEGER NOT NULL REFERENCES staff(id) ON DELETE CASCADE,
+  type TEXT NOT NULL DEFAULT 'day_off' CHECK (type IN ('day_off', 'vacation', 'temporary')),
+  start_date TEXT NOT NULL,
+  end_date TEXT NOT NULL,
+  start_time TEXT NOT NULL DEFAULT '',
+  end_time TEXT NOT NULL DEFAULT '',
+  reason TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_staff_absences_staff_dates
+  ON staff_absences (staff_id, start_date, end_date);
+
+CREATE TABLE IF NOT EXISTS service_staff (
+  service_id INTEGER NOT NULL REFERENCES services(id) ON DELETE CASCADE,
+  staff_id INTEGER NOT NULL REFERENCES staff(id) ON DELETE CASCADE,
+  PRIMARY KEY (service_id, staff_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_service_staff_staff
+  ON service_staff (staff_id, service_id);
+
 CREATE TABLE IF NOT EXISTS works (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   staff_id INTEGER NOT NULL REFERENCES staff(id) ON DELETE RESTRICT,
   title TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
   category TEXT NOT NULL CHECK (category IN ('manichiura', 'alungire', 'pedichiura', 'design')),
   image_key TEXT NOT NULL UNIQUE,
   image_url TEXT NOT NULL,
   width INTEGER,
   height INTEGER,
   size_bytes INTEGER NOT NULL DEFAULT 0 CHECK (size_bytes >= 0),
+  sort_order INTEGER NOT NULL DEFAULT 100,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -80,32 +123,44 @@ CREATE INDEX IF NOT EXISTS idx_works_category_feed
 CREATE INDEX IF NOT EXISTS idx_works_staff_feed
   ON works (staff_id, created_at DESC, id DESC);
 
--- 5. Programări sincronizate din Cal.com + confirmare Telegram (simplă / dublă)
 CREATE TABLE IF NOT EXISTS bookings (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   cal_booking_id TEXT NOT NULL UNIQUE,
   staff_id INTEGER NOT NULL REFERENCES staff(id) ON DELETE RESTRICT,
+  service_id INTEGER REFERENCES services(id) ON DELETE SET NULL,
   client_name TEXT NOT NULL,
-  client_email TEXT NOT NULL,
+  client_email TEXT NOT NULL DEFAULT '',
   client_phone TEXT NOT NULL DEFAULT '',
   client_lang TEXT NOT NULL DEFAULT 'ro' CHECK (client_lang IN ('ro', 'ru', 'en')),
   service TEXT NOT NULL,
   booking_time TEXT NOT NULL,
+  duration_min INTEGER NOT NULL DEFAULT 60 CHECK (duration_min > 0),
+  end_time TEXT NOT NULL DEFAULT '',
+  local_date TEXT NOT NULL DEFAULT '',
+  staff_name_snapshot TEXT NOT NULL DEFAULT '',
+  price_mdl INTEGER NOT NULL DEFAULT 0,
+  paid_amount_mdl INTEGER,
+  payment_status TEXT NOT NULL DEFAULT 'unpaid' CHECK (payment_status IN ('unpaid', 'paid', 'partial')),
+  source TEXT NOT NULL DEFAULT 'web' CHECK (source IN ('web', 'admin', 'calcom')),
+  notes TEXT NOT NULL DEFAULT '',
+  any_staff_requested INTEGER NOT NULL DEFAULT 0 CHECK (any_staff_requested IN (0, 1)),
   staff_confirmed INTEGER NOT NULL DEFAULT 0 CHECK (staff_confirmed IN (0, 1)),
   owner_confirmed INTEGER NOT NULL DEFAULT 0 CHECK (owner_confirmed IN (0, 1)),
-  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'confirmed', 'cancelled')),
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'confirmed', 'completed', 'cancelled', 'no_show')),
   email_sent INTEGER NOT NULL DEFAULT 0 CHECK (email_sent IN (0, 1)),
+  notification_status TEXT NOT NULL DEFAULT 'not_configured',
+  notification_error TEXT NOT NULL DEFAULT '',
   telegram_message_id TEXT,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
 CREATE INDEX IF NOT EXISTS idx_bookings_status_time
   ON bookings (status, booking_time);
 
-CREATE INDEX IF NOT EXISTS idx_bookings_staff
-  ON bookings (staff_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_bookings_staff_time
+  ON bookings (staff_id, local_date, booking_time);
 
--- 6. Recenzii cliente (moderate înainte de afișare publică)
 CREATE TABLE IF NOT EXISTS reviews (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   work_id INTEGER REFERENCES works(id) ON DELETE SET NULL,
@@ -123,7 +178,6 @@ CREATE TABLE IF NOT EXISTS reviews (
 CREATE INDEX IF NOT EXISTS idx_reviews_status_created
   ON reviews (status, created_at DESC, id DESC);
 
--- 7. Promoții & Concursuri ("Ofertă Bombă", rute /oferta/<slug>)
 CREATE TABLE IF NOT EXISTS promotions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   slug TEXT NOT NULL UNIQUE,
@@ -148,7 +202,6 @@ CREATE TABLE IF NOT EXISTS promotions (
 CREATE INDEX IF NOT EXISTS idx_promotions_active_home
   ON promotions (is_active, show_on_home, starts_at, ends_at);
 
--- 8. Înscrieri la concursuri (constrângere anti-duplicat per promoție)
 CREATE TABLE IF NOT EXISTS promotion_entries (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   promotion_id INTEGER NOT NULL REFERENCES promotions(id) ON DELETE CASCADE,
@@ -162,39 +215,58 @@ CREATE TABLE IF NOT EXISTS promotion_entries (
 CREATE INDEX IF NOT EXISTS idx_promotion_entries_promo
   ON promotion_entries (promotion_id, created_at DESC);
 
--- =============================================================================
--- DATE INIȚIALE (Safe idempotent seed cu INSERT OR IGNORE)
--- =============================================================================
+CREATE TABLE IF NOT EXISTS owner_auth (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  owner_staff_id INTEGER REFERENCES staff(id) ON DELETE SET NULL,
+  password_hash TEXT NOT NULL DEFAULT '',
+  totp_secret TEXT NOT NULL DEFAULT '',
+  totp_enabled INTEGER NOT NULL DEFAULT 0 CHECK (totp_enabled IN (0, 1)),
+  failed_attempts INTEGER NOT NULL DEFAULT 0,
+  locked_until TEXT,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 
-INSERT OR IGNORE INTO settings (key, value) VALUES
-  ('address_ro', 'Chișinău, str. Vlaicu Pârcălab 45, Studio Kamelia'),
-  ('address_ru', 'Кишинёв, ул. Влайку Пыркэлаб 45, Студия Kamelia'),
-  ('address_en', 'Chisinau, 45 Vlaicu Parcalab St, Kamelia Studio'),
-  ('maps_url', 'https://maps.google.com/?q=Chisinau+Vlaicu+Parcalab+45'),
-  ('phone', '+373 60 000 000'),
-  ('instagram_url', 'https://instagram.com/kamelia.nails.md'),
-  ('tiktok_url', 'https://tiktok.com/@kamelia.nails.md'),
-  ('viber_whatsapp', '+37360000000'),
-  ('work_hours_ro', 'Luni – Sâmbătă: 09:00 – 20:00 • Duminică: la cerere'),
-  ('work_hours_ru', 'Пн – Сб: 09:00 – 20:00 • Вс: по записи'),
-  ('work_hours_en', 'Mon – Sat: 09:00 – 20:00 • Sun: by appointment');
+CREATE TABLE IF NOT EXISTS owner_sessions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  token_hash TEXT NOT NULL UNIQUE,
+  owner_email TEXT NOT NULL,
+  user_agent TEXT NOT NULL DEFAULT '',
+  ip_hint TEXT NOT NULL DEFAULT '',
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 
-INSERT OR IGNORE INTO services (id, category, name_ro, name_ru, name_en, description_ro, description_ru, description_en, duration_min, price_mdl, sort_order, is_active) VALUES
-  (1, 'manichiura', 'Manichiură igienică / combinată', 'Комбинированный маникюр', 'Combined / Classic Manicure', 'Curățare delicată a cuticulei, formă precisă și ulei nutritiv.', 'Деликатная обработка кутикулы, точная форма и питательное масло.', 'Gentle cuticle care, precise shaping, and nourishing oil.', 45, 250, 10, 1),
-  (2, 'manichiura', 'Manichiură cu ojă semipermanentă (Gel-Lac)', 'Маникюр с покрытием гель-лак', 'Gel Polish Manicure', 'Arhitectură cu apex subțire, acoperire uniformă sub cuticulă și luciu de durată 3–4 săptămâni.', 'Выравнивание с тонким апексом, покрытие под кутикулу и стойкий глянец 3–4 недели.', 'Apex leveling, clean under-cuticle color application, and 3–4 weeks shine.', 90, 400, 20, 1),
-  (3, 'manichiura', 'Întărire cu gel & corecție naturală', 'Укрепление ногтей гелем / коррекция', 'Natural Nail Gel Strengthening', 'Protecție avansată pentru unghii fragile și corecție perfectă a formei.', 'Надёжное укрепление тонких ногтей и идеальная коррекция архитектуры.', 'Reinforced builder gel overlay for thin nails and crisp architecture.', 105, 450, 30, 1),
-  (4, 'alungire', 'Alungire unghii cu gel (S–M)', 'Наращивание ногтей гелем (S–M)', 'Gel Extensions (S–M)', 'Construcție pe șablon cu aspect natural și rezistență impecabilă.', 'Моделирование на формы с естественным изгибом и высокой стойкостью.', 'Sculpted gel extensions with natural proportions and lasting strength.', 140, 550, 40, 1),
-  (5, 'alungire', 'Alungire arhitecturală (L–XL)', 'Архитектурное наращивание (L–XL)', 'Architectural Extensions (L–XL)', 'Forme elegante migdală, balerină sau pătrat clar cu finisaj de salon.', 'Чёткие формы миндаль, балерина или квадрат с салонным финишем.', 'Precision almond, ballerina, or square extensions with salon finish.', 165, 680, 50, 1),
-  (6, 'pedichiura', 'Pedichiură estetică SMART', 'Эстетический SMART-педикюр', 'SMART Aesthetic Pedicure', 'Prelucrare delicată a tălpilor cu discuri sterile și îngrijire completă a cuticulei.', 'Бережная обработка стоп стерильными дисками и уход за кутикулой.', 'Gentle sterile disc sole smoothing and clean cuticle work.', 60, 350, 60, 1),
-  (7, 'pedichiura', 'Pedichiură completă + ojă semipermanentă', 'Полный педикюр + гель-лак', 'Full Pedicure + Gel Polish', 'SMART pedichiură completă și acoperire subțire rezistentă cu gel-lac.', 'Полный SMART-педикюр и тонкое стойкое покрытие гель-лаком.', 'Complete SMART pedicure paired with thin, durable gel polish.', 90, 500, 70, 1),
-  (8, 'design', 'French clasic / Baby Boomer / Ombre', 'Классический френч / Омбре', 'Classic French / Baby Boomer', 'Linie zâmbet pictată manual sau degrade fin perlat pe toate unghiile.', 'Идеальная линия улыбки вручную или нежный жемчужный градиент.', 'Hand-painted French smile line or soft pearlescent ombre gradient.', 25, 100, 80, 1),
-  (9, 'design', 'Nail Art de autor (auriu, 3D, cristale)', 'Авторский дизайн (фольга, 3D, стразы)', 'Signature Nail Art (Per Set)', 'Accente artistice minimaliste, foiță de aur sau detalii delicate pictate manual.', 'Минималистичные художественные акценты, золотая поталь и тонкая роспись.', 'Minimalist artistic accents, gold leaf, or fine hand-painted details.', 20, 80, 90, 1);
+CREATE INDEX IF NOT EXISTS idx_owner_sessions_expires
+  ON owner_sessions (expires_at);
 
--- Cont inițial de proprietar (Zero Trust Gmail + Cal.com)
-INSERT OR IGNORE INTO staff (id, name, email, role, telegram_user_id, cal_link, is_active) VALUES
-  (1, 'Kamelia (Owner)', 'mamolea.igor@gmail.com', 'owner', '000000001', 'kamelia-nails/manichiura', 1);
+CREATE TABLE IF NOT EXISTS owner_resets (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  token_hash TEXT NOT NULL UNIQUE,
+  expires_at TEXT NOT NULL,
+  used_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 
-INSERT OR IGNORE INTO reviews (id, staff_id, client_name, rating, comment, status, created_at) VALUES
-  (1, 1, 'Elena M.', 5, 'Sterilizare impecabilă, atmosferă calmă și manichiura arată perfect chiar și după trei săptămâni!', 'approved', datetime('now', '-6 days')),
-  (2, 1, 'Daria V.', 5, 'Очень аккуратный комбинированный маникюр и нежный френч. Лучший салон в центре!', 'approved', datetime('now', '-3 days')),
-  (3, 1, 'Sofia R.', 5, 'Super clean studio, luxury palette selection, and zero rushing. Already booked my next visit.', 'approved', datetime('now', '-1 days'));
+CREATE TABLE IF NOT EXISTS translations (
+  key TEXT PRIMARY KEY,
+  category TEXT NOT NULL DEFAULT 'ui' CHECK (category IN ('ui', 'page', 'faq')),
+  ro TEXT NOT NULL DEFAULT '',
+  ru TEXT NOT NULL DEFAULT '',
+  en TEXT NOT NULL DEFAULT '',
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS audit_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  actor_email TEXT NOT NULL,
+  actor_name TEXT NOT NULL DEFAULT '',
+  action TEXT NOT NULL,
+  entity_type TEXT NOT NULL,
+  entity_id TEXT NOT NULL DEFAULT '',
+  before_json TEXT NOT NULL DEFAULT '',
+  after_json TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_audit_log_created
+  ON audit_log (created_at DESC, id DESC);

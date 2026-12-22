@@ -1,0 +1,632 @@
+import { logAudit } from "./utils/audit.js";
+import { requireAdminAccess } from "./utils/auth.js";
+import {
+  addDaysToDateStr,
+  addMinutesUtcIso,
+  chisinauLocalToUtcIso,
+  getChisinauNow,
+  isValidDateStr,
+  isValidTimeStr,
+  utcIsoToChisinauParts,
+} from "./utils/chisinau.js";
+import { sendBookingConfirmationEmail } from "./utils/email.js";
+import {
+  NO_STORE_HEADERS,
+  isSameOriginMutation,
+  jsonErr,
+  jsonOk,
+  normalizeLang,
+  readPositiveInt,
+  safeJson,
+  sanitizeText,
+} from "./utils/http.js";
+import { computeDayAvailability, isSlotFreeForStaff } from "./utils/scheduling.js";
+import { notifyTelegramBooking } from "./utils/telegram.js";
+
+const VALID_STATUSES = new Set(["pending", "confirmed", "completed", "cancelled", "no_show"]);
+const VALID_PAYMENT_STATUSES = new Set(["unpaid", "paid", "partial"]);
+const PHONE_RE = /^\+?[\d\s\-().]{7,20}$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i;
+
+function serializeBookingRow(row) {
+  if (!row) return null;
+  const parts = utcIsoToChisinauParts(row.booking_time);
+  return {
+    ...row,
+    local_date: row.local_date || parts?.date || "",
+    local_time: parts?.time || "",
+    timezone: "Europe/Chisinau",
+  };
+}
+
+async function dispatchBookingNotifications(env, booking, staff) {
+  const result = {
+    telegram: env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID ? "pending" : "not_configured",
+    email: env.ZOHO_API_TOKEN && booking.client_email ? "pending" : "not_configured",
+  };
+
+  if (result.telegram === "pending") {
+    try {
+      const msgId = await notifyTelegramBooking(env, booking, staff);
+      if (msgId) {
+        await env.DB.prepare("UPDATE bookings SET telegram_message_id = ?1 WHERE id = ?2")
+          .bind(msgId, booking.id)
+          .run();
+        result.telegram = "sent";
+      } else {
+        result.telegram = "failed";
+      }
+    } catch {
+      result.telegram = "failed";
+    }
+  }
+
+  let notifStatus = "not_configured";
+  let notifError = "";
+
+  if (booking.status === "confirmed" && booking.client_email) {
+    if (!env.ZOHO_API_TOKEN) {
+      result.email = "not_configured";
+      notifStatus = "not_configured";
+    } else {
+      const mailRes = await sendBookingConfirmationEmail(env, booking, staff);
+      if (mailRes.ok) {
+        await env.DB.prepare(
+          "UPDATE bookings SET email_sent = 1, notification_status = 'sent', notification_error = '' WHERE id = ?1"
+        )
+          .bind(booking.id)
+          .run();
+        result.email = "sent";
+        notifStatus = "sent";
+      } else {
+        result.email = "failed";
+        notifStatus = "failed";
+        notifError = String(mailRes.error || "").slice(0, 240);
+        await env.DB.prepare(
+          "UPDATE bookings SET notification_status = 'failed', notification_error = ?1 WHERE id = ?2"
+        )
+          .bind(notifError, booking.id)
+          .run();
+      }
+    }
+  } else if (result.telegram === "sent") {
+    notifStatus = "sent";
+    await env.DB.prepare("UPDATE bookings SET notification_status = 'sent' WHERE id = ?1")
+      .bind(booking.id)
+      .run();
+  } else {
+    await env.DB.prepare("UPDATE bookings SET notification_status = ?1 WHERE id = ?2")
+      .bind(notifStatus, booking.id)
+      .run();
+  }
+
+  return { notifications: result, notification_status: notifStatus, notification_error: notifError };
+}
+
+export async function onRequestGet(context) {
+  const { request, env } = context;
+  if (!env.DB) {
+    return jsonErr("Configurația bazei de date lipsește.", 500, NO_STORE_HEADERS);
+  }
+
+  const auth = await requireAdminAccess(context);
+  if (!auth.ok) return auth.response;
+
+  const url = new URL(request.url);
+  const fromDate = sanitizeText(url.searchParams.get("from") || "", 16);
+  const toDate = sanitizeText(url.searchParams.get("to") || "", 16);
+  const staffId = readPositiveInt(url.searchParams.get("staff_id"));
+  const serviceId = readPositiveInt(url.searchParams.get("service_id"));
+  const status = sanitizeText(url.searchParams.get("status") || "", 24).toLowerCase();
+  const q = sanitizeText(url.searchParams.get("q") || "", 100).toLowerCase();
+
+  if (status && !VALID_STATUSES.has(status)) {
+    return jsonErr("Status programare invalid.", 400, NO_STORE_HEADERS);
+  }
+
+  try {
+    const conditions = [];
+    const bindings = [];
+
+    if (fromDate && isValidDateStr(fromDate)) {
+      conditions.push(`COALESCE(NULLIF(b.local_date, ''), substr(b.booking_time, 1, 10)) >= ?${bindings.length + 1}`);
+      bindings.push(fromDate);
+    }
+    if (toDate && isValidDateStr(toDate)) {
+      conditions.push(`COALESCE(NULLIF(b.local_date, ''), substr(b.booking_time, 1, 10)) <= ?${bindings.length + 1}`);
+      bindings.push(toDate);
+    }
+    if (staffId) {
+      conditions.push(`b.staff_id = ?${bindings.length + 1}`);
+      bindings.push(staffId);
+    }
+    if (serviceId) {
+      conditions.push(`b.service_id = ?${bindings.length + 1}`);
+      bindings.push(serviceId);
+    }
+    if (status) {
+      conditions.push(`b.status = ?${bindings.length + 1}`);
+      bindings.push(status);
+    }
+    if (q) {
+      const pLike = `?${bindings.length + 1}`;
+      conditions.push(`(LOWER(b.client_name) LIKE ${pLike} OR LOWER(b.client_phone) LIKE ${pLike} OR LOWER(b.client_email) LIKE ${pLike})`);
+      bindings.push(`%${q}%`);
+    }
+
+    const whereSql = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+    const sql = `
+      SELECT b.*,
+             s.name AS staff_name, s.photo_url AS staff_photo, s.is_active AS staff_is_active,
+             sv.name_ro AS service_name_ro, sv.category AS service_category
+      FROM bookings b
+      LEFT JOIN staff s ON s.id = b.staff_id
+      LEFT JOIN services sv ON sv.id = b.service_id
+      ${whereSql}
+      ORDER BY b.booking_time ASC, b.id ASC
+      LIMIT 300
+    `;
+
+    const stmt = bindings.length > 0 ? env.DB.prepare(sql).bind(...bindings) : env.DB.prepare(sql);
+    const { results } = await stmt.all();
+
+    return jsonOk(
+      {
+        timezone: "Europe/Chisinau",
+        bookings: (results || []).map(serializeBookingRow),
+      },
+      200,
+      NO_STORE_HEADERS
+    );
+  } catch (err) {
+    console.error(JSON.stringify({ route: "api/bookings", method: "GET", error: err?.message }));
+    return jsonErr("Nu s-au putut încărca programările.", 500, NO_STORE_HEADERS);
+  }
+}
+
+export async function onRequestPost(context) {
+  const { request, env } = context;
+  if (!env.DB) {
+    return jsonErr("Configurația bazei de date lipsește.", 500, NO_STORE_HEADERS);
+  }
+  if (!isSameOriginMutation(request)) {
+    return jsonErr("Cerere respinsă: origine invalidă.", 403, NO_STORE_HEADERS);
+  }
+
+  const parsed = await safeJson(request);
+  if (!parsed.ok) return jsonErr("Corp JSON invalid.", 400, NO_STORE_HEADERS);
+  const b = parsed.body;
+
+  // Honeypot anti-bot check on public forms
+  if (b.website && String(b.website).trim() !== "") {
+    return jsonErr("Cerere respinsă.", 400, NO_STORE_HEADERS);
+  }
+
+  const isAdminMode = b.source === "admin";
+  let actor = null;
+  if (isAdminMode) {
+    const auth = await requireAdminAccess(context);
+    if (!auth.ok) return auth.response;
+    actor = auth.staff;
+  }
+
+  const serviceId = readPositiveInt(b.service_id);
+  const dateStr = sanitizeText(b.date || "", 16);
+  const timeStr = sanitizeText(b.time || "", 10);
+  const rawStaffId = b.staff_id;
+  const anyStaffRequested = rawStaffId === "all" || rawStaffId === "any" || !rawStaffId;
+  const explicitStaffId = !anyStaffRequested ? readPositiveInt(rawStaffId) : null;
+
+  const clientName = sanitizeText(b.client_name || "", 120);
+  const clientPhone = sanitizeText(b.client_phone || "", 64);
+  const clientEmail = sanitizeText(b.client_email || "", 160).toLowerCase();
+  const clientLang = normalizeLang(b.client_lang || "ro");
+  const notes = isAdminMode ? sanitizeText(b.notes || "", 500, { multiline: true }) : "";
+
+  if (!serviceId) return jsonErr("Selectați un serviciu.", 400, NO_STORE_HEADERS);
+  if (!isValidDateStr(dateStr) || !isValidTimeStr(timeStr)) {
+    return jsonErr("Selectați o dată și o oră valide.", 400, NO_STORE_HEADERS);
+  }
+  if (!clientName || clientName.length < 2) {
+    return jsonErr("Introduceți numele complet (minim 2 caractere).", 400, NO_STORE_HEADERS);
+  }
+  if (!PHONE_RE.test(clientPhone)) {
+    return jsonErr("Introduceți un număr de telefon valid.", 400, NO_STORE_HEADERS);
+  }
+  if (clientEmail && !EMAIL_RE.test(clientEmail)) {
+    return jsonErr("Adresa de email introdusă nu este validă.", 400, NO_STORE_HEADERS);
+  }
+
+  const now = getChisinauNow();
+  const maxDate = addDaysToDateStr(now.date, 90);
+  if (!isAdminMode) {
+    if (dateStr < now.date || dateStr > maxDate) {
+      return jsonErr("Data aleasă nu este în intervalul permis pentru programări.", 400, NO_STORE_HEADERS);
+    }
+    if (dateStr === now.date && timeStr <= now.time) {
+      return jsonErr("Nu poți programa o oră din trecut. Alege o oră viitoare.", 400, NO_STORE_HEADERS);
+    }
+  }
+
+  try {
+    const service = await env.DB.prepare(
+      `SELECT id, name_ro, name_ru, name_en, duration_min, price_mdl, is_active
+       FROM services WHERE id = ?1`
+    )
+      .bind(serviceId)
+      .first();
+
+    if (!service || (!isAdminMode && Number(service.is_active) !== 1)) {
+      return jsonErr("Serviciul selectat nu este disponibil.", 404, NO_STORE_HEADERS);
+    }
+
+    const durationMin = Number(service.duration_min || 60);
+    const serviceTitle = service[`name_${clientLang}`] || service.name_ro;
+
+    // Resolve candidate staff IDs cleanly
+    let candidateStaffIds = [];
+    if (explicitStaffId) {
+      const check = await isSlotFreeForStaff(env.DB, explicitStaffId, dateStr, timeStr, durationMin, {
+        allowNonWorkingAdmin: Boolean(isAdminMode && b.override_schedule),
+      });
+      if (!check.ok) {
+        return jsonErr(check.error, check.conflict ? 409 : 400, NO_STORE_HEADERS);
+      }
+      candidateStaffIds = [explicitStaffId];
+    } else {
+      const dayAvail = await computeDayAvailability(env.DB, { service, dateStr });
+      const matchedSlot = dayAvail.slots.find((sl) => sl.time === timeStr);
+      if (!matchedSlot || matchedSlot.staff_ids.length === 0) {
+        return jsonErr(
+          "Acest interval nu mai este disponibil. Te rugăm să alegi o altă oră.",
+          409,
+          NO_STORE_HEADERS
+        );
+      }
+      candidateStaffIds = matchedSlot.staff_ids;
+    }
+
+    const startUtc = chisinauLocalToUtcIso(dateStr, timeStr);
+    const endUtc = addMinutesUtcIso(startUtc, durationMin);
+    const reqStatus = isAdminMode && VALID_STATUSES.has(b.status) ? b.status : "pending";
+
+    let insertedBooking = null;
+    let chosenStaff = null;
+
+    // Atomic non-overlapping insertion loop across candidate staff (race-safe in SQLite D1)
+    for (const candidateId of candidateStaffIds) {
+      const staffRow = await env.DB.prepare(
+        "SELECT id, name, email, role, telegram_user_id FROM staff WHERE id = ?1 AND is_active = 1"
+      )
+        .bind(candidateId)
+        .first();
+      if (!staffRow) continue;
+
+      const uid = `native_${crypto.randomUUID()}`;
+      const isConfirmed = reqStatus === "confirmed" ? 1 : 0;
+
+      const insertRes = await env.DB.prepare(
+        `INSERT INTO bookings (
+           cal_booking_id, staff_id, service_id, client_name, client_email, client_phone,
+           client_lang, service, booking_time, duration_min, end_time, local_date,
+           staff_name_snapshot, price_mdl, source, notes, any_staff_requested,
+           staff_confirmed, owner_confirmed, status, email_sent, notification_status, updated_at
+         )
+         SELECT
+           ?1, ?2, ?3, ?4, ?5, ?6,
+           ?7, ?8, ?9, ?10, ?11, ?12,
+           ?13, ?14, ?15, ?16, ?17,
+           ?18, ?18, ?19, 0, 'not_configured', datetime('now')
+         WHERE NOT EXISTS (
+           SELECT 1 FROM bookings bk
+           WHERE bk.staff_id = ?2
+             AND bk.status IN ('pending', 'confirmed', 'completed')
+             AND bk.booking_time < ?11
+             AND (
+               CASE WHEN bk.end_time != '' THEN bk.end_time
+                    ELSE strftime('%Y-%m-%dT%H:%M:%SZ', bk.booking_time, '+' || COALESCE(NULLIF(bk.duration_min, 0), 60) || ' minutes')
+               END
+             ) > ?9
+         )`
+      )
+        .bind(
+          uid,
+          candidateId,
+          service.id,
+          clientName,
+          clientEmail,
+          clientPhone,
+          clientLang,
+          serviceTitle,
+          startUtc,
+          durationMin,
+          endUtc,
+          dateStr,
+          staffRow.name,
+          Number(service.price_mdl || 0),
+          isAdminMode ? "admin" : "web",
+          notes,
+          anyStaffRequested ? 1 : 0,
+          isConfirmed,
+          reqStatus
+        )
+        .run();
+
+      if (Number(insertRes.meta?.changes || 0) === 1) {
+        chosenStaff = staffRow;
+        insertedBooking = await env.DB.prepare(
+          `SELECT b.*, s.name AS staff_name, s.photo_url AS staff_photo
+           FROM bookings b
+           LEFT JOIN staff s ON s.id = b.staff_id
+           WHERE b.id = ?1`
+        )
+          .bind(insertRes.meta?.last_row_id)
+          .first();
+        break;
+      }
+    }
+
+    if (!insertedBooking) {
+      return jsonErr(
+        "Intervalul tocmai a fost rezervat. Te rugăm să alegi o altă oră.",
+        409,
+        NO_STORE_HEADERS
+      );
+    }
+
+    const notifInfo = await dispatchBookingNotifications(env, insertedBooking, chosenStaff);
+    insertedBooking.notification_status = notifInfo.notification_status;
+    insertedBooking.notification_error = notifInfo.notification_error;
+
+    if (actor) {
+      await logAudit(env.DB, actor, {
+        action: "booking.create_manual",
+        entityType: "booking",
+        entityId: String(insertedBooking.id),
+        after: {
+          staff_id: chosenStaff.id,
+          service: serviceTitle,
+          local_date: dateStr,
+          local_time: timeStr,
+          status: reqStatus,
+        },
+      });
+    }
+
+    return jsonOk(
+      {
+        booking: serializeBookingRow(insertedBooking),
+        notifications: notifInfo.notifications,
+      },
+      201,
+      NO_STORE_HEADERS
+    );
+  } catch (err) {
+    console.error(JSON.stringify({ route: "api/bookings", method: "POST", error: err?.message }));
+    return jsonErr("Nu s-a putut înregistra programarea.", 500, NO_STORE_HEADERS);
+  }
+}
+
+async function handleBookingUpdate(context) {
+  const { request, env } = context;
+  if (!env.DB) {
+    return jsonErr("Configurația bazei de date lipsește.", 500, NO_STORE_HEADERS);
+  }
+  if (!isSameOriginMutation(request)) {
+    return jsonErr("Cerere respinsă: origine invalidă.", 403, NO_STORE_HEADERS);
+  }
+
+  const auth = await requireAdminAccess(context);
+  if (!auth.ok) return auth.response;
+
+  const parsed = await safeJson(request);
+  if (!parsed.ok) return jsonErr("Corp JSON invalid.", 400, NO_STORE_HEADERS);
+
+  const url = new URL(request.url);
+  const id = readPositiveInt(parsed.body.id ?? url.searchParams.get("id"));
+  if (!id) return jsonErr("ID programare invalid.", 400, NO_STORE_HEADERS);
+
+  try {
+    const existing = await env.DB.prepare(
+      `SELECT b.*, s.name AS staff_name, s.email AS staff_email, s.role AS staff_role, s.telegram_user_id AS staff_tg
+       FROM bookings b
+       LEFT JOIN staff s ON s.id = b.staff_id
+       WHERE b.id = ?1`
+    )
+      .bind(id)
+      .first();
+
+    if (!existing) {
+      return jsonErr("Programarea nu a fost găsită.", 404, NO_STORE_HEADERS);
+    }
+
+    const b = parsed.body;
+    const nextStaffId = b.staff_id !== undefined ? readPositiveInt(b.staff_id) : existing.staff_id;
+    if (!nextStaffId) return jsonErr("Specialist invalid.", 400, NO_STORE_HEADERS);
+
+    const nextServiceId = b.service_id !== undefined ? readPositiveInt(b.service_id) : existing.service_id;
+    let serviceTitle = existing.service;
+    let durationMin = Number(existing.duration_min || 60);
+    let priceMdl = Number(existing.price_mdl || 0);
+
+    if (nextServiceId && nextServiceId !== existing.service_id) {
+      const svc = await env.DB.prepare("SELECT id, name_ro, duration_min, price_mdl FROM services WHERE id = ?1")
+        .bind(nextServiceId)
+        .first();
+      if (!svc) return jsonErr("Serviciul selectat nu există.", 404, NO_STORE_HEADERS);
+      serviceTitle = svc.name_ro;
+      durationMin = Number(svc.duration_min || 60);
+      priceMdl = Number(svc.price_mdl || 0);
+    } else if (b.duration_min !== undefined) {
+      const d = readPositiveInt(b.duration_min);
+      if (d && d <= 600) durationMin = d;
+    }
+
+    const existingParts = utcIsoToChisinauParts(existing.booking_time);
+    const nextDate = b.date ? sanitizeText(b.date, 16) : (existing.local_date || existingParts?.date);
+    const nextTime = b.time ? sanitizeText(b.time, 10) : existingParts?.time;
+
+    if (!isValidDateStr(nextDate) || !isValidTimeStr(nextTime)) {
+      return jsonErr("Dată sau oră invalidă.", 400, NO_STORE_HEADERS);
+    }
+
+    const nextStatus = b.status !== undefined ? sanitizeText(b.status, 24).toLowerCase() : existing.status;
+    if (!VALID_STATUSES.has(nextStatus)) {
+      return jsonErr("Status programare invalid.", 400, NO_STORE_HEADERS);
+    }
+
+    const nextPaymentStatus =
+      b.payment_status !== undefined ? sanitizeText(b.payment_status, 24).toLowerCase() : existing.payment_status;
+    if (!VALID_PAYMENT_STATUSES.has(nextPaymentStatus)) {
+      return jsonErr("Status plată invalid.", 400, NO_STORE_HEADERS);
+    }
+
+    let nextPaidAmount = existing.paid_amount_mdl;
+    if (b.paid_amount_mdl !== undefined) {
+      if (b.paid_amount_mdl === null || b.paid_amount_mdl === "") {
+        nextPaidAmount = null;
+      } else {
+        const amt = Number(b.paid_amount_mdl);
+        if (!Number.isInteger(amt) || amt < 0 || amt > 100000) {
+          return jsonErr("Suma achitată trebuie să fie un număr întreg valid.", 400, NO_STORE_HEADERS);
+        }
+        nextPaidAmount = amt;
+      }
+    }
+
+    const nextClientName = b.client_name !== undefined ? sanitizeText(b.client_name, 120) : existing.client_name;
+    const nextClientPhone = b.client_phone !== undefined ? sanitizeText(b.client_phone, 64) : existing.client_phone;
+    const nextClientEmail = b.client_email !== undefined ? sanitizeText(b.client_email, 160).toLowerCase() : existing.client_email;
+    const nextNotes = b.notes !== undefined ? sanitizeText(b.notes, 500, { multiline: true }) : existing.notes;
+
+    const startUtc = chisinauLocalToUtcIso(nextDate, nextTime);
+    const endUtc = addMinutesUtcIso(startUtc, durationMin);
+
+    const slotAffected =
+      nextStaffId !== existing.staff_id ||
+      startUtc !== existing.booking_time ||
+      endUtc !== existing.end_time ||
+      ((nextStatus === "pending" || nextStatus === "confirmed" || nextStatus === "completed") &&
+        (existing.status === "cancelled" || existing.status === "no_show"));
+
+    if (slotAffected && (nextStatus === "pending" || nextStatus === "confirmed" || nextStatus === "completed")) {
+      const check = await isSlotFreeForStaff(env.DB, nextStaffId, nextDate, nextTime, durationMin, {
+        excludeBookingId: id,
+        allowNonWorkingAdmin: Boolean(b.override_schedule),
+      });
+      if (!check.ok) {
+        return jsonErr(check.error, check.conflict ? 409 : 400, NO_STORE_HEADERS);
+      }
+    }
+
+    const nextStaffRow = await env.DB.prepare(
+      "SELECT id, name, email, role, telegram_user_id FROM staff WHERE id = ?1"
+    )
+      .bind(nextStaffId)
+      .first();
+    if (!nextStaffRow) return jsonErr("Specialistul nu a fost găsit.", 404, NO_STORE_HEADERS);
+
+    const ownerConf = nextStatus === "confirmed" || nextStatus === "completed" ? 1 : existing.owner_confirmed;
+    const staffConf = nextStatus === "confirmed" || nextStatus === "completed" ? 1 : existing.staff_confirmed;
+
+    await env.DB.prepare(
+      `UPDATE bookings
+       SET staff_id = ?1,
+           service_id = ?2,
+           service = ?3,
+           client_name = ?4,
+           client_phone = ?5,
+           client_email = ?6,
+           booking_time = ?7,
+           duration_min = ?8,
+           end_time = ?9,
+           local_date = ?10,
+           staff_name_snapshot = ?11,
+           price_mdl = ?12,
+           paid_amount_mdl = ?13,
+           payment_status = ?14,
+           notes = ?15,
+           status = ?16,
+           staff_confirmed = ?17,
+           owner_confirmed = ?18,
+           updated_at = datetime('now')
+       WHERE id = ?19`
+    )
+      .bind(
+        nextStaffId,
+        nextServiceId,
+        serviceTitle,
+        nextClientName,
+        nextClientPhone,
+        nextClientEmail,
+        startUtc,
+        durationMin,
+        endUtc,
+        nextDate,
+        nextStaffRow.name,
+        priceMdl,
+        nextPaidAmount,
+        nextPaymentStatus,
+        nextNotes,
+        nextStatus,
+        staffConf,
+        ownerConf,
+        id
+      )
+      .run();
+
+    const updated = await env.DB.prepare(
+      `SELECT b.*, s.name AS staff_name, s.photo_url AS staff_photo
+       FROM bookings b
+       LEFT JOIN staff s ON s.id = b.staff_id
+       WHERE b.id = ?1`
+    )
+      .bind(id)
+      .first();
+
+    let notifInfo = { notifications: { email: updated.email_sent ? "sent" : "not_configured" } };
+    if (nextStatus === "confirmed" && existing.status !== "confirmed" && updated.client_email) {
+      notifInfo = await dispatchBookingNotifications(env, updated, nextStaffRow);
+      updated.notification_status = notifInfo.notification_status;
+      updated.notification_error = notifInfo.notification_error;
+    }
+
+    await logAudit(env.DB, auth.staff, {
+      action: nextStatus !== existing.status ? `booking.status_${nextStatus}` : "booking.update",
+      entityType: "booking",
+      entityId: String(id),
+      before: {
+        staff_id: existing.staff_id,
+        status: existing.status,
+        booking_time: existing.booking_time,
+        paid_amount_mdl: existing.paid_amount_mdl,
+      },
+      after: {
+        staff_id: nextStaffId,
+        status: nextStatus,
+        booking_time: startUtc,
+        paid_amount_mdl: nextPaidAmount,
+      },
+    });
+
+    return jsonOk(
+      {
+        booking: serializeBookingRow(updated),
+        notifications: notifInfo.notifications,
+      },
+      200,
+      NO_STORE_HEADERS
+    );
+  } catch (err) {
+    console.error(JSON.stringify({ route: "api/bookings", method: request.method, error: err?.message }));
+    return jsonErr("Nu s-a putut actualiza programarea.", 500, NO_STORE_HEADERS);
+  }
+}
+
+export async function onRequestPut(context) {
+  return handleBookingUpdate(context);
+}
+
+export async function onRequestPatch(context) {
+  return handleBookingUpdate(context);
+}

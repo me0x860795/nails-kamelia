@@ -1,3 +1,4 @@
+import { logAudit } from "./utils/audit.js";
 import { requireAdminAccess } from "./utils/auth.js";
 import { loadSettingsMap } from "./utils/email.js";
 import {
@@ -18,6 +19,7 @@ const TEXT_SETTING_KEYS = new Set([
   "work_hours_ro",
   "work_hours_ru",
   "work_hours_en",
+  "privacy_review_initial_only",
 ]);
 
 const URL_SETTING_KEYS = new Set(["maps_url", "instagram_url", "tiktok_url"]);
@@ -80,7 +82,13 @@ export async function onRequestPut(context) {
 
   const updates = [];
   for (const [key, rawVal] of Object.entries(payload)) {
-    if (TEXT_SETTING_KEYS.has(key)) {
+    if (key === "privacy_review_initial_only") {
+      const normalized =
+        rawVal === "1" || rawVal === 1 || rawVal === true || String(rawVal).toLowerCase() === "true"
+          ? "1"
+          : "0";
+      updates.push({ key, value: normalized });
+    } else if (TEXT_SETTING_KEYS.has(key)) {
       updates.push({ key, value: sanitizeText(rawVal, 300) });
     } else if (URL_SETTING_KEYS.has(key)) {
       const check = validateHttpUrlOrEmpty(rawVal);
@@ -96,6 +104,7 @@ export async function onRequestPut(context) {
   }
 
   try {
+    const beforeSettings = await loadSettingsMap(env.DB);
     const statements = updates.map(({ key, value }) =>
       env.DB.prepare(
         `INSERT INTO settings (key, value, updated_at)
@@ -107,6 +116,25 @@ export async function onRequestPut(context) {
     );
     await env.DB.batch(statements);
     const settings = await loadSettingsMap(env.DB);
+
+    const beforeDiff = {};
+    const afterDiff = {};
+    for (const { key } of updates) {
+      if (beforeSettings[key] !== settings[key]) {
+        beforeDiff[key] = beforeSettings[key] ?? "";
+        afterDiff[key] = settings[key] ?? "";
+      }
+    }
+    if (Object.keys(afterDiff).length > 0) {
+      await logAudit(env.DB, auth.staff, {
+        action: "settings.update",
+        entityType: "settings",
+        entityId: "salon",
+        before: beforeDiff,
+        after: afterDiff,
+      });
+    }
+
     return jsonOk({ settings }, 200, NO_STORE_HEADERS);
   } catch (err) {
     console.error(JSON.stringify({ route: "api/settings", method: "PUT", error: err?.message }));

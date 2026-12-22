@@ -1,27 +1,18 @@
+import { logAudit } from "./utils/audit.js";
 import { requireAdminAccess } from "./utils/auth.js";
-import { deleteImagesFromGitHub, uploadImagesToGitHub } from "./utils/github.js";
+import { deleteImagesFromGitHub, uploadImagesToGitHub, uploadSingleImageToGitHub } from "./utils/github.js";
 import {
   NO_STORE_HEADERS,
   isSameOriginMutation,
   jsonErr,
   jsonOk,
+  parseFormOrJson,
   readPositiveInt,
   safeJson,
   sanitizeText,
 } from "./utils/http.js";
 
 const VALID_CATEGORIES = new Set(["manichiura", "alungire", "pedichiura", "design"]);
-const CURSOR_DATE_RE = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}$/;
-
-function parseCursor(raw) {
-  if (!raw) return null;
-  const parts = String(raw).split("|");
-  if (parts.length !== 2) return null;
-  const createdAt = parts[0].trim();
-  const id = readPositiveInt(parts[1]);
-  if (!CURSOR_DATE_RE.test(createdAt) || !id) return null;
-  return { createdAt, id };
-}
 
 function clampDim(value) {
   const n = Number(value);
@@ -42,14 +33,10 @@ export async function onRequestGet(context) {
   }
 
   const rawLimit = readPositiveInt(url.searchParams.get("limit")) ?? 24;
-  const limit = Math.min(Math.max(rawLimit, 1), 48);
-
+  const limit = Math.min(Math.max(rawLimit, 1), 60);
+  const offsetParam = Number(url.searchParams.get("offset"));
+  const offset = Number.isInteger(offsetParam) && offsetParam >= 0 ? offsetParam : 0;
   const staffFilter = readPositiveInt(url.searchParams.get("staff_id"));
-  const cursorRaw = url.searchParams.get("cursor");
-  const cursor = cursorRaw ? parseCursor(cursorRaw) : null;
-  if (cursorRaw && !cursor) {
-    return jsonErr("Cursor de paginare invalid.", 400, NO_STORE_HEADERS);
-  }
 
   try {
     const conditions = [];
@@ -63,34 +50,28 @@ export async function onRequestGet(context) {
       conditions.push(`w.staff_id = ?${bindings.length + 1}`);
       bindings.push(staffFilter);
     }
-    if (cursor) {
-      const pDate = bindings.length + 1;
-      const pId = bindings.length + 2;
-      conditions.push(`(w.created_at < ?${pDate} OR (w.created_at = ?${pDate} AND w.id < ?${pId}))`);
-      bindings.push(cursor.createdAt, cursor.id);
-    }
 
     const limitParam = bindings.length + 1;
-    bindings.push(limit + 1);
+    const offsetBind = bindings.length + 2;
+    bindings.push(limit + 1, offset);
 
     const whereSql = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
     const sql = `
-      SELECT w.id, w.staff_id, w.title, w.category, w.image_key, w.image_url,
-             w.width, w.height, w.size_bytes, w.created_at,
+      SELECT w.id, w.staff_id, w.title, w.description, w.category, w.image_key, w.image_url,
+             w.width, w.height, w.size_bytes, w.sort_order, w.created_at,
              s.name AS staff_name, s.is_active AS staff_is_active
       FROM works w
       LEFT JOIN staff s ON s.id = w.staff_id
       ${whereSql}
-      ORDER BY w.created_at DESC, w.id DESC
-      LIMIT ?${limitParam}
+      ORDER BY w.sort_order ASC, w.created_at DESC, w.id DESC
+      LIMIT ?${limitParam} OFFSET ?${offsetBind}
     `;
 
     const { results } = await env.DB.prepare(sql).bind(...bindings).all();
     const rows = results || [];
     const hasMore = rows.length > limit;
     const works = hasMore ? rows.slice(0, limit) : rows;
-    const lastItem = works.length > 0 ? works[works.length - 1] : null;
-    const nextCursor = hasMore && lastItem ? `${lastItem.created_at}|${lastItem.id}` : null;
+    const nextCursor = hasMore ? String(offset + limit) : null;
 
     return jsonOk({ works, has_more: hasMore, next_cursor: nextCursor }, 200, NO_STORE_HEADERS);
   } catch (err) {
@@ -108,7 +89,7 @@ export async function onRequestPost(context) {
     return jsonErr("Cerere respinsă: origine invalidă.", 403, NO_STORE_HEADERS);
   }
 
-  const auth = await requireAdminAccess(context, { ownerOnly: false });
+  const auth = await requireAdminAccess(context);
   if (!auth.ok) return auth.response;
 
   let formData;
@@ -128,6 +109,11 @@ export async function onRequestPost(context) {
   }
 
   const baseTitle = sanitizeText(formData.get("title") || "", 120);
+  const description = sanitizeText(formData.get("description") || "", 400);
+  const sortOrderRaw = Number(formData.get("sort_order") || 100);
+  const sortOrder = Number.isInteger(sortOrderRaw) ? sortOrderRaw : 100;
+  const targetStaffId = readPositiveInt(formData.get("staff_id")) || auth.staff.id;
+
   const rawFiles = [...formData.getAll("files"), ...formData.getAll("file")].filter(
     (item) => item && typeof item === "object" && typeof item.arrayBuffer === "function"
   );
@@ -172,17 +158,19 @@ export async function onRequestPost(context) {
       const height = clampDim(dim.height);
       return env.DB.prepare(
         `INSERT INTO works (
-           staff_id, title, category, image_key, image_url, width, height, size_bytes
-         ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)`
+           staff_id, title, description, category, image_key, image_url, width, height, size_bytes, sort_order
+         ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)`
       ).bind(
-        auth.staff.id,
+        targetStaffId,
         baseTitle,
+        description,
         category,
         it.key,
         it.url,
         width,
         height,
-        it.sizeBytes
+        it.sizeBytes,
+        sortOrder
       );
     });
 
@@ -190,9 +178,8 @@ export async function onRequestPost(context) {
 
     const placeholders = uploadedKeys.map((_, idx) => `?${idx + 1}`).join(", ");
     const { results } = await env.DB.prepare(
-      `SELECT w.id, w.staff_id, w.title, w.category, w.image_key, w.image_url,
-              w.width, w.height, w.size_bytes, w.created_at,
-              s.name AS staff_name
+      `SELECT w.id, w.staff_id, w.title, w.description, w.category, w.image_key, w.image_url,
+              w.width, w.height, w.size_bytes, w.sort_order, w.created_at, s.name AS staff_name
        FROM works w
        LEFT JOIN staff s ON s.id = w.staff_id
        WHERE w.image_key IN (${placeholders})
@@ -201,21 +188,109 @@ export async function onRequestPost(context) {
       .bind(...uploadedKeys)
       .all();
 
-    if (Array.isArray(results)) {
-      created.push(...results);
-    }
+    if (Array.isArray(results)) created.push(...results);
+
+    await logAudit(env.DB, auth.staff, {
+      action: "works.upload",
+      entityType: "work",
+      entityId: created.map((c) => c.id).join(","),
+      after: { count: created.length, category, title: baseTitle },
+    });
   } catch (err) {
-    await deleteImagesFromGitHub(
-      env,
-      uploadedKeys,
-      "media(works): rollback failed D1 batch",
-      context
-    ).catch(() => {});
+    await deleteImagesFromGitHub(env, uploadedKeys, "media(works): rollback failed D1 batch", context).catch(() => {});
     console.error(JSON.stringify({ route: "api/works", method: "POST_INSERT", error: err?.message }));
     return jsonErr("Eroare la salvarea lucrărilor în baza de date.", 500, NO_STORE_HEADERS);
   }
 
   return jsonOk({ created, errors }, 201, NO_STORE_HEADERS);
+}
+
+async function handleWorkUpdate(context) {
+  const { request, env } = context;
+  if (!env.DB) {
+    return jsonErr("Configurația bazei de date lipsește.", 500, NO_STORE_HEADERS);
+  }
+  if (!isSameOriginMutation(request)) {
+    return jsonErr("Cerere respinsă: origine invalidă.", 403, NO_STORE_HEADERS);
+  }
+
+  const auth = await requireAdminAccess(context);
+  if (!auth.ok) return auth.response;
+
+  const parsed = await parseFormOrJson(request, ["image", "photo", "file"]);
+  if (!parsed.ok) return jsonErr("Cerere invalidă.", 400, NO_STORE_HEADERS);
+
+  const url = new URL(request.url);
+  const id = readPositiveInt(parsed.fields.id ?? url.searchParams.get("id"));
+  if (!id) return jsonErr("ID lucrare invalid.", 400, NO_STORE_HEADERS);
+
+  try {
+    const existing = await env.DB.prepare("SELECT * FROM works WHERE id = ?1").bind(id).first();
+    if (!existing) return jsonErr("Lucrarea nu a fost găsită.", 404, NO_STORE_HEADERS);
+
+    const category = sanitizeText(parsed.fields.category ?? existing.category, 32).toLowerCase();
+    if (!VALID_CATEGORIES.has(category)) {
+      return jsonErr("Categorie invalidă.", 400, NO_STORE_HEADERS);
+    }
+
+    const title = sanitizeText(parsed.fields.title ?? existing.title, 120);
+    const description = sanitizeText(parsed.fields.description ?? existing.description ?? "", 400);
+    const sortRaw = parsed.fields.sort_order ?? existing.sort_order ?? 100;
+    const sortOrder = Number.isInteger(Number(sortRaw)) ? Number(sortRaw) : 100;
+    const staffId = readPositiveInt(parsed.fields.staff_id) || existing.staff_id;
+
+    let imageKey = existing.image_key;
+    let imageUrl = existing.image_url;
+    let newUploadedKey = null;
+
+    if (parsed.file) {
+      const up = await uploadSingleImageToGitHub(env, parsed.file, "works", `media(works): replace work #${id}`, context);
+      if (!up.ok) return jsonErr(up.error, up.status || 400, NO_STORE_HEADERS);
+      newUploadedKey = up.key;
+      imageKey = up.key;
+      imageUrl = up.url;
+    }
+
+    await env.DB.prepare(
+      `UPDATE works
+       SET staff_id = ?1, title = ?2, description = ?3, category = ?4,
+           image_key = ?5, image_url = ?6, sort_order = ?7
+       WHERE id = ?8`
+    )
+      .bind(staffId, title, description, category, imageKey, imageUrl, sortOrder, id)
+      .run();
+
+    if (newUploadedKey && existing.image_key && existing.image_key !== newUploadedKey) {
+      await deleteImagesFromGitHub(env, existing.image_key, `media(works): remove old image #${id}`, context).catch(() => {});
+    }
+
+    const updated = await env.DB.prepare(
+      `SELECT w.*, s.name AS staff_name FROM works w LEFT JOIN staff s ON s.id = w.staff_id WHERE w.id = ?1`
+    )
+      .bind(id)
+      .first();
+
+    await logAudit(env.DB, auth.staff, {
+      action: "works.update",
+      entityType: "work",
+      entityId: String(id),
+      before: { title: existing.title, category: existing.category, sort_order: existing.sort_order },
+      after: { title, category, sort_order: sortOrder },
+    });
+
+    return jsonOk({ work: updated }, 200, NO_STORE_HEADERS);
+  } catch (err) {
+    console.error(JSON.stringify({ route: "api/works", method: request.method, error: err?.message }));
+    return jsonErr("Nu s-a putut actualiza lucrarea.", 500, NO_STORE_HEADERS);
+  }
+}
+
+export async function onRequestPut(context) {
+  return handleWorkUpdate(context);
+}
+
+export async function onRequestPatch(context) {
+  return handleWorkUpdate(context);
 }
 
 export async function onRequestDelete(context) {
@@ -227,7 +302,7 @@ export async function onRequestDelete(context) {
     return jsonErr("Cerere respinsă: origine invalidă.", 403, NO_STORE_HEADERS);
   }
 
-  const auth = await requireAdminAccess(context, { ownerOnly: false });
+  const auth = await requireAdminAccess(context);
   if (!auth.ok) return auth.response;
 
   const url = new URL(request.url);
@@ -239,31 +314,20 @@ export async function onRequestDelete(context) {
   if (!id) return jsonErr("ID lucrare invalid.", 400, NO_STORE_HEADERS);
 
   try {
-    const work = await env.DB.prepare(
-      "SELECT id, staff_id, image_key FROM works WHERE id = ?1"
-    )
-      .bind(id)
-      .first();
-
-    if (!work) {
-      return jsonErr("Lucrarea nu a fost găsită.", 404, NO_STORE_HEADERS);
-    }
-
-    if (auth.staff.role !== "owner" && work.staff_id !== auth.staff.id) {
-      return jsonErr("Nu aveți permisiunea de a șterge lucrarea altui meșter.", 403, NO_STORE_HEADERS);
-    }
+    const work = await env.DB.prepare("SELECT id, title, category, image_key FROM works WHERE id = ?1").bind(id).first();
+    if (!work) return jsonErr("Lucrarea nu a fost găsită.", 404, NO_STORE_HEADERS);
 
     await env.DB.prepare("DELETE FROM works WHERE id = ?1").bind(id).run();
     if (work.image_key) {
-      await deleteImagesFromGitHub(
-        env,
-        work.image_key,
-        `media(works): delete work #${id}`,
-        context
-      ).catch((err) => {
-        console.error(JSON.stringify({ route: "api/works", action: "GH_DELETE", error: err?.message }));
-      });
+      await deleteImagesFromGitHub(env, work.image_key, `media(works): delete work #${id}`, context).catch(() => {});
     }
+
+    await logAudit(env.DB, auth.staff, {
+      action: "works.delete",
+      entityType: "work",
+      entityId: String(id),
+      before: { title: work.title, category: work.category },
+    });
 
     return jsonOk({ deleted: id }, 200, NO_STORE_HEADERS);
   } catch (err) {

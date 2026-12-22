@@ -249,7 +249,12 @@ export async function onRequestGet({ request, env, params }) {
           <span class="font-editorial text-[21px] font-bold tracking-[0.08em] text-[#23262A]">KAMELIA</span>
         </a>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <div id="chisinauClock" class="flex flex-col items-end leading-tight text-right pr-2 border-r border-[#D8C5B5]/65" aria-label="Ora locală Chișinău">
+          <span data-clock-city class="text-[9px] uppercase tracking-[0.18em] text-[#8E7B68] font-bold">${escapeHtml(lang === "ru" ? "КИШИНЁВ" : lang === "en" ? "CHISINAU" : "CHIȘINĂU")}</span>
+          <span data-clock-time class="text-[12px] sm:text-[13px] font-bold tabular-nums text-[#23262A]">--:--:--</span>
+          <span data-clock-date class="hidden sm:block text-[10px] text-[#34383D]/65"></span>
+        </div>
         <select id="langSelect" aria-label="Language" class="bg-white border border-[#D8C5B5]/70 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#34383D] focus:outline-none focus:border-[#12B896]">
           <option value="ro"${lang === "ro" ? " selected" : ""}>RO · Română</option>
           <option value="ru"${lang === "ru" ? " selected" : ""}>RU · Русский</option>
@@ -340,9 +345,13 @@ export async function onRequestGet({ request, env, params }) {
     </div>
   </main>
 
+  <script src="/assets/utils.js"></script>
   <script>
     (function () {
       var DATA = ${jsonForScript};
+      var clockCtl = window.KameliaUtils && window.KameliaUtils.initChisinauClock
+        ? window.KameliaUtils.initChisinauClock(document.getElementById("chisinauClock"), "${escapeHtml(lang)}")
+        : null;
       var langSelect = document.getElementById("langSelect");
       var activeLang = localStorage.getItem("kamelia_lang") || "${escapeHtml(lang)}";
       if (!DATA.text[activeLang]) activeLang = "ro";
@@ -352,6 +361,7 @@ export async function onRequestGet({ request, env, params }) {
         localStorage.setItem("kamelia_lang", activeLang);
         document.documentElement.lang = activeLang;
         if (langSelect) langSelect.value = activeLang;
+        if (clockCtl) clockCtl.setLang(activeLang);
         var tr = DATA.text[activeLang];
         var loc = DATA.localized[activeLang] || DATA.localized.ro;
 
@@ -377,13 +387,22 @@ export async function onRequestGet({ request, env, params }) {
 
       var startMs = Date.parse(String(DATA.starts_at).replace(" ", "T") + "Z");
       var endMs = Date.parse(String(DATA.ends_at).replace(" ", "T") + "Z");
+      var cdTimer = null;
       function tickCountdown() {
         var now = Date.now();
         var tr = DATA.text[activeLang] || DATA.text.ro;
         var target = now < startMs ? startMs : endMs;
         var diff = Math.max(0, target - now);
-        document.getElementById("countdownLabel").textContent = now < startMs ? tr.startsIn : (diff === 0 ? tr.endedBadge : tr.endsIn);
-        document.getElementById("typeBadge").textContent = diff === 0 && now >= endMs ? tr.endedBadge : (DATA.type === "contest" ? tr.contestBadge : tr.offerBadge);
+        var isExpired = !Number.isFinite(endMs) || now >= endMs;
+        var cdGrid = document.getElementById("countdownGrid");
+        document.getElementById("countdownLabel").textContent = now < startMs ? tr.startsIn : (isExpired ? tr.endedBadge : tr.endsIn);
+        document.getElementById("typeBadge").textContent = isExpired ? tr.endedBadge : (DATA.type === "contest" ? tr.contestBadge : tr.offerBadge);
+        if (isExpired) {
+          if (cdGrid) cdGrid.classList.add("hidden");
+          if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
+          return;
+        }
+        if (cdGrid) cdGrid.classList.remove("hidden");
         var s = Math.floor(diff / 1000);
         document.getElementById("cdDays").textContent = String(Math.floor(s / 86400)).padStart(2, "0");
         document.getElementById("cdHours").textContent = String(Math.floor((s % 86400) / 3600)).padStart(2, "0");
@@ -391,7 +410,7 @@ export async function onRequestGet({ request, env, params }) {
         document.getElementById("cdSecs").textContent = String(s % 60).padStart(2, "0");
       }
       tickCountdown();
-      setInterval(tickCountdown, 1000);
+      cdTimer = setInterval(tickCountdown, 1000);
 
       var form = document.getElementById("contestForm");
       var turnstileWidgetId = null;

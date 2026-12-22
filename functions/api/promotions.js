@@ -1,3 +1,4 @@
+import { logAudit } from "./utils/audit.js";
 import { requireAdminAccess } from "./utils/auth.js";
 import { deleteImagesFromGitHub, uploadSingleImageToGitHub } from "./utils/github.js";
 import {
@@ -244,7 +245,7 @@ export async function onRequestGet(context) {
        WHERE p.is_active = 1
          AND p.show_on_home = 1
          AND datetime(p.starts_at) <= datetime('now')
-         AND datetime(p.ends_at) >= datetime('now')
+         AND datetime(p.ends_at) > datetime('now')
        ORDER BY p.created_at DESC, p.id DESC
        LIMIT 1`
     ).first();
@@ -386,6 +387,12 @@ export async function onRequestPost(context) {
       if (!winner) {
         return jsonErr("Nu există niciun participant înscris încă.", 400, NO_STORE_HEADERS);
       }
+      await logAudit(env.DB, auth.staff, {
+        action: "promotion.pick_winner",
+        entityType: "promotion",
+        entityId: String(promoId),
+        after: { winner_id: winner.id, winner_name: winner.client_name, total_entries: results.length },
+      });
       return jsonOk({ winner, total_entries: results.length }, 200, NO_STORE_HEADERS);
     } catch (err) {
       console.error(JSON.stringify({ route: "api/promotions", action: "PICK_WINNER", error: err?.message }));
@@ -446,6 +453,13 @@ export async function onRequestPost(context) {
     )
       .bind(res.meta?.last_row_id)
       .first();
+
+    await logAudit(env.DB, auth.staff, {
+      action: "promotion.create",
+      entityType: "promotion",
+      entityId: String(promo?.id || ""),
+      after: { slug: promo?.slug, type: promo?.type, title_ro: promo?.title_ro, ends_at: promo?.ends_at },
+    });
 
     return jsonOk({ promotion: promo }, 201, NO_STORE_HEADERS);
   } catch (err) {
@@ -558,6 +572,14 @@ async function handlePromoUpdate(context) {
       .bind(id)
       .first();
 
+    await logAudit(env.DB, auth.staff, {
+      action: "promotion.update",
+      entityType: "promotion",
+      entityId: String(id),
+      before: { title_ro: existing.title_ro, is_active: existing.is_active, ends_at: existing.ends_at },
+      after: { title_ro: updated?.title_ro, is_active: updated?.is_active, ends_at: updated?.ends_at },
+    });
+
     return jsonOk({ promotion: updated }, 200, NO_STORE_HEADERS);
   } catch (err) {
     const msg = String(err?.message || "");
@@ -608,6 +630,13 @@ export async function onRequestDelete(context) {
     }
 
     await env.DB.prepare("DELETE FROM promotions WHERE id = ?1").bind(id).run();
+    await logAudit(env.DB, auth.staff, {
+      action: "promotion.delete",
+      entityType: "promotion",
+      entityId: String(id),
+      before: existing,
+      after: null,
+    });
     if (existing.image_key) {
       await deleteImagesFromGitHub(
         env,

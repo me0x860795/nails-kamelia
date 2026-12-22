@@ -165,6 +165,42 @@
       contact_social: "Rețele sociale",
       contact_address_label: "Adresa studioului",
       mobile_quick_call: "Sună",
+      any_specialist: "Orice specialist disponibil",
+      any_specialist_desc: "Îți alocăm automat specialistul liber la ora aleasă.",
+      step_date: "3. Dată",
+      step_time: "4. Oră",
+      step_details: "5. Datele tale",
+      booking_choose_service: "Alege serviciul dorit",
+      booking_choose_specialist: "Alege specialistul",
+      booking_choose_date: "Selectează data (ora Chișinău)",
+      booking_choose_time: "Ore disponibile",
+      booking_chisinau_tz_note: "Fus orar afișat: Europe/Chisinau (trecere automată vară/iarnă).",
+      booking_loading_slots: "Se verifică orele disponibile...",
+      booking_no_slots: "Nu mai sunt intervale libere pentru această zi. Alege altă dată din calendar.",
+      booking_closed_day: "Zi nelucrătoare sau indisponibilă pentru acest specialist.",
+      booking_name_label: "Nume complet *",
+      booking_name_ph: "ex: Elena Moraru",
+      booking_phone_label: "Telefon *",
+      booking_phone_ph: "ex: +373 60 000 000",
+      booking_email_label: "Email (opțional, pentru confirmare)",
+      booking_email_ph: "elena@exemplu.md",
+      booking_notes_label: "Observații / preferințe (opțional)",
+      booking_notes_ph: "ex: formă migdală, french discret",
+      booking_confirm_btn: "Confirmă programarea",
+      booking_submitting: "Se înregistrează programarea...",
+      booking_success_title: "Programare înregistrată cu succes!",
+      booking_success_sub: "Detaliile rezervării tale în fusul orar Europe/Chisinau:",
+      booking_conflict_err: "Acest interval tocmai a fost rezervat. Am actualizat orele disponibile — alege te rog altă oră.",
+      booking_another_btn: "Fă o altă programare",
+      booking_assigned_specialist: "Specialist alocat",
+      booking_cal_fallback: "Sau programează prin link extern Cal.com",
+      service_details: "Detalii serviciu",
+      service_specialists: "Specialiști",
+      no_reviews_yet: "Încă nu există recenzii publicate.",
+      whatsapp_btn: "Scrie pe WhatsApp",
+      faq_eyebrow: "Întrebări frecvente",
+      faq_title: "Tot ce trebuie să știi înainte de vizită",
+      faq_subtitle: "Răspunsuri clare despre programări, locație și procedurile Kamelia Nail Studio.",
     },
     ru: {
       page_title_home: "Kamelia Nail Studio — Маникюр, наращивание и педикюр в Кишинёве",
@@ -326,6 +362,42 @@
       contact_social: "Социальные сети",
       contact_address_label: "Адрес студии",
       mobile_quick_call: "Звонок",
+      any_specialist: "Любой свободный мастер",
+      any_specialist_desc: "Мы автоматически подберём свободного мастера на выбранное время.",
+      step_date: "3. Дата",
+      step_time: "4. Время",
+      step_details: "5. Контакты",
+      booking_choose_service: "Выберите услугу",
+      booking_choose_specialist: "Выберите мастера",
+      booking_choose_date: "Выберите дату (время Кишинёва)",
+      booking_choose_time: "Свободное время",
+      booking_chisinau_tz_note: "Часовой пояс: Europe/Chisinau (автоперевод летнее/зимнее время).",
+      booking_loading_slots: "Проверяем свободные слоты...",
+      booking_no_slots: "На этот день свободных окон нет. Выберите другую дату в календаре.",
+      booking_closed_day: "Выходной день или мастер недоступен в эту дату.",
+      booking_name_label: "Ваше имя *",
+      booking_name_ph: "напр: Елена Морару",
+      booking_phone_label: "Телефон *",
+      booking_phone_ph: "напр: +373 60 000 000",
+      booking_email_label: "Email (необязательно, для подтверждения)",
+      booking_email_ph: "elena@example.md",
+      booking_notes_label: "Пожелания к визиту (необязательно)",
+      booking_notes_ph: "напр: форма миндаль, нежный френч",
+      booking_confirm_btn: "Подтвердить запись",
+      booking_submitting: "Сохраняем запись...",
+      booking_success_title: "Запись успешно оформлена!",
+      booking_success_sub: "Детали вашей записи по времени Europe/Chisinau:",
+      booking_conflict_err: "Это время только что заняли. Мы обновили доступные слоты — выберите другой интервал.",
+      booking_another_btn: "Оформить ещё одну запись",
+      booking_assigned_specialist: "Назначенный мастер",
+      booking_cal_fallback: "Или откройте внешнюю запись Cal.com",
+      service_details: "Подробнее",
+      service_specialists: "Мастера",
+      no_reviews_yet: "Опубликованных отзывов пока нет.",
+      whatsapp_btn: "Написать в WhatsApp",
+      faq_eyebrow: "Частые вопросы",
+      faq_title: "Полезная информация перед визитом",
+      faq_subtitle: "Ответы на частые вопросы о записи, адресе и процедурах Kamelia Nail Studio.",
     },
     en: {
       page_title_home: "Kamelia Nail Studio — Manicure, Extensions & Pedicure in Chișinău",
@@ -487,6 +559,42 @@
       contact_social: "Social channels",
       contact_address_label: "Studio address",
       mobile_quick_call: "Call",
+      any_specialist: "Any available specialist",
+      any_specialist_desc: "We automatically assign an available specialist at your chosen time.",
+      step_date: "3. Date",
+      step_time: "4. Time",
+      step_details: "5. Details",
+      booking_choose_service: "Select treatment",
+      booking_choose_specialist: "Select specialist",
+      booking_choose_date: "Choose date (Chișinău time)",
+      booking_choose_time: "Available times",
+      booking_chisinau_tz_note: "Time zone: Europe/Chisinau (automatic daylight saving time).",
+      booking_loading_slots: "Checking available time slots...",
+      booking_no_slots: "No open intervals remain on this day. Please choose another date.",
+      booking_closed_day: "Studio closed or specialist unavailable on this date.",
+      booking_name_label: "Full name *",
+      booking_name_ph: "e.g. Elena Moraru",
+      booking_phone_label: "Phone *",
+      booking_phone_ph: "e.g. +373 60 000 000",
+      booking_email_label: "Email (optional, for confirmation)",
+      booking_email_ph: "elena@example.com",
+      booking_notes_label: "Preferences / notes (optional)",
+      booking_notes_ph: "e.g. almond shape, subtle French",
+      booking_confirm_btn: "Confirm booking",
+      booking_submitting: "Booking your appointment...",
+      booking_success_title: "Appointment registered!",
+      booking_success_sub: "Your booking details in Europe/Chisinau local time:",
+      booking_conflict_err: "This slot was just reserved. We refreshed available times — please select another slot.",
+      booking_another_btn: "Book another appointment",
+      booking_assigned_specialist: "Assigned specialist",
+      booking_cal_fallback: "Or book via external Cal.com link",
+      service_details: "Service details",
+      service_specialists: "Specialists",
+      no_reviews_yet: "No published reviews yet.",
+      whatsapp_btn: "Message on WhatsApp",
+      faq_eyebrow: "Frequently Asked",
+      faq_title: "Everything to know before your visit",
+      faq_subtitle: "Clear answers regarding booking, location, and treatments at Kamelia Nail Studio.",
     },
   };
 
@@ -617,6 +725,52 @@
     return initial;
   }
 
+  var DYNAMIC_FAQS = [];
+
+  function loadDynamicTranslations() {
+    if (!window.fetch) return Promise.resolve();
+    return window
+      .fetch("/api/translations", { credentials: "same-origin" })
+      .then(function (r) {
+        return r.ok ? r.json() : null;
+      })
+      .then(function (json) {
+        if (!json || !json.ok) return;
+        var payload = json.data || json;
+        var ov = payload.overrides || {};
+        SUPPORTED.forEach(function (l) {
+          if (ov[l] && typeof ov[l] === "object") {
+            Object.keys(ov[l]).forEach(function (k) {
+              if (ov[l][k]) DICT[l][k] = String(ov[l][k]);
+            });
+          }
+        });
+        if (Array.isArray(payload.faqs)) {
+          DYNAMIC_FAQS = payload.faqs;
+        }
+        applyDom(getLang());
+        window.dispatchEvent(new CustomEvent("kamelia:translationsloaded", { detail: { faqs: DYNAMIC_FAQS } }));
+      })
+      .catch(function () {});
+  }
+
+  function getFaqs(langOverride) {
+    var active = normalize(langOverride || getLang());
+    return DYNAMIC_FAQS.map(function (row) {
+      var raw = String(row[active] || row.ro || "").trim();
+      if (!raw) return null;
+      var parts = raw.split("::");
+      if (parts.length >= 2) {
+        return {
+          key: row.key,
+          q: parts[0].trim(),
+          a: parts.slice(1).join("::").trim(),
+        };
+      }
+      return { key: row.key, q: raw, a: "" };
+    }).filter(Boolean);
+  }
+
   window.KameliaI18n = {
     SUPPORTED: SUPPORTED,
     getLang: getLang,
@@ -625,5 +779,7 @@
     t: t,
     pick: pick,
     initSwitcher: initSwitcher,
+    loadDynamicTranslations: loadDynamicTranslations,
+    getFaqs: getFaqs,
   };
 })(window);

@@ -13,6 +13,7 @@
   <meta property="og:url" content="https://nails.kamelia.md/">
   <meta property="og:image" content="https://nails.kamelia.md/assets/hero-manicure.svg">
   <link rel="canonical" href="https://nails.kamelia.md/">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -163,8 +164,19 @@
         <a href="#contact" data-nav-sec="contact" data-i18n="nav_contact" class="lux-nav-link">Contact</a>
       </nav>
 
-      <!-- Right Controls: Language + Admin + Book CTA -->
+      <!-- Right Controls: Clock + Language + Admin + Book CTA -->
       <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Live Europe/Chisinau Clock -->
+        <div
+          id="chisinauClock"
+          class="flex items-center sm:flex-col sm:items-end gap-1 sm:gap-0 leading-tight text-right px-2.5 py-1 sm:py-0 sm:px-0 sm:pr-3 rounded-full sm:rounded-none bg-white/80 sm:bg-transparent border sm:border-0 sm:border-r border-[#D8C5B5]/70 shrink-0"
+          aria-label="Ora locală Chișinău"
+        >
+          <span data-clock-city class="hidden sm:block text-[9px] font-bold uppercase tracking-[0.18em] text-[#8E7B68]">CHIȘINĂU</span>
+          <span data-clock-time class="text-[11px] sm:text-[13px] font-bold tabular-nums text-[#23262A]">--:--:--</span>
+          <span data-clock-date class="hidden md:block text-[10px] text-[#34383D]/65 whitespace-nowrap"></span>
+        </div>
+
         <!-- Language Dropdown -->
         <div class="relative">
           <button
@@ -296,9 +308,9 @@
 
             <!-- Live Metadata Strip -->
             <div class="pt-5 border-t border-[#D8C5B5]/55 flex flex-wrap items-center gap-x-6 gap-y-3 text-[13px] text-[#34383D]/80">
-              <a href="#reviews" class="inline-flex items-center gap-2 font-semibold text-[#23262A] hover:text-[#0D967A] transition">
+              <a id="heroRatingBadge" href="#reviews" class="hidden inline-flex items-center gap-2 font-semibold text-[#23262A] hover:text-[#0D967A] transition">
                 <span class="text-[#C6A468] text-base leading-none">★</span>
-                <span id="heroRatingVal" class="tabular-nums">5.0</span>
+                <span id="heroRatingVal" class="tabular-nums">—</span>
                 <span class="text-[#D8C5B5]">·</span>
                 <span id="heroReviewCount" class="font-normal text-[#34383D]/70 tabular-nums">0</span>
                 <span data-i18n="reviews_count_label" class="font-normal text-[#34383D]/70">recenzii</span>
@@ -691,13 +703,13 @@
             </div>
           </div>
 
-          <!-- Stage 3: Live Selection Summary + Cal.com Date/Time/Details/Confirm -->
-          <div class="space-y-4 min-w-0">
+          <!-- Stage 3, 4 & 5: Native Europe/Chisinau Calendar, Available Slots, Client Details & Confirmation -->
+          <div class="space-y-5 min-w-0">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div class="min-w-0">
                 <span data-i18n="booking_step_3" class="block text-[12px] font-bold uppercase tracking-[0.18em] text-[#23262A]">3. Dată, oră &amp; datele tale</span>
-                <p data-i18n="booking_step3_note" class="text-[13px] text-[#34383D]/70 mt-0.5">
-                  Selectează ziua, ora, introdu datele tale și confirmă programarea în calendarul securizat mai jos.
+                <p data-i18n="booking_chisinau_tz_note" class="text-[12px] sm:text-[13px] text-[#34383D]/70 mt-0.5">
+                  Fus orar afișat: Europe/Chisinau (trecere automată vară/iarnă).
                 </p>
               </div>
 
@@ -715,8 +727,81 @@
               </div>
             </div>
 
-            <div id="calEmbedBox" class="min-h-[540px] rounded-2xl bg-white border border-[#D8C5B5]/65 overflow-hidden flex items-center justify-center p-2 sm:p-4">
-              <div class="text-sm text-[#34383D]/60 p-6">...</div>
+            <!-- Booking Success Card (shown after 201 Created) -->
+            <div id="bookingSuccessCard" class="hidden rounded-2xl bg-white border-2 border-[#12B896] p-6 sm:p-8 shadow-sm space-y-5">
+              <div class="flex items-start gap-4">
+                <div class="w-11 h-11 rounded-full bg-[#E8F8F4] text-[#0D967A] flex items-center justify-center text-xl font-bold shrink-0">✓</div>
+                <div class="space-y-1">
+                  <h3 data-i18n="booking_success_title" class="font-editorial text-[28px] font-semibold text-[#23262A] leading-tight">Programare înregistrată cu succes!</h3>
+                  <p data-i18n="booking_success_sub" class="text-[13px] text-[#34383D]/75">Detaliile rezervării tale în fusul orar Europe/Chisinau:</p>
+                </div>
+              </div>
+              <div id="bookingSuccessDetails" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-[13px]"></div>
+              <div id="bookingNotifNote" class="text-[12px] text-[#34383D]/70 bg-[#FAF8F4] border border-[#D8C5B5]/60 rounded-xl px-4 py-2.5"></div>
+              <div class="pt-1">
+                <button id="bookingAnotherBtn" type="button" data-i18n="booking_another_btn" class="px-6 py-2.5 rounded-full bg-[#23262A] hover:bg-[#12B896] text-white text-[13px] font-semibold transition">
+                  Fă o altă programare
+                </button>
+              </div>
+            </div>
+
+            <!-- Native Calendar + Time Slots + Details Form -->
+            <div id="bookingWizardBody" class="grid lg:grid-cols-12 gap-6 min-w-0">
+              <!-- Monthly Chisinau Calendar -->
+              <div class="lg:col-span-6 rounded-2xl bg-white border border-[#D8C5B5]/65 p-4 sm:p-6 space-y-4 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-i18n="booking_choose_date" class="text-[12px] font-bold uppercase tracking-[0.16em] text-[#23262A]">Selectează data</span>
+                  <div class="flex items-center gap-1.5">
+                    <button id="bkPrevMonthBtn" type="button" aria-label="Previous month" class="w-8 h-8 rounded-full border border-[#D8C5B5]/70 bg-[#FAF8F4] hover:border-[#12B896] text-[#34383D] font-bold text-sm transition">&lsaquo;</button>
+                    <span id="bkMonthLabel" class="min-w-[126px] text-center text-[13px] font-bold text-[#23262A] capitalize"></span>
+                    <button id="bkNextMonthBtn" type="button" aria-label="Next month" class="w-8 h-8 rounded-full border border-[#D8C5B5]/70 bg-[#FAF8F4] hover:border-[#12B896] text-[#34383D] font-bold text-sm transition">&rsaquo;</button>
+                  </div>
+                </div>
+                <div id="bkCalWeekdays" class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold uppercase text-[#34383D]/55"></div>
+                <div id="bkCalDays" class="grid grid-cols-7 gap-1.5"></div>
+              </div>
+
+              <!-- Time Slots + Client Details Form -->
+              <div class="lg:col-span-6 rounded-2xl bg-white border border-[#D8C5B5]/65 p-4 sm:p-6 space-y-5 min-w-0">
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span data-i18n="booking_choose_time" class="text-[12px] font-bold uppercase tracking-[0.16em] text-[#23262A]">Ore disponibile</span>
+                    <span id="bkSelectedDateBadge" class="text-[12px] font-semibold text-[#0D967A] tabular-nums"></span>
+                  </div>
+                  <div id="bkSlotsGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-[210px] overflow-y-auto pr-0.5"></div>
+                </div>
+
+                <form id="nativeBookingForm" class="pt-4 border-t border-[#D8C5B5]/50 space-y-3.5">
+                  <span data-i18n="step_details" class="block text-[12px] font-bold uppercase tracking-[0.16em] text-[#23262A]">5. Datele tale</span>
+                  <input id="bkWebsiteHp" name="website" type="text" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
+
+                  <div class="grid sm:grid-cols-2 gap-3">
+                    <div>
+                      <label for="bkClientName" data-i18n="booking_name_label" class="block text-[12px] font-semibold text-[#23262A] mb-1">Nume complet *</label>
+                      <input id="bkClientName" required minlength="2" maxlength="100" data-i18n-placeholder="booking_name_ph" placeholder="ex: Elena Moraru" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F4] border border-[#D8C5B5]/70 text-[13px] focus:outline-none focus:bg-white focus:border-[#12B896]">
+                    </div>
+                    <div>
+                      <label for="bkClientPhone" data-i18n="booking_phone_label" class="block text-[12px] font-semibold text-[#23262A] mb-1">Telefon *</label>
+                      <input id="bkClientPhone" type="tel" required minlength="7" maxlength="25" data-i18n-placeholder="booking_phone_ph" placeholder="ex: +373 60 000 000" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F4] border border-[#D8C5B5]/70 text-[13px] focus:outline-none focus:bg-white focus:border-[#12B896]">
+                    </div>
+                  </div>
+
+                  <div>
+                    <label for="bkClientEmail" data-i18n="booking_email_label" class="block text-[12px] font-semibold text-[#23262A] mb-1">Email (opțional, pentru confirmare)</label>
+                    <input id="bkClientEmail" type="email" maxlength="140" data-i18n-placeholder="booking_email_ph" placeholder="elena@exemplu.md" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F4] border border-[#D8C5B5]/70 text-[13px] focus:outline-none focus:bg-white focus:border-[#12B896]">
+                  </div>
+
+                  <p id="bkFormError" class="hidden text-[12px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"></p>
+
+                  <button id="bkSubmitBtn" type="submit" class="w-full py-3.5 rounded-full bg-[#12B896] hover:bg-[#0D967A] disabled:opacity-50 text-white text-[14px] font-semibold tracking-wide transition shadow-sm">
+                    <span data-i18n="booking_confirm_btn">Confirmă programarea</span>
+                  </button>
+                </form>
+
+                <div id="bkExternalCalFallback" class="hidden pt-2 text-center border-t border-[#D8C5B5]/35">
+                  <a id="bkExternalCalLink" href="#" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-[#34383D]/60 hover:text-[#0D967A] hover:underline"></a>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -749,7 +834,23 @@
       </div>
     </section>
 
-    <!-- 8. CONTACT & LOCAȚIE GOOGLE MAPS (White Band #FFFFFF) -->
+    <!-- 8. ÎNTREBĂRI FRECVENTE (FAQ din D1 translations) -->
+    <section id="faq" class="hidden py-14 sm:py-20 bg-[#FAF8F4] border-t border-[#D8C5B5]/40">
+      <div class="max-w-[960px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div class="text-center max-w-xl mx-auto space-y-2.5">
+          <div class="inline-flex items-center gap-2.5">
+            <span class="w-6 h-[1px] bg-[#C6A468]"></span>
+            <span data-i18n="faq_eyebrow" class="text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.22em] text-[#0D967A]">Întrebări frecvente</span>
+            <span class="w-6 h-[1px] bg-[#C6A468]"></span>
+          </div>
+          <h2 data-i18n="faq_title" class="font-editorial text-[32px] sm:text-[40px] font-semibold text-[#23262A] leading-tight">Tot ce trebuie să știi înainte de vizită</h2>
+          <p data-i18n="faq_subtitle" class="text-[14px] text-[#34383D]/75">Răspunsuri clare despre programări, locație și procedurile Kamelia Nail Studio.</p>
+        </div>
+        <div id="faqList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- 9. CONTACT & LOCAȚIE GOOGLE MAPS (White Band #FFFFFF) -->
     <section id="contact" class="bg-white py-16 sm:py-24 border-t border-[#D8C5B5]/40">
       <div id="location" class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div class="max-w-2xl space-y-2.5">
@@ -795,12 +896,12 @@
               </div>
             </div>
 
-            <!-- Direct Call & Navigate Action Buttons -->
-            <div class="grid sm:grid-cols-12 gap-3 pt-2">
+            <!-- Direct Call, WhatsApp & Navigate Action Buttons -->
+            <div class="grid grid-cols-2 sm:grid-cols-12 gap-2.5 pt-2">
               <a
                 id="contactCallCta"
                 href="tel:"
-                class="sm:col-span-5 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-[#12B896] hover:bg-[#0D967A] text-white text-[13px] font-semibold whitespace-nowrap transition"
+                class="col-span-1 sm:col-span-4 inline-flex items-center justify-center gap-1.5 px-3 py-3 rounded-full bg-[#12B896] hover:bg-[#0D967A] text-white text-[12px] sm:text-[13px] font-semibold whitespace-nowrap transition"
               >
                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/>
@@ -808,16 +909,25 @@
                 <span data-i18n="contact_call_now">Sună acum</span>
               </a>
               <a
+                id="contactWhatsAppBtn"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="hidden col-span-1 sm:col-span-4 inline-flex items-center justify-center gap-1.5 px-3 py-3 rounded-full bg-[#E8F8F4] border border-[#12B896]/50 text-[#0D967A] hover:bg-[#12B896] hover:text-white text-[12px] sm:text-[13px] font-semibold whitespace-nowrap transition"
+              >
+                <span>WhatsApp</span>
+              </a>
+              <a
                 id="sectionMapsBtn"
                 href="#"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="sm:col-span-7 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-white border border-[#D8C5B5] text-[13px] font-semibold text-[#34383D] hover:border-[#12B896] hover:text-[#0D967A] whitespace-nowrap transition"
+                class="col-span-2 sm:col-span-4 inline-flex items-center justify-center gap-1.5 px-3 py-3 rounded-full bg-white border border-[#D8C5B5] text-[12px] sm:text-[13px] font-semibold text-[#34383D] hover:border-[#12B896] hover:text-[#0D967A] whitespace-nowrap transition"
               >
                 <svg class="w-4 h-4 text-[#12B896] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/>
                 </svg>
-                <span data-i18n="contact_navigate">Navighează către salon</span>
+                <span data-i18n="contact_navigate">Navighează</span>
               </a>
             </div>
           </div>
@@ -895,13 +1005,14 @@
   </footer>
 
   <!-- Mobile Sticky Bottom Quick Action Bar -->
-  <div id="mobileStickyBar" class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-[#F5F1EB]/95 backdrop-blur-md border-t border-[#D8C5B5]/70 px-4 py-2.5 flex items-center gap-2.5 shadow-[0_-8px_24px_rgba(35,38,42,0.08)] transition-transform duration-300">
-    <a id="mobileQuickCall" href="tel:" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-white border border-[#D8C5B5] text-[13px] font-semibold text-[#34383D]">
+  <div id="mobileStickyBar" class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-[#F5F1EB]/95 backdrop-blur-md border-t border-[#D8C5B5]/70 px-3 py-2.5 flex items-center gap-2 shadow-[0_-8px_24px_rgba(35,38,42,0.08)] transition-transform duration-300">
+    <a id="mobileQuickCall" href="tel:" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-full bg-white border border-[#D8C5B5] text-[12px] font-semibold text-[#34383D]">
       <svg class="w-4 h-4 text-[#12B896]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/>
       </svg>
       <span data-i18n="mobile_quick_call">Sună</span>
     </a>
+    <a id="mobileQuickWa" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center justify-center px-3.5 py-2.5 rounded-full bg-[#E8F8F4] border border-[#12B896]/50 text-[#0D967A] text-[12px] font-semibold">WA</a>
     <a href="#booking" data-i18n="cta_book" class="flex-1 text-center py-2.5 rounded-full bg-[#12B896] text-white text-[13px] font-semibold shadow-sm">
       Programează-te
     </a>
@@ -921,8 +1032,8 @@
     <button id="lbNext" type="button" aria-label="Next" class="flex items-center justify-center absolute right-3 sm:right-5 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/15 text-white text-xl hover:bg-white/25 transition">&rsaquo;</button>
   </div>
 
-  <script src="/assets/i18n.js?v=3"></script>
-  <script src="/assets/utils.js?v=3"></script>
+  <script src="/assets/i18n.js?v=4"></script>
+  <script src="/assets/utils.js?v=4"></script>
   <script>
     (function () {
       "use strict";
@@ -948,14 +1059,24 @@
         worksHasMore: false,
         worksLoading: false,
         staff: [],
-        selectedStaffId: null,
+        selectedStaffId: "all",
+        bookingMonth: "",
+        bookingToday: "",
+        bookingMaxDate: "",
+        bookingAvailDates: [],
+        bookingClosedDates: [],
+        bookingSelectedDate: "",
+        bookingSlots: [],
+        bookingSelectedTime: "",
+        bookingLoadingMonth: false,
+        bookingLoadingSlots: false,
         reviews: [],
-        reviewStats: { total_count: 0, average_rating: 5 },
+        reviewStats: { total_count: 0, average_rating: null },
         promo: null,
+        promoTimerId: null,
         lightboxItems: [],
         lightboxIndex: 0,
         hcTurnstileId: null,
-        calRenderedKey: "",
       };
 
       document.getElementById("footerYear").textContent = String(new Date().getFullYear());
@@ -1072,6 +1193,19 @@
         document.getElementById("contactAddressText").textContent = addr;
         document.getElementById("contactHoursText").textContent = hrs;
         document.getElementById("contactViberWa").textContent = s.viber_whatsapp ? "Viber / WhatsApp: " + s.viber_whatsapp : "";
+
+        var waDigits = String(s.viber_whatsapp || s.phone || "").replace(/[^\d]/g, "");
+        var waHref = waDigits.length >= 7 ? "https://wa.me/" + waDigits : "";
+        var waBtn = document.getElementById("contactWhatsAppBtn");
+        var mobWaBtn = document.getElementById("mobileQuickWa");
+        if (waBtn) {
+          if (waHref) { waBtn.href = waHref; waBtn.classList.remove("hidden"); }
+          else { waBtn.classList.add("hidden"); }
+        }
+        if (mobWaBtn) {
+          if (waHref) { mobWaBtn.href = waHref; mobWaBtn.classList.remove("hidden"); }
+          else { mobWaBtn.classList.add("hidden"); }
+        }
 
         var phoneLink = document.getElementById("contactPhoneLink");
         var callCta = document.getElementById("contactCallCta");
@@ -1216,9 +1350,22 @@
 
       function tickHomePromoCountdown() {
         var p = state.promo;
-        if (!p) return;
+        var sec = document.getElementById("promoSection");
+        if (!p) {
+          if (sec) sec.classList.add("hidden");
+          return;
+        }
         var endMs = Date.parse(String(p.ends_at).replace(" ", "T") + "Z");
-        var diff = Math.max(0, Math.floor((endMs - Date.now()) / 1000));
+        var diff = Math.floor((endMs - Date.now()) / 1000);
+        if (!Number.isFinite(endMs) || diff <= 0) {
+          state.promo = null;
+          if (sec) sec.classList.add("hidden");
+          if (state.promoTimerId) {
+            window.clearInterval(state.promoTimerId);
+            state.promoTimerId = null;
+          }
+          return;
+        }
         document.getElementById("hpDays").textContent = String(Math.floor(diff / 86400)).padStart(2, "0");
         document.getElementById("hpHours").textContent = String(Math.floor((diff % 86400) / 3600)).padStart(2, "0");
         document.getElementById("hpMins").textContent = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
@@ -1240,7 +1387,9 @@
         state.selectedServiceId = serviceId;
         var chosen = state.services.find(function (s) { return s.id === serviceId; });
         if (chosen) state.bookingServiceCat = chosen.category;
+        resetBookingSuccessView();
         renderBookingSelectors();
+        loadBookingAvailability();
         document.getElementById("booking")?.scrollIntoView({ behavior: "smooth" });
       }
 
@@ -1307,6 +1456,19 @@
                 '  <span class="font-editorial text-[20px] font-semibold text-[#23262A]">' + U.escapeHtml(catLabel) + "</span>" +
                 "</div>";
 
+            var specList = Array.isArray(svc.specialists) ? svc.specialists : [];
+            var specPills = specList.length > 0
+              ? '<div class="flex flex-wrap items-center gap-1.5 pt-1">' +
+                '<span class="text-[11px] font-semibold text-[#34383D]/55">' + U.escapeHtml(I18n.t("service_specialists")) + ':</span>' +
+                specList.slice(0, 2).map(function (sp) {
+                  var spName = [sp.first_name, sp.last_name].filter(Boolean).join(" ").trim() || sp.name;
+                  return '<span class="px-2 py-0.5 rounded-full bg-[#FAF8F4] border border-[#D8C5B5]/65 text-[11px] font-medium text-[#34383D]">' + U.escapeHtml(spName) + "</span>";
+                }).join("") +
+                (specList.length > 2 ? '<span class="text-[11px] text-[#34383D]/60">+' + (specList.length - 2) + "</span>" : "") +
+                "</div>"
+              : "";
+            var svcSlugHref = "/serviciu/" + encodeURIComponent(svc.slug || String(svc.id)) + "?lang=" + encodeURIComponent(I18n.getLang());
+
             return (
               '<article class="group lux-card rounded-2xl overflow-hidden flex flex-col">' +
               '  <div class="relative aspect-[16/10] bg-[#FAF8F4] overflow-hidden">' +
@@ -1320,17 +1482,25 @@
               "  </div>" +
               '  <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">' +
               '    <div class="space-y-2">' +
-              '      <h3 class="font-editorial text-[24px] leading-snug font-semibold text-[#23262A]">' + U.escapeHtml(name) + "</h3>" +
+              '      <h3 class="font-editorial text-[24px] leading-snug font-semibold text-[#23262A]">' +
+              '        <a href="' + U.escapeHtml(svcSlugHref) + '" class="hover:text-[#0D967A] transition">' + U.escapeHtml(name) + "</a>" +
+              "      </h3>" +
               (desc ? '<p class="text-[13px] text-[#34383D]/75 leading-relaxed">' + U.escapeHtml(desc) + "</p>" : "") +
+              specPills +
               "    </div>" +
-              '    <div class="pt-4 border-t border-[#D8C5B5]/45 flex items-center justify-between gap-3">' +
+              '    <div class="pt-4 border-t border-[#D8C5B5]/45 flex items-center justify-between gap-2">' +
               '      <div class="tabular-nums">' +
               '        <span class="text-[20px] font-bold text-[#23262A]">' + U.escapeHtml(svc.price_mdl) + "</span>" +
               '        <span class="text-[12px] font-semibold text-[#34383D]/60 ml-1">' + U.escapeHtml(I18n.t("currency_mdl")) + "</span>" +
               "      </div>" +
-              '      <button type="button" data-book-service="' + svc.id + '" class="px-5 py-2.5 rounded-full bg-[#12B896] hover:bg-[#0D967A] text-white text-[12px] font-semibold transition">' +
+              '      <div class="flex items-center gap-2">' +
+              '        <a href="' + U.escapeHtml(svcSlugHref) + '" class="px-3 py-2 rounded-full border border-[#D8C5B5] hover:border-[#12B896] text-[#34383D] text-[11px] font-semibold transition">' +
+              U.escapeHtml(I18n.t("service_details")) +
+              "</a>" +
+              '        <button type="button" data-book-service="' + svc.id + '" class="px-4 py-2 rounded-full bg-[#12B896] hover:bg-[#0D967A] text-white text-[12px] font-semibold transition">' +
               U.escapeHtml(I18n.t("service_book_btn")) +
               "</button>" +
+              "      </div>" +
               "    </div>" +
               "  </div>" +
               "</article>"
@@ -1366,7 +1536,8 @@
 
         box.innerHTML = state.staff
           .map(function (m) {
-            var initials = String(m.name || "K").trim().slice(0, 2).toUpperCase();
+            var displayName = [m.first_name, m.last_name].filter(Boolean).join(" ").trim() || m.name;
+            var initials = String(displayName || "K").trim().slice(0, 2).toUpperCase();
             var roleLbl = m.role === "owner" ? I18n.t("team_owner") : I18n.t("team_staff");
             var specialty = I18n.pick(m, "specialty") || roleLbl;
             var bio = I18n.pick(m, "bio");
@@ -1387,20 +1558,28 @@
             }
 
             var avatarHtml = m.photo_url
-              ? '<img src="' + U.escapeHtml(U.sanitizeUrl(m.photo_url)) + '" alt="' + U.escapeHtml(m.name) + '" class="w-20 h-20 rounded-full object-cover border-2 border-[#D8C5B5] shrink-0 bg-white">'
+              ? '<img src="' + U.escapeHtml(U.sanitizeUrl(m.photo_url)) + '" alt="' + U.escapeHtml(displayName) + '" class="w-20 h-20 rounded-full object-cover border-2 border-[#D8C5B5] shrink-0 bg-white">'
               : '<div class="w-20 h-20 rounded-full bg-gradient-to-br from-[#F5F1EB] to-[#E8F8F4] border border-[#C6A468]/60 flex items-center justify-center font-editorial text-[28px] font-bold text-[#0D967A] shrink-0">' +
                 U.escapeHtml(initials) +
                 "</div>";
 
-            var catsHtml = catList.length > 0
+            var offeredServices = Array.isArray(m.services) ? m.services : [];
+            var catsHtml = offeredServices.length > 0
               ? '<div class="flex flex-wrap gap-1.5">' +
-                catList
-                  .map(function (c) {
-                    return '<span class="px-2.5 py-1 rounded-full bg-[#F5F1EB] border border-[#D8C5B5]/60 text-[11px] font-medium text-[#34383D]">' + U.escapeHtml(I18n.t("cat_" + c)) + "</span>";
-                  })
-                  .join("") +
+                offeredServices.slice(0, 4).map(function (sv) {
+                  return '<span class="px-2.5 py-1 rounded-full bg-[#F5F1EB] border border-[#D8C5B5]/60 text-[11px] font-medium text-[#34383D]">' + U.escapeHtml(I18n.pick(sv, "name")) + "</span>";
+                }).join("") +
+                (offeredServices.length > 4 ? '<span class="px-2 py-1 text-[11px] text-[#34383D]/60">+' + (offeredServices.length - 4) + "</span>" : "") +
                 "</div>"
-              : "";
+              : (catList.length > 0
+                ? '<div class="flex flex-wrap gap-1.5">' +
+                  catList
+                    .map(function (c) {
+                      return '<span class="px-2.5 py-1 rounded-full bg-[#F5F1EB] border border-[#D8C5B5]/60 text-[11px] font-medium text-[#34383D]">' + U.escapeHtml(I18n.t("cat_" + c)) + "</span>";
+                    })
+                    .join("") +
+                  "</div>"
+                : "");
 
             var miniWorksHtml = memberWorks.length > 0
               ? '<div class="grid grid-cols-3 gap-2 pt-1">' +
@@ -1409,7 +1588,7 @@
                   .map(function (w) {
                     return (
                       '<div class="aspect-square rounded-xl overflow-hidden bg-[#F5F1EB] border border-[#D8C5B5]/50">' +
-                      '  <img src="' + U.escapeHtml(U.sanitizeUrl(w.image_url)) + '" alt="' + U.escapeHtml(w.title || m.name) + '" loading="lazy" class="w-full h-full object-cover">' +
+                      '  <img src="' + U.escapeHtml(U.sanitizeUrl(w.image_url)) + '" alt="' + U.escapeHtml(w.title || displayName) + '" loading="lazy" class="w-full h-full object-cover">' +
                       "</div>"
                     );
                   })
@@ -1426,7 +1605,7 @@
               '        <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#E8F8F4] text-[#0D967A] text-[10px] font-bold uppercase tracking-wider mb-1">' +
               U.escapeHtml(roleLbl) +
               "        </span>" +
-              '        <h3 class="font-editorial text-[26px] font-semibold text-[#23262A] leading-tight truncate">' + U.escapeHtml(m.name) + "</h3>" +
+              '        <h3 class="font-editorial text-[26px] font-semibold text-[#23262A] leading-tight truncate">' + U.escapeHtml(displayName) + "</h3>" +
               '        <p class="text-[12px] font-medium text-[#34383D]/70 truncate">' + U.escapeHtml(specialty) + "</p>" +
               "      </div>" +
               "    </div>" +
@@ -1451,8 +1630,9 @@
         box.querySelectorAll("[data-pick-staff]").forEach(function (btn) {
           btn.addEventListener("click", function () {
             state.selectedStaffId = Number(btn.getAttribute("data-pick-staff"));
+            resetBookingSuccessView();
             renderBookingSelectors();
-            renderCalEmbed();
+            loadBookingAvailability();
             document.getElementById("booking")?.scrollIntoView({ behavior: "smooth" });
           });
         });
@@ -1592,38 +1772,33 @@
         }
       }
 
-      function ensureCalScript(onReady) {
-        if (window.Cal && window.Cal.loaded) { onReady(); return; }
-        (function (C, A, L) {
-          var p = function (a, ar) { a.q.push(ar); };
-          var d = C.document;
-          C.Cal = C.Cal || function () {
-            var cal = C.Cal;
-            var ar = arguments;
-            if (!cal.loaded) {
-              cal.ns = {};
-              cal.q = cal.q || [];
-              var s = d.createElement("script");
-              s.src = A;
-              s.async = true;
-              d.head.appendChild(s);
-              cal.loaded = true;
-            }
-            if (ar[0] === L) {
-              var api = function () { p(api, arguments); };
-              var namespace = ar[1];
-              api.q = api.q || [];
-              if (typeof namespace === "string") {
-                cal.ns[namespace] = cal.ns[namespace] || api;
-                p(cal.ns[namespace], ar);
-                p(cal, ["initNamespace", namespace]);
-              } else { p(cal, ar); }
-              return;
-            }
-            p(cal, ar);
-          };
-        })(window, "https://app.cal.com/embed/embed.js", "init");
-        onReady();
+      function getChisinauTodayIso() {
+        try {
+          var s = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "Europe/Chisinau",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+          }).format(new Date());
+          if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+        } catch (_) {}
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      function addMonthsYm(ym, delta) {
+        var m = /^(\d{4})-(\d{2})$/.exec(String(ym || ""));
+        if (!m) return getChisinauTodayIso().slice(0, 7);
+        var d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1 + delta, 1));
+        return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0");
+      }
+
+      function resetBookingSuccessView() {
+        var suc = document.getElementById("bookingSuccessCard");
+        var body = document.getElementById("bookingWizardBody");
+        if (suc) suc.classList.add("hidden");
+        if (body) body.classList.remove("hidden");
+        var err = document.getElementById("bkFormError");
+        if (err) { err.classList.add("hidden"); err.textContent = ""; }
       }
 
       function renderBookingSelectors() {
@@ -1655,6 +1830,10 @@
           return state.bookingServiceCat === "all" || s.category === state.bookingServiceCat;
         });
 
+        if (state.services.length > 0 && !state.services.some(function (s) { return Number(s.id) === Number(state.selectedServiceId); })) {
+          state.selectedServiceId = state.services[0].id;
+        }
+
         if (filteredSvcs.length === 0) {
           svcWrap.innerHTML = '<div class="col-span-full text-[12px] text-[#34383D]/60 py-2">' + U.escapeHtml(I18n.t("services_empty")) + "</div>";
         } else {
@@ -1684,22 +1863,52 @@
           svcWrap.querySelectorAll("[data-bk-svc]").forEach(function (btn) {
             btn.addEventListener("click", function () {
               state.selectedServiceId = Number(btn.getAttribute("data-bk-svc"));
+              state.bookingSelectedTime = "";
+              resetBookingSuccessView();
               renderBookingSelectors();
+              loadBookingAvailability();
             });
           });
+        }
+
+        var chosenSvc = state.services.find(function (s) { return Number(s.id) === Number(state.selectedServiceId); });
+        var eligibleIds = chosenSvc && Array.isArray(chosenSvc.staff_ids) && chosenSvc.staff_ids.length > 0
+          ? chosenSvc.staff_ids.map(Number)
+          : null;
+        var visibleStaff = state.staff.filter(function (m) {
+          return !eligibleIds || eligibleIds.indexOf(Number(m.id)) !== -1;
+        });
+        if (visibleStaff.length === 0) visibleStaff = state.staff.slice();
+
+        if (state.selectedStaffId !== "all" && !visibleStaff.some(function (m) { return Number(m.id) === Number(state.selectedStaffId); })) {
+          state.selectedStaffId = "all";
         }
 
         if (!state.staff || state.staff.length === 0) {
           staffWrap.innerHTML = '<div class="text-[13px] text-[#34383D]/60">' + U.escapeHtml(I18n.t("booking_empty")) + "</div>";
         } else {
-          if (!state.selectedStaffId || !state.staff.some(function (s) { return s.id === state.selectedStaffId; })) {
-            state.selectedStaffId = state.staff[0].id;
-          }
+          var isAny = state.selectedStaffId === "all";
+          var anyCard =
+            '<button type="button" data-staff-id="all" class="w-full text-left p-3 rounded-xl border transition flex items-center justify-between gap-3 ' +
+            (isAny ? "bg-white border-[#12B896] ring-1 ring-[#12B896]" : "bg-white/75 border-[#D8C5B5]/65 hover:border-[#12B896]") +
+            '">' +
+            '  <div class="flex items-center gap-3 min-w-0">' +
+            '    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[#E8F8F4] to-[#F5F1EB] border border-[#C6A468]/60 text-[#0D967A] text-base flex items-center justify-center shrink-0">✦</div>' +
+            '    <div class="min-w-0">' +
+            '      <div class="text-[13px] font-bold text-[#23262A] truncate">' + U.escapeHtml(I18n.t("any_specialist")) + "</div>" +
+            '      <div class="text-[11px] text-[#34383D]/65 truncate">' + U.escapeHtml(I18n.t("any_specialist_desc")) + "</div>" +
+            "    </div>" +
+            "  </div>" +
+            '  <span class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 text-[10px] font-bold ' +
+            (isAny ? "bg-[#12B896] border-[#12B896] text-white" : "border-[#D8C5B5] text-transparent") +
+            '">✓</span>' +
+            "</button>";
 
-          staffWrap.innerHTML = state.staff
+          var staffCards = visibleStaff
             .map(function (member) {
-              var active = member.id === state.selectedStaffId;
-              var initials = String(member.name || "K").trim().slice(0, 2).toUpperCase();
+              var active = Number(member.id) === Number(state.selectedStaffId);
+              var displayName = [member.first_name, member.last_name].filter(Boolean).join(" ").trim() || member.name;
+              var initials = String(displayName || "K").trim().slice(0, 2).toUpperCase();
               var spec = I18n.pick(member, "specialty") || (member.role === "owner" ? I18n.t("team_owner") : I18n.t("team_staff"));
               return (
                 '<button type="button" data-staff-id="' + member.id + '" class="w-full text-left p-3 rounded-xl border transition flex items-center justify-between gap-3 ' +
@@ -1710,7 +1919,7 @@
                   ? '<img src="' + U.escapeHtml(U.sanitizeUrl(member.photo_url)) + '" alt="" class="w-10 h-10 rounded-full object-cover shrink-0 border border-[#D8C5B5]">'
                   : '<div class="w-10 h-10 rounded-full bg-[#E8F8F4] text-[#0D967A] font-editorial font-bold text-base flex items-center justify-center shrink-0">' + U.escapeHtml(initials) + "</div>") +
                 '    <div class="min-w-0">' +
-                '      <div class="text-[13px] font-bold text-[#23262A] truncate">' + U.escapeHtml(member.name) + "</div>" +
+                '      <div class="text-[13px] font-bold text-[#23262A] truncate">' + U.escapeHtml(displayName) + "</div>" +
                 '      <div class="text-[11px] text-[#34383D]/65 truncate">' + U.escapeHtml(spec) + "</div>" +
                 "    </div>" +
                 "  </div>" +
@@ -1722,93 +1931,370 @@
             })
             .join("");
 
+          staffWrap.innerHTML = anyCard + staffCards;
+
           staffWrap.querySelectorAll("[data-staff-id]").forEach(function (btn) {
             btn.addEventListener("click", function () {
-              state.selectedStaffId = Number(btn.getAttribute("data-staff-id"));
+              var raw = btn.getAttribute("data-staff-id");
+              state.selectedStaffId = raw === "all" ? "all" : Number(raw);
+              state.bookingSelectedTime = "";
+              resetBookingSuccessView();
               renderBookingSelectors();
-              renderCalEmbed();
+              loadBookingAvailability();
             });
           });
         }
 
-        // Update live summary strip
-        var chosenSvc = state.services.find(function (s) { return Number(s.id) === Number(state.selectedServiceId); });
-        var chosenStaff = state.staff.find(function (s) { return Number(s.id) === Number(state.selectedStaffId); });
+        // Update live summary strip & optional external Cal.com fallback link
+        var chosenStaff = state.selectedStaffId === "all"
+          ? null
+          : state.staff.find(function (s) { return Number(s.id) === Number(state.selectedStaffId); });
         document.getElementById("bookingSummaryService").textContent = chosenSvc
           ? I18n.pick(chosenSvc, "name") + " (" + chosenSvc.duration_min + " " + I18n.t("duration_min") + " · " + chosenSvc.price_mdl + " " + I18n.t("currency_mdl") + ")"
-          : I18n.t("booking_general_consultation");
-        document.getElementById("bookingSummaryStaff").textContent = chosenStaff ? chosenStaff.name : "—";
+          : "—";
+        document.getElementById("bookingSummaryStaff").textContent = chosenStaff
+          ? ([chosenStaff.first_name, chosenStaff.last_name].filter(Boolean).join(" ").trim() || chosenStaff.name)
+          : I18n.t("any_specialist");
+
+        var calWrap = document.getElementById("bkExternalCalFallback");
+        var calLinkEl = document.getElementById("bkExternalCalLink");
+        var fallbackStaff = chosenStaff || state.staff.find(function (s) { return Boolean(s.cal_link); });
+        if (calWrap && calLinkEl && fallbackStaff && fallbackStaff.cal_link) {
+          var cleanCalSlug = String(fallbackStaff.cal_link).replace(/^https?:\/\/(app\.)?cal\.com\//i, "").replace(/^\/+/, "");
+          calLinkEl.href = "https://cal.com/" + encodeURI(cleanCalSlug) + "?locale=" + encodeURIComponent(I18n.getLang());
+          calLinkEl.textContent = I18n.t("booking_cal_fallback") + " ↗";
+          calWrap.classList.remove("hidden");
+        } else if (calWrap) {
+          calWrap.classList.add("hidden");
+        }
       }
 
-      function renderCalEmbed() {
-        var box = document.getElementById("calEmbedBox");
-        if (!state.staff || state.staff.length === 0) {
-          box.innerHTML = '<div class="p-8 text-[13px] text-[#34383D]/65 text-center">' + U.escapeHtml(I18n.t("booking_empty")) + "</div>";
-          return;
-        }
-
-        var current = state.staff.find(function (m) { return m.id === state.selectedStaffId; }) || state.staff[0];
-        if (!current || !current.cal_link) {
-          box.innerHTML = '<div class="p-8 text-[13px] text-[#34383D]/65 text-center max-w-md">' + U.escapeHtml(I18n.t("booking_no_cal")) + "</div>";
-          state.calRenderedKey = "";
-          return;
-        }
-
+      function renderBookingCalendar() {
         var lang = I18n.getLang();
-        var cleanCalSlug = String(current.cal_link).replace(/^https?:\/\/(app\.)?cal\.com\//i, "").replace(/^\/+/, "");
-        var renderKey = current.id + "_" + lang + "_" + cleanCalSlug;
-        if (state.calRenderedKey === renderKey) return;
-        state.calRenderedKey = renderKey;
+        var localeMap = { ro: "ro-RO", ru: "ru-RU", en: "en-GB" };
+        var loc = localeMap[lang] || "ro-RO";
+        var ym = state.bookingMonth || getChisinauTodayIso().slice(0, 7);
+        state.bookingMonth = ym;
 
-        var ns = "kamelia_" + current.id + "_" + lang;
-        var calExternalUrl = "https://cal.com/" + encodeURI(cleanCalSlug) + "?locale=" + encodeURIComponent(lang);
+        var parts = ym.split("-");
+        var year = Number(parts[0]);
+        var monthIdx = Number(parts[1]) - 1;
+        var monthDate = new Date(Date.UTC(year, monthIdx, 1, 12, 0, 0));
 
-        box.innerHTML =
-          '<div class="w-full">' +
-          '  <div id="cal-mount" class="w-full min-h-[540px] bg-white rounded-xl"></div>' +
-          '  <div class="pt-3 pb-1 text-center">' +
-          '    <a href="' + U.escapeHtml(calExternalUrl) + '" target="_blank" rel="noopener noreferrer" class="text-[12px] font-semibold text-[#0D967A] hover:underline">' +
-          U.escapeHtml(current.name) + " · Cal.com (" + U.escapeHtml(lang.toUpperCase()) + ") ↗" +
-          "    </a>" +
-          "  </div>" +
-          "</div>";
+        var labelEl = document.getElementById("bkMonthLabel");
+        if (labelEl) {
+          labelEl.textContent = new Intl.DateTimeFormat(loc, { month: "long", year: "numeric", timeZone: "UTC" }).format(monthDate);
+        }
 
-        ensureCalScript(function () {
-          try {
-            window.Cal("init", ns, { origin: "https://app.cal.com" });
-            window.Cal.ns[ns]("inline", {
-              elementOrSelector: "#cal-mount",
-              calLink: cleanCalSlug,
-              layout: "month_view",
-              config: { theme: "light", locale: lang },
-            });
-            window.Cal.ns[ns]("ui", {
-              theme: "light",
-              styles: { branding: { brandColor: "#12B896" } },
-              hideEventTypeDetails: false,
-            });
-          } catch (_) {}
+        var wdWrap = document.getElementById("bkCalWeekdays");
+        var wdNames = lang === "ru"
+          ? ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
+          : (lang === "en" ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] : ["Lun", "Mar", "Mie", "Joi", "Vin", "Sâm", "Dum"]);
+        wdWrap.innerHTML = wdNames.map(function (w) { return '<div class="py-1">' + w + "</div>"; }).join("");
+
+        var firstDow = new Date(Date.UTC(year, monthIdx, 1)).getUTCDay();
+        var leadBlanks = firstDow === 0 ? 6 : firstDow - 1;
+        var daysInMonth = new Date(Date.UTC(year, monthIdx + 1, 0)).getUTCDate();
+        var todayIso = state.bookingToday || getChisinauTodayIso();
+        var maxIso = state.bookingMaxDate || "";
+        var availSet = new Set(state.bookingAvailDates || []);
+        var closedSet = new Set(state.bookingClosedDates || []);
+
+        var html = [];
+        for (var b = 0; b < leadBlanks; b += 1) {
+          html.push("<div></div>");
+        }
+        for (var d = 1; d <= daysInMonth; d += 1) {
+          var iso = ym + "-" + String(d).padStart(2, "0");
+          var isPast = iso < todayIso || (maxIso && iso > maxIso);
+          var isSelected = iso === state.bookingSelectedDate;
+          var hasSlots = availSet.has(iso);
+          var isClosed = closedSet.has(iso);
+
+          var cls = "h-10 rounded-xl text-[12px] sm:text-[13px] font-semibold tabular-nums transition flex flex-col items-center justify-center relative ";
+          var disabled = isPast;
+          if (isPast) {
+            cls += "text-[#34383D]/25 cursor-not-allowed";
+          } else if (isSelected) {
+            cls += "bg-[#12B896] text-white shadow-sm";
+          } else if (hasSlots) {
+            cls += "bg-[#E8F8F4]/70 hover:bg-[#12B896]/15 border border-[#12B896]/40 text-[#0D967A]";
+          } else if (isClosed) {
+            cls += "bg-[#F5F1EB] text-[#34383D]/35 cursor-not-allowed";
+            disabled = true;
+          } else {
+            cls += "bg-[#FAF8F4] text-[#34383D]/45 hover:border-[#D8C5B5] border border-transparent";
+          }
+
+          html.push(
+            '<button type="button" data-bk-date="' + iso + '"' + (disabled ? " disabled" : "") + ' class="' + cls + '">' +
+            '<span>' + d + "</span>" +
+            (hasSlots && !isSelected ? '<span class="w-1 h-1 rounded-full bg-[#12B896] mt-0.5"></span>' : "") +
+            "</button>"
+          );
+        }
+
+        var daysEl = document.getElementById("bkCalDays");
+        daysEl.innerHTML = html.join("");
+        daysEl.querySelectorAll("[data-bk-date]:not([disabled])").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.bookingSelectedDate = btn.getAttribute("data-bk-date");
+            state.bookingSelectedTime = "";
+            renderBookingCalendar();
+            loadBookingDaySlots();
+          });
+        });
+
+        var curMinYm = (todayIso || getChisinauTodayIso()).slice(0, 7);
+        var prevBtn = document.getElementById("bkPrevMonthBtn");
+        if (prevBtn) prevBtn.disabled = ym <= curMinYm;
+      }
+
+      function renderBookingSlots() {
+        var grid = document.getElementById("bkSlotsGrid");
+        var dateBadge = document.getElementById("bkSelectedDateBadge");
+        if (dateBadge) {
+          dateBadge.textContent = state.bookingSelectedDate || "";
+        }
+
+        if (state.bookingLoadingSlots) {
+          grid.innerHTML = '<div class="col-span-full py-6 text-center text-[12px] text-[#34383D]/60">' + U.escapeHtml(I18n.t("booking_loading_slots")) + "</div>";
+          return;
+        }
+
+        if (!state.bookingSelectedDate) {
+          grid.innerHTML = '<div class="col-span-full py-6 text-center text-[12px] text-[#34383D]/60">' + U.escapeHtml(I18n.t("booking_no_slots")) + "</div>";
+          return;
+        }
+
+        if (state.bookingClosedToday) {
+          grid.innerHTML = '<div class="col-span-full py-6 text-center text-[12px] text-[#34383D]/60">' + U.escapeHtml(I18n.t("booking_closed_day")) + "</div>";
+          return;
+        }
+
+        if (!state.bookingSlots || state.bookingSlots.length === 0) {
+          grid.innerHTML = '<div class="col-span-full py-6 text-center text-[12px] text-[#34383D]/60">' + U.escapeHtml(I18n.t("booking_no_slots")) + "</div>";
+          return;
+        }
+
+        if (!state.bookingSelectedTime || !state.bookingSlots.some(function (sl) { return sl.time === state.bookingSelectedTime; })) {
+          state.bookingSelectedTime = state.bookingSlots[0].time;
+        }
+
+        grid.innerHTML = state.bookingSlots
+          .map(function (sl) {
+            var active = sl.time === state.bookingSelectedTime;
+            return (
+              '<button type="button" data-bk-slot="' + U.escapeHtml(sl.time) + '" class="py-2.5 px-2 rounded-xl border text-[13px] font-bold tabular-nums transition ' +
+              (active ? "bg-[#23262A] border-[#23262A] text-white shadow-sm" : "bg-[#FAF8F4] border-[#D8C5B5]/70 text-[#23262A] hover:border-[#12B896]") +
+              '">' + U.escapeHtml(sl.time) + "</button>"
+            );
+          })
+          .join("");
+
+        grid.querySelectorAll("[data-bk-slot]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.bookingSelectedTime = btn.getAttribute("data-bk-slot") || "";
+            renderBookingSlots();
+          });
         });
       }
 
+      async function loadBookingDaySlots() {
+        if (!state.selectedServiceId || !state.bookingSelectedDate) {
+          state.bookingSlots = [];
+          renderBookingSlots();
+          return;
+        }
+        state.bookingLoadingSlots = true;
+        renderBookingSlots();
+        try {
+          var qs = new URLSearchParams({
+            service_id: String(state.selectedServiceId),
+            date: state.bookingSelectedDate,
+            staff_id: String(state.selectedStaffId || "all"),
+          });
+          var res = await U.apiFetch("/api/availability?" + qs.toString());
+          state.bookingSlots = res.slots || [];
+          state.bookingClosedToday = Boolean(res.closed);
+        } catch (_) {
+          state.bookingSlots = [];
+          state.bookingClosedToday = false;
+        } finally {
+          state.bookingLoadingSlots = false;
+          renderBookingSlots();
+        }
+      }
+
+      async function loadBookingAvailability(skipAutoJump) {
+        if (!state.selectedServiceId) return;
+        var ym = state.bookingMonth || getChisinauTodayIso().slice(0, 7);
+        state.bookingMonth = ym;
+        state.bookingLoadingMonth = true;
+        renderBookingCalendar();
+        try {
+          var qs = new URLSearchParams({
+            service_id: String(state.selectedServiceId),
+            month: ym,
+            staff_id: String(state.selectedStaffId || "all"),
+          });
+          var res = await U.apiFetch("/api/availability?" + qs.toString());
+          state.bookingToday = res.today || getChisinauTodayIso();
+          state.bookingMaxDate = res.max_date || "";
+          state.bookingAvailDates = res.available_dates || [];
+          state.bookingClosedDates = res.closed_dates || [];
+
+          if (state.bookingAvailDates.length === 0 && !skipAutoJump) {
+            var nextYm = addMonthsYm(ym, 1);
+            if (!state.bookingMaxDate || nextYm <= state.bookingMaxDate.slice(0, 7)) {
+              state.bookingMonth = nextYm;
+              await loadBookingAvailability(true);
+              return;
+            }
+          }
+
+          if (!state.bookingSelectedDate || state.bookingSelectedDate.slice(0, 7) !== state.bookingMonth || state.bookingAvailDates.indexOf(state.bookingSelectedDate) === -1) {
+            state.bookingSelectedDate = state.bookingAvailDates[0] || "";
+            state.bookingSelectedTime = "";
+          }
+          renderBookingCalendar();
+          await loadBookingDaySlots();
+        } catch (_) {
+          state.bookingAvailDates = [];
+          state.bookingClosedDates = [];
+          renderBookingCalendar();
+          renderBookingSlots();
+        } finally {
+          state.bookingLoadingMonth = false;
+        }
+      }
+
+      document.getElementById("bkPrevMonthBtn")?.addEventListener("click", function () {
+        var nextYm = addMonthsYm(state.bookingMonth, -1);
+        var minYm = (state.bookingToday || getChisinauTodayIso()).slice(0, 7);
+        if (nextYm < minYm) return;
+        state.bookingMonth = nextYm;
+        state.bookingSelectedDate = "";
+        loadBookingAvailability(true);
+      });
+
+      document.getElementById("bkNextMonthBtn")?.addEventListener("click", function () {
+        var nextYm = addMonthsYm(state.bookingMonth, 1);
+        if (state.bookingMaxDate && nextYm > state.bookingMaxDate.slice(0, 7)) return;
+        state.bookingMonth = nextYm;
+        state.bookingSelectedDate = "";
+        loadBookingAvailability(true);
+      });
+
+      document.getElementById("bookingAnotherBtn")?.addEventListener("click", function () {
+        resetBookingSuccessView();
+        loadBookingAvailability();
+      });
+
+      document.getElementById("nativeBookingForm")?.addEventListener("submit", async function (ev) {
+        ev.preventDefault();
+        var errEl = document.getElementById("bkFormError");
+        var btn = document.getElementById("bkSubmitBtn");
+        var btnSpan = btn.querySelector("span") || btn;
+        errEl.classList.add("hidden");
+
+        if (!state.selectedServiceId || !state.bookingSelectedDate || !state.bookingSelectedTime) {
+          errEl.textContent = I18n.t("booking_no_slots");
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        btn.disabled = true;
+        btnSpan.textContent = I18n.t("booking_submitting");
+
+        try {
+          var res = await U.apiFetch("/api/bookings", {
+            method: "POST",
+            json: {
+              service_id: state.selectedServiceId,
+              staff_id: state.selectedStaffId || "all",
+              date: state.bookingSelectedDate,
+              time: state.bookingSelectedTime,
+              client_name: document.getElementById("bkClientName").value.trim(),
+              client_phone: document.getElementById("bkClientPhone").value.trim(),
+              client_email: document.getElementById("bkClientEmail").value.trim(),
+              client_lang: I18n.getLang(),
+              website: document.getElementById("bkWebsiteHp").value,
+              source: "web",
+            },
+          });
+
+          var bk = res.booking || {};
+          var notifs = res.notifications || {};
+          document.getElementById("bookingWizardBody").classList.add("hidden");
+          var sucCard = document.getElementById("bookingSuccessCard");
+          sucCard.classList.remove("hidden");
+
+          var detailItems = [
+            { lbl: "Nr.", val: "#" + (bk.id || "") },
+            { lbl: I18n.t("booking_selected_service"), val: bk.service || "—" },
+            { lbl: I18n.t("booking_assigned_specialist"), val: bk.staff_name || bk.staff_name_snapshot || "—" },
+            { lbl: "Europe/Chisinau", val: (bk.local_date || state.bookingSelectedDate) + " · " + (bk.local_time || state.bookingSelectedTime) },
+          ];
+          document.getElementById("bookingSuccessDetails").innerHTML = detailItems
+            .map(function (item) {
+              return (
+                '<div class="rounded-xl bg-[#FAF8F4] border border-[#D8C5B5]/55 p-3">' +
+                '  <div class="text-[11px] uppercase tracking-wider text-[#34383D]/55 font-bold">' + U.escapeHtml(item.lbl) + "</div>" +
+                '  <div class="text-[13px] font-bold text-[#23262A] mt-0.5 tabular-nums">' + U.escapeHtml(item.val) + "</div>" +
+                "</div>"
+              );
+            })
+            .join("");
+
+          var noteEl = document.getElementById("bookingNotifNote");
+          if (notifs.email === "sent") {
+            noteEl.textContent = "Email de confirmare trimis către " + (bk.client_email || "") + ".";
+          } else {
+            noteEl.textContent = "Status programare: În așteptare confirmare din partea studioului.";
+          }
+
+          this.reset();
+        } catch (err) {
+          errEl.textContent = err.status === 409 ? I18n.t("booking_conflict_err") : (err.message || I18n.t("booking_conflict_err"));
+          errEl.classList.remove("hidden");
+          if (err.status === 409) {
+            state.bookingSelectedTime = "";
+            await loadBookingDaySlots();
+          }
+        } finally {
+          btn.disabled = false;
+          btnSpan.textContent = I18n.t("booking_confirm_btn");
+        }
+      });
+
       function renderReviews() {
         var grid = document.getElementById("reviewsGrid");
-        var avgNum = Number(state.reviewStats.average_rating || 5).toFixed(1);
-        var totalNum = Number(state.reviewStats.total_count || state.reviews.length);
+        var totalNum = Number(state.reviewStats.total_count || state.reviews.length || 0);
+        var avgRaw = state.reviewStats.average_rating;
+        var hasRating = totalNum > 0 && avgRaw !== null && avgRaw !== undefined && Number(avgRaw) > 0;
+        var heroBadge = document.getElementById("heroRatingBadge");
 
-        document.getElementById("heroRatingVal").textContent = avgNum;
-        document.getElementById("heroReviewCount").textContent = String(totalNum);
-        document.getElementById("reviewsSummary").innerHTML =
-          '<span class="text-[#C6A468] mr-1">★★★★★</span> <strong class="text-[#23262A]">' +
-          U.escapeHtml(avgNum) +
-          '</strong> · <span class="text-[#34383D]/70">' +
-          U.escapeHtml(I18n.t("reviews_based_on")) + " " + U.escapeHtml(totalNum) + " " + U.escapeHtml(I18n.t("reviews_count_label")) +
-          "</span>";
+        if (hasRating) {
+          var avgNum = Number(avgRaw).toFixed(1);
+          if (heroBadge) heroBadge.classList.remove("hidden");
+          document.getElementById("heroRatingVal").textContent = avgNum;
+          document.getElementById("heroReviewCount").textContent = String(totalNum);
+          document.getElementById("reviewsSummary").innerHTML =
+            '<span class="text-[#C6A468] mr-1">★★★★★</span> <strong class="text-[#23262A]">' +
+            U.escapeHtml(avgNum) +
+            '</strong> · <span class="text-[#34383D]/70">' +
+            U.escapeHtml(I18n.t("reviews_based_on")) + " " + U.escapeHtml(totalNum) + " " + U.escapeHtml(I18n.t("reviews_count_label")) +
+            "</span>";
+        } else {
+          if (heroBadge) heroBadge.classList.add("hidden");
+          document.getElementById("reviewsSummary").textContent = I18n.t("no_reviews_yet");
+        }
 
         if (!state.reviews || state.reviews.length === 0) {
           grid.innerHTML =
             '<div class="col-span-full p-8 rounded-2xl border border-[#D8C5B5]/60 bg-white text-center text-[14px] text-[#34383D]/70">' +
-            U.escapeHtml(I18n.t("reviews_empty")) +
+            U.escapeHtml(I18n.t("no_reviews_yet")) +
             "</div>";
           return;
         }
@@ -1986,6 +2472,39 @@
         if (e.key === "ArrowRight") document.getElementById("lbNext").click();
       });
 
+      function renderFaq() {
+        var sec = document.getElementById("faq");
+        var listEl = document.getElementById("faqList");
+        if (!sec || !listEl || !I18n.getFaqs) return;
+        var items = I18n.getFaqs();
+        if (!items || items.length === 0) {
+          sec.classList.add("hidden");
+          return;
+        }
+        sec.classList.remove("hidden");
+        listEl.innerHTML = items
+          .map(function (it, idx) {
+            return (
+              '<details class="group rounded-2xl bg-white border border-[#D8C5B5]/65 px-5 py-4 shadow-sm transition"' +
+              (idx === 0 ? " open" : "") +
+              ">" +
+              '  <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-semibold text-[14px] sm:text-[15px] text-[#23262A]">' +
+              "    <span>" + U.escapeHtml(it.q) + "</span>" +
+              '    <span class="w-6 h-6 rounded-full bg-[#F5F1EB] text-[#0D967A] flex items-center justify-center text-sm font-bold shrink-0 group-open:rotate-45 transition-transform">+</span>' +
+              "  </summary>" +
+              '  <p class="pt-3 text-[13px] sm:text-[14px] text-[#34383D]/80 leading-relaxed border-t border-[#D8C5B5]/35 mt-3">' +
+              U.escapeHtml(it.a) +
+              "  </p>" +
+              "</details>"
+            );
+          })
+          .join("");
+      }
+
+      window.addEventListener("kamelia:translationsloaded", function () {
+        renderFaq();
+      });
+
       window.addEventListener("kamelia:langchange", function () {
         renderSettings();
         renderPromo();
@@ -1993,12 +2512,26 @@
         renderWorks();
         renderTeamShowcase();
         renderBookingSelectors();
-        renderCalEmbed();
+        renderBookingCalendar();
         renderReviews();
+        renderFaq();
       });
 
       async function bootstrap() {
         I18n.initSwitcher();
+        if (U && U.initChisinauClock) {
+          U.initChisinauClock(document.getElementById("chisinauClock"));
+        }
+        if (I18n.loadDynamicTranslations) {
+          I18n.loadDynamicTranslations();
+        }
+
+        var qp = new URLSearchParams(window.location.search);
+        var qSvc = Number(qp.get("service_id") || 0);
+        var qStaff = qp.get("staff_id");
+        if (qSvc > 0) state.selectedServiceId = qSvc;
+        if (qStaff === "all" || qStaff === "any") state.selectedStaffId = "all";
+        else if (Number(qStaff) > 0) state.selectedStaffId = Number(qStaff);
 
         var results = await Promise.allSettled([
           U.apiFetch("/api/settings"),
@@ -2016,26 +2549,26 @@
         if (results[1].status === "fulfilled") {
           state.services = results[1].value.services || [];
           renderServices();
-          renderBookingSelectors();
         }
         if (results[2].status === "fulfilled") {
           state.staff = results[2].value.staff || [];
           renderTeamShowcase();
-          renderBookingSelectors();
-          renderCalEmbed();
         }
+        renderBookingSelectors();
+        loadBookingAvailability();
+
         if (results[3].status === "fulfilled") {
           state.reviews = results[3].value.reviews || [];
-          state.reviewStats = results[3].value.stats || { total_count: 0, average_rating: 5 };
+          state.reviewStats = results[3].value.stats || { total_count: 0, average_rating: null };
           renderReviews();
         }
         if (results[4].status === "fulfilled") {
-          var promos = results[4].value.promotions || [];
-          state.promo = promos[0] || null;
+          var pv = results[4].value || {};
+          state.promo = pv.promotion || (pv.promotions && pv.promotions[0]) || null;
           renderPromo();
           if (state.promo) {
             tickHomePromoCountdown();
-            window.setInterval(tickHomePromoCountdown, 1000);
+            state.promoTimerId = window.setInterval(tickHomePromoCountdown, 1000);
           }
         }
 

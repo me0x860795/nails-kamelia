@@ -1,0 +1,26 @@
+:root {
+  --bg-ivory: #F5F1EB;
+  --surface-warm: #FAF8F4;
+  --surface-white: #FFFFFF;
+  --kamelia: #12B896;
+  --kamelia-dark: #0D967A;
+  --beige: #D8C5B5;
+  --ink: #34383D;
+  --ink-deep: #23262A;
+  --gold: #C6A468;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--bg-ivory);
+  color: var(--ink);
+  overflow-x: clip;
+}
+
+.font-editorial {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

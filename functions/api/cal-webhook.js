@@ -1,3 +1,4 @@
+import { addMinutesUtcIso, utcIsoToChisinauParts } from "./utils/chisinau.js";
 import {
   NO_STORE_HEADERS,
   jsonErr,
@@ -184,6 +185,11 @@ export async function onRequestPost(context) {
       180
     );
     const bookingTime = sanitizeText(payload.startTime || "", 64);
+    const rawDuration = Number(payload.length || payload.eventType?.length || 60);
+    const durationMin = Number.isInteger(rawDuration) && rawDuration >= 5 && rawDuration <= 600 ? rawDuration : 60;
+    const endTime = sanitizeText(payload.endTime || "", 64) || addMinutesUtcIso(bookingTime, durationMin) || bookingTime;
+    const chParts = utcIsoToChisinauParts(bookingTime);
+    const localDate = chParts?.date || "";
 
     if (!clientEmail || !bookingTime) {
       return jsonErr("Lipsesc email-ul clientei sau ora programării.", 400, NO_STORE_HEADERS);
@@ -210,11 +216,17 @@ export async function onRequestPost(context) {
              client_lang = ?5,
              service = ?6,
              booking_time = ?7,
+             duration_min = ?8,
+             end_time = ?9,
+             local_date = ?10,
+             staff_name_snapshot = ?11,
+             source = 'calcom',
              staff_confirmed = 0,
              owner_confirmed = 0,
              status = 'pending',
-             email_sent = 0
-         WHERE id = ?8`
+             email_sent = 0,
+             updated_at = datetime('now')
+         WHERE id = ?12`
       )
         .bind(
           staff.id,
@@ -224,6 +236,10 @@ export async function onRequestPost(context) {
           clientLang,
           serviceName,
           bookingTime,
+          durationMin,
+          endTime,
+          localDate,
+          staff.name || "",
           existing.id
         )
         .run();
@@ -235,9 +251,10 @@ export async function onRequestPost(context) {
       const insertRes = await env.DB.prepare(
         `INSERT INTO bookings (
            cal_booking_id, staff_id, client_name, client_email, client_phone,
-           client_lang, service, booking_time, staff_confirmed, owner_confirmed,
+           client_lang, service, booking_time, duration_min, end_time, local_date,
+           staff_name_snapshot, source, staff_confirmed, owner_confirmed,
            status, email_sent
-         ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 0, 0, 'pending', 0)`
+         ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, 'calcom', 0, 0, 'pending', 0)`
       )
         .bind(
           calBookingId,
@@ -247,7 +264,11 @@ export async function onRequestPost(context) {
           clientPhone,
           clientLang,
           serviceName,
-          bookingTime
+          bookingTime,
+          durationMin,
+          endTime,
+          localDate,
+          staff.name || ""
         )
         .run();
 

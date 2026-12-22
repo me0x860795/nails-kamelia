@@ -1,3 +1,4 @@
+import { logAudit } from "./utils/audit.js";
 import { requireAdminAccess } from "./utils/auth.js";
 import { deleteImagesFromGitHub, uploadSingleImageToGitHub } from "./utils/github.js";
 import {
@@ -24,7 +25,7 @@ export async function onRequestGet(context) {
   const isAdmin = url.searchParams.get("admin") === "1";
 
   if (isAdmin) {
-    const auth = await requireAdminAccess(context, { ownerOnly: false });
+    const auth = await requireAdminAccess(context);
     if (!auth.ok) return auth.response;
 
     const statusFilter = sanitizeText(url.searchParams.get("status") || "", 20).toLowerCase();
@@ -84,13 +85,30 @@ export async function onRequestGet(context) {
        WHERE status = 'approved'`
     );
 
-    const [reviewsRes, statsRow] = await Promise.all([reviewsStmt.all(), statsStmt.first()]);
+    const [reviewsRes, statsRow, privRow] = await Promise.all([
+      reviewsStmt.all(),
+      statsStmt.first(),
+      env.DB.prepare("SELECT value FROM settings WHERE key = 'privacy_review_initial_only'").first(),
+    ]);
+
+    const initialOnly = privRow?.value === "1";
+    const formatPrivacyName = (rawName) => {
+      if (!initialOnly) return rawName;
+      const parts = String(rawName || "").trim().split(/\s+/);
+      if (parts.length <= 1) return parts[0] || "";
+      return `${parts[0]} ${parts[1].slice(0, 1).toUpperCase()}.`;
+    };
+
+    const totalCount = Number(statsRow?.total_count || 0);
     return jsonOk(
       {
-        reviews: reviewsRes.results || [],
+        reviews: (reviewsRes.results || []).map((r) => ({
+          ...r,
+          client_name: formatPrivacyName(r.client_name),
+        })),
         stats: {
-          total_count: Number(statsRow?.total_count || 0),
-          average_rating: Number(statsRow?.average_rating || 5),
+          total_count: totalCount,
+          average_rating: totalCount > 0 && statsRow?.average_rating ? Number(statsRow.average_rating) : null,
         },
       },
       200,
@@ -271,7 +289,7 @@ async function handleReviewModerate(context) {
     return jsonErr("Cerere respinsă: origine invalidă.", 403, NO_STORE_HEADERS);
   }
 
-  const auth = await requireAdminAccess(context, { ownerOnly: false });
+  const auth = await requireAdminAccess(context);
   if (!auth.ok) return auth.response;
 
   const parsed = await safeJson(request);
@@ -287,13 +305,12 @@ async function handleReviewModerate(context) {
   }
 
   try {
-    const res = await env.DB.prepare("UPDATE reviews SET status = ?1 WHERE id = ?2")
-      .bind(status, id)
-      .run();
-
-    if (!res.meta?.changes) {
+    const existing = await env.DB.prepare("SELECT id, status FROM reviews WHERE id = ?1").bind(id).first();
+    if (!existing) {
       return jsonErr("Recenzia nu a fost găsită.", 404, NO_STORE_HEADERS);
     }
+
+    await env.DB.prepare("UPDATE reviews SET status = ?1 WHERE id = ?2").bind(status, id).run();
 
     const updated = await env.DB.prepare(
       `SELECT id, work_id, staff_id, client_name, rating, comment, image_url, status, created_at
@@ -301,6 +318,14 @@ async function handleReviewModerate(context) {
     )
       .bind(id)
       .first();
+
+    await logAudit(env.DB, auth.staff, {
+      action: `review.status_${status}`,
+      entityType: "review",
+      entityId: String(id),
+      before: { status: existing.status },
+      after: { status },
+    });
 
     return jsonOk({ review: updated }, 200, NO_STORE_HEADERS);
   } catch (err) {
@@ -326,7 +351,7 @@ export async function onRequestDelete(context) {
     return jsonErr("Cerere respinsă: origine invalidă.", 403, NO_STORE_HEADERS);
   }
 
-  const auth = await requireAdminAccess(context, { ownerOnly: true });
+  const auth = await requireAdminAccess(context);
   if (!auth.ok) return auth.response;
 
   const url = new URL(request.url);
@@ -354,6 +379,11 @@ export async function onRequestDelete(context) {
         context
       ).catch(() => {});
     }
+    await logAudit(env.DB, auth.staff, {
+      action: "review.delete",
+      entityType: "review",
+      entityId: String(id),
+    });
     return jsonOk({ deleted: id }, 200, NO_STORE_HEADERS);
   } catch (err) {
     console.error(JSON.stringify({ route: "api/reviews", method: "DELETE", error: err?.message }));

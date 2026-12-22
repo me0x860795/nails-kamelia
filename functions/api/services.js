@@ -1,3 +1,4 @@
+import { logAudit } from "./utils/audit.js";
 import { requireAdminAccess } from "./utils/auth.js";
 import { deleteImagesFromGitHub, uploadSingleImageToGitHub } from "./utils/github.js";
 import {
@@ -15,14 +16,41 @@ import {
 const VALID_CATEGORIES = new Set(["manichiura", "alungire", "pedichiura", "design"]);
 
 const SERVICE_PUBLIC_COLS = `
-  id, category, name_ro, name_ru, name_en,
+  id, category, slug, name_ro, name_ru, name_en,
   description_ro, description_ru, description_en,
   duration_min, price_mdl, sort_order, is_active, image_url
 `;
 
-const SERVICE_ADMIN_COLS = `
-  ${SERVICE_PUBLIC_COLS}, image_key
-`;
+const SERVICE_ADMIN_COLS = `${SERVICE_PUBLIC_COLS}, image_key`;
+
+function slugifyTitle(str) {
+  return String(str || "serviciu")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 64);
+}
+
+function normalizeStaffIds(raw) {
+  let list = [];
+  if (Array.isArray(raw)) list = raw;
+  else if (typeof raw === "string" && raw.trim()) {
+    try {
+      const p = JSON.parse(raw);
+      list = Array.isArray(p) ? p : raw.split(",");
+    } catch {
+      list = raw.split(",");
+    }
+  }
+  const unique = [];
+  for (const x of list) {
+    const id = readPositiveInt(x);
+    if (id && !unique.includes(id)) unique.push(id);
+  }
+  return unique;
+}
 
 function validateServiceFields(body, existing = null) {
   const category = sanitizeText(body.category ?? existing?.category, 32).toLowerCase();
@@ -77,6 +105,46 @@ function validateServiceFields(body, existing = null) {
   };
 }
 
+async function hydrateServicesStaff(db, serviceRows, { includeAllStaff = false } = {}) {
+  if (!serviceRows || serviceRows.length === 0) return [];
+  const ids = serviceRows.map((s) => s.id);
+  const ph = ids.map((_, idx) => `?${idx + 1}`).join(",");
+  const activeCond = includeAllStaff ? "" : "AND st.is_active = 1 AND st.status = 'active' AND st.show_on_site = 1";
+
+  const { results } = await db
+    .prepare(
+      `SELECT ss.service_id, st.id, st.name, st.photo_url, st.specialty_ro, st.specialty_ru, st.specialty_en, st.is_active
+       FROM service_staff ss
+       JOIN staff st ON st.id = ss.staff_id
+       WHERE ss.service_id IN (${ph}) ${activeCond}
+       ORDER BY CASE WHEN st.role = 'owner' THEN 0 ELSE 1 END, st.id ASC`
+    )
+    .bind(...ids)
+    .all();
+
+  const joins = results || [];
+  return serviceRows.map((svc) => {
+    const specialists = joins.filter((j) => j.service_id === svc.id);
+    return {
+      ...svc,
+      staff_ids: specialists.map((s) => s.id),
+      specialists,
+    };
+  });
+}
+
+async function syncServiceStaff(db, serviceId, rawStaffIds) {
+  if (rawStaffIds === undefined) return;
+  const staffIds = normalizeStaffIds(rawStaffIds);
+  await db.prepare("DELETE FROM service_staff WHERE service_id = ?1").bind(serviceId).run();
+  if (staffIds.length > 0) {
+    const stmts = staffIds.map((stId) =>
+      db.prepare("INSERT OR IGNORE INTO service_staff (service_id, staff_id) VALUES (?1, ?2)").bind(serviceId, stId)
+    );
+    await db.batch(stmts);
+  }
+}
+
 export async function onRequestGet(context) {
   const { request, env } = context;
   if (!env.DB) {
@@ -92,16 +160,14 @@ export async function onRequestGet(context) {
   }
 
   if (isAdminView) {
-    const auth = await requireAdminAccess(context, { ownerOnly: true });
+    const auth = await requireAdminAccess(context);
     if (!auth.ok) return auth.response;
   }
 
   try {
     const conditions = [];
     const bindings = [];
-    if (!isAdminView) {
-      conditions.push("is_active = 1");
-    }
+    if (!isAdminView) conditions.push("is_active = 1");
     if (category) {
       conditions.push(`category = ?${bindings.length + 1}`);
       bindings.push(category);
@@ -118,7 +184,8 @@ export async function onRequestGet(context) {
 
     const stmt = bindings.length > 0 ? env.DB.prepare(sql).bind(...bindings) : env.DB.prepare(sql);
     const { results } = await stmt.all();
-    return jsonOk({ services: results || [] }, 200, NO_STORE_HEADERS);
+    const services = await hydrateServicesStaff(env.DB, results || [], { includeAllStaff: isAdminView });
+    return jsonOk({ services }, 200, NO_STORE_HEADERS);
   } catch (err) {
     console.error(JSON.stringify({ route: "api/services", method: "GET", error: err?.message }));
     return jsonErr("Nu s-au putut încărca serviciile.", 500, NO_STORE_HEADERS);
@@ -134,7 +201,7 @@ export async function onRequestPost(context) {
     return jsonErr("Cerere respinsă: origine invalidă.", 403, NO_STORE_HEADERS);
   }
 
-  const auth = await requireAdminAccess(context, { ownerOnly: true });
+  const auth = await requireAdminAccess(context);
   if (!auth.ok) return auth.response;
 
   const parsed = await parseFormOrJson(request, ["image", "photo", "file"]);
@@ -162,10 +229,10 @@ export async function onRequestPost(context) {
   try {
     const insertRes = await env.DB.prepare(
       `INSERT INTO services (
-         category, name_ro, name_ru, name_en,
+         category, slug, name_ro, name_ru, name_en,
          description_ro, description_ru, description_en,
          duration_min, price_mdl, sort_order, is_active, image_key, image_url
-       ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)`
+       ) VALUES (?1, '', ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)`
     )
       .bind(
         d.category,
@@ -185,11 +252,19 @@ export async function onRequestPost(context) {
       .run();
 
     const id = insertRes.meta?.last_row_id;
-    const service = await env.DB.prepare(
-      `SELECT ${SERVICE_ADMIN_COLS} FROM services WHERE id = ?1`
-    )
-      .bind(id)
-      .first();
+    const slug = `${id}-${slugifyTitle(d.name_ro)}`;
+    await env.DB.prepare("UPDATE services SET slug = ?1 WHERE id = ?2").bind(slug, id).run();
+    await syncServiceStaff(env.DB, id, parsed.fields.staff_ids);
+
+    const row = await env.DB.prepare(`SELECT ${SERVICE_ADMIN_COLS} FROM services WHERE id = ?1`).bind(id).first();
+    const [service] = await hydrateServicesStaff(env.DB, [row], { includeAllStaff: true });
+
+    await logAudit(env.DB, auth.staff, {
+      action: "service.create",
+      entityType: "service",
+      entityId: String(id),
+      after: { name_ro: d.name_ro, price_mdl: d.price_mdl, duration_min: d.duration_min },
+    });
 
     return jsonOk({ service }, 201, NO_STORE_HEADERS);
   } catch (err) {
@@ -210,7 +285,7 @@ async function handleUpdate(context) {
     return jsonErr("Cerere respinsă: origine invalidă.", 403, NO_STORE_HEADERS);
   }
 
-  const auth = await requireAdminAccess(context, { ownerOnly: true });
+  const auth = await requireAdminAccess(context);
   if (!auth.ok) return auth.response;
 
   const parsed = await parseFormOrJson(request, ["image", "photo", "file"]);
@@ -221,12 +296,7 @@ async function handleUpdate(context) {
   if (!id) return jsonErr("ID serviciu invalid.", 400, NO_STORE_HEADERS);
 
   try {
-    const existing = await env.DB.prepare(
-      `SELECT ${SERVICE_ADMIN_COLS} FROM services WHERE id = ?1`
-    )
-      .bind(id)
-      .first();
-
+    const existing = await env.DB.prepare(`SELECT ${SERVICE_ADMIN_COLS} FROM services WHERE id = ?1`).bind(id).first();
     if (!existing) {
       return jsonErr("Serviciul nu a fost găsit.", 404, NO_STORE_HEADERS);
     }
@@ -234,7 +304,8 @@ async function handleUpdate(context) {
     const check = validateServiceFields(parsed.fields, existing);
     if (!check.ok) return jsonErr(check.error, 400, NO_STORE_HEADERS);
 
-    const removeImage = parsed.fields.remove_image === "1" || parsed.fields.remove_image === true || parsed.fields.remove_image === "true";
+    const removeImage =
+      parsed.fields.remove_image === "1" || parsed.fields.remove_image === true || parsed.fields.remove_image === "true";
     let imageKey = existing.image_key || null;
     let imageUrl = existing.image_url || null;
     let newUploadedKey = null;
@@ -267,17 +338,20 @@ async function handleUpdate(context) {
     }
 
     const d = check.data;
+    const slug = `${id}-${slugifyTitle(d.name_ro)}`;
+
     try {
       await env.DB.prepare(
         `UPDATE services
-         SET category = ?1, name_ro = ?2, name_ru = ?3, name_en = ?4,
-             description_ro = ?5, description_ru = ?6, description_en = ?7,
-             duration_min = ?8, price_mdl = ?9, sort_order = ?10, is_active = ?11,
-             image_key = ?12, image_url = ?13
-         WHERE id = ?14`
+         SET category = ?1, slug = ?2, name_ro = ?3, name_ru = ?4, name_en = ?5,
+             description_ro = ?6, description_ru = ?7, description_en = ?8,
+             duration_min = ?9, price_mdl = ?10, sort_order = ?11, is_active = ?12,
+             image_key = ?13, image_url = ?14
+         WHERE id = ?15`
       )
         .bind(
           d.category,
+          slug,
           d.name_ro,
           d.name_ru,
           d.name_en,
@@ -293,6 +367,8 @@ async function handleUpdate(context) {
           id
         )
         .run();
+
+      await syncServiceStaff(env.DB, id, parsed.fields.staff_ids);
     } catch (dbErr) {
       if (newUploadedKey) {
         await deleteImagesFromGitHub(env, newUploadedKey, "media(services): rollback update", context).catch(() => {});
@@ -302,19 +378,19 @@ async function handleUpdate(context) {
 
     const replacedOrCleared = (removeImage || Boolean(newUploadedKey)) && existing.image_key && existing.image_key !== imageKey;
     if (replacedOrCleared) {
-      await deleteImagesFromGitHub(
-        env,
-        existing.image_key,
-        `media(services): remove old image for service #${id}`,
-        context
-      ).catch(() => {});
+      await deleteImagesFromGitHub(env, existing.image_key, `media(services): remove old image for service #${id}`, context).catch(() => {});
     }
 
-    const updated = await env.DB.prepare(
-      `SELECT ${SERVICE_ADMIN_COLS} FROM services WHERE id = ?1`
-    )
-      .bind(id)
-      .first();
+    const row = await env.DB.prepare(`SELECT ${SERVICE_ADMIN_COLS} FROM services WHERE id = ?1`).bind(id).first();
+    const [updated] = await hydrateServicesStaff(env.DB, [row], { includeAllStaff: true });
+
+    await logAudit(env.DB, auth.staff, {
+      action: "service.update",
+      entityType: "service",
+      entityId: String(id),
+      before: { name_ro: existing.name_ro, price_mdl: existing.price_mdl, duration_min: existing.duration_min, is_active: existing.is_active },
+      after: { name_ro: d.name_ro, price_mdl: d.price_mdl, duration_min: d.duration_min, is_active: d.is_active },
+    });
 
     return jsonOk({ service: updated }, 200, NO_STORE_HEADERS);
   } catch (err) {
@@ -340,7 +416,7 @@ export async function onRequestDelete(context) {
     return jsonErr("Cerere respinsă: origine invalidă.", 403, NO_STORE_HEADERS);
   }
 
-  const auth = await requireAdminAccess(context, { ownerOnly: true });
+  const auth = await requireAdminAccess(context);
   if (!auth.ok) return auth.response;
 
   const url = new URL(request.url);
@@ -352,7 +428,7 @@ export async function onRequestDelete(context) {
   if (!id) return jsonErr("ID serviciu invalid.", 400, NO_STORE_HEADERS);
 
   try {
-    const existing = await env.DB.prepare("SELECT id, image_key FROM services WHERE id = ?1")
+    const existing = await env.DB.prepare("SELECT id, name_ro, image_key FROM services WHERE id = ?1")
       .bind(id)
       .first();
     if (!existing) {
@@ -361,13 +437,16 @@ export async function onRequestDelete(context) {
 
     await env.DB.prepare("DELETE FROM services WHERE id = ?1").bind(id).run();
     if (existing.image_key) {
-      await deleteImagesFromGitHub(
-        env,
-        existing.image_key,
-        `media(services): delete service #${id} image`,
-        context
-      ).catch(() => {});
+      await deleteImagesFromGitHub(env, existing.image_key, `media(services): delete service #${id} image`, context).catch(() => {});
     }
+
+    await logAudit(env.DB, auth.staff, {
+      action: "service.delete",
+      entityType: "service",
+      entityId: String(id),
+      before: { name_ro: existing.name_ro },
+    });
+
     return jsonOk({ deleted: id }, 200, NO_STORE_HEADERS);
   } catch (err) {
     console.error(JSON.stringify({ route: "api/services", method: "DELETE", error: err?.message }));
