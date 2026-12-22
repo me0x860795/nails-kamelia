@@ -237,7 +237,7 @@ export async function onRequestGet({ request, env, params }) {
   </style>
 </head>
 <body class="min-h-screen antialiased">
-  <header class="sticky top-0 z-30 bg-[#F5F1EB]/92 backdrop-blur-md border-b border-[#D8C5B5]/45">
+  <header class="sticky top-0 z-30 bg-[#F5F1EB]/95 backdrop-blur-md border-b border-[#D8C5B5]/55">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
       <div class="flex items-center gap-3">
         <a href="/" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-[#D8C5B5]/70 text-[13px] font-semibold text-[#34383D] hover:border-[#12B896] hover:text-[#0D967A] transition">
