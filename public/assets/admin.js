@@ -227,21 +227,24 @@
         return;
       }
 
-      if (state.security.owner_hint_email) {
-        var hintEl = document.getElementById("authOwnerHint");
-        hintEl.textContent = "Cont înregistrat: " + state.security.owner_hint_email;
-        hintEl.classList.remove("hidden");
-      }
-      if (!state.security.has_password || state.security.zero_trust_logout_url) {
+      if (state.security.zero_trust_only) {
+        document.getElementById("ownerLoginForm").classList.add("hidden");
         document.getElementById("authZeroTrustNotice").classList.remove("hidden");
-        var swBtn = document.getElementById("zeroTrustSwitchBtn");
-        if (swBtn && state.security.zero_trust_logout_url) {
-          swBtn.href = state.security.zero_trust_logout_url;
-          swBtn.classList.remove("hidden");
+        document.getElementById("authZtDesc").textContent =
+          "Autentificarea prin parolă este dezactivată de OWNER. Intră exclusiv prin Cloudflare Zero Trust Access.";
+      } else {
+        if (!state.security.has_password || state.security.zero_trust_logout_url) {
+          document.getElementById("authZeroTrustNotice").classList.remove("hidden");
+        }
+        if (state.security.totp_enabled) {
+          document.getElementById("loginTotpWrap").classList.remove("hidden");
+          document.getElementById("loginTotp").required = true;
         }
       }
-      if (state.security.totp_enabled) {
-        document.getElementById("loginTotpWrap").classList.remove("hidden");
+      var swBtn = document.getElementById("zeroTrustSwitchBtn");
+      if (swBtn && state.security.zero_trust_logout_url) {
+        swBtn.href = state.security.zero_trust_logout_url;
+        swBtn.classList.remove("hidden");
       }
     } catch (err) {
       showToast(err.message || "Eroare verificare sesiune.", true);
@@ -258,13 +261,24 @@
     }
 
     var alerts = [];
-    if (!state.security.has_password) {
-      alerts.push("Sfat securitate: setează o parolă locală OWNER în secțiunea 10. Securitate OWNER.");
+    if (!state.security.has_password && !state.security.zero_trust_only) {
+      alerts.push("Setează o parolă locală OWNER în 11. Securitate OWNER.");
+    }
+    if (!state.security.totp_enabled && !state.security.zero_trust_only) {
+      alerts.push("Securitate recomandată: Autentificarea în 2 pași (2FA Authenticator) este INACTIVĂ!");
     }
     var banner = document.getElementById("adminNotifBanner");
     if (alerts.length > 0) {
-      banner.textContent = alerts.join(" • ");
+      banner.innerHTML =
+        '<span>' + U.escapeHtml(alerts.join(" • ")) + "</span>" +
+        '<button id="bannerGoSecBtn" type="button" class="px-3 py-1 rounded-full bg-amber-900 text-white text-[11px] font-bold shrink-0">Activează acum &rarr;</button>';
       banner.classList.remove("hidden");
+      document.getElementById("bannerGoSecBtn")?.addEventListener("click", function () {
+        switchTab("security");
+        if (!state.security.totp_enabled) {
+          document.getElementById("totpSetupBtn")?.click();
+        }
+      });
     } else {
       banner.classList.add("hidden");
     }
@@ -2045,9 +2059,18 @@
 
       document.getElementById("secCurPwdWrap").classList.toggle("hidden", !state.security.has_password || state.authVia === "zero_trust");
       document.getElementById("totpStateText").textContent = state.security.totp_enabled
-        ? "Autentificarea în 2 pași este ACTIVĂ."
-        : "Autentificarea în 2 pași nu este activată încă.";
+        ? "Autentificarea în 2 pași este ACTIVĂ — nimeni nu poate intra doar cu parola."
+        : "Autentificarea în 2 pași NU este activată încă. Activeaz-o mai jos pentru protecție anti-spargere.";
       document.getElementById("totpDisableBtn").classList.toggle("hidden", !state.security.totp_enabled);
+
+      var ztBtn = document.getElementById("ztOnlyToggleBtn");
+      if (ztBtn) {
+        var isZtOnly = Boolean(state.security.zero_trust_only);
+        ztBtn.textContent = isZtOnly ? "Mod Exclusiv Zero Trust: ACTIV (Dezactivează)" : "Activează Mod Exclusiv Zero Trust";
+        ztBtn.className = isZtOnly
+          ? "shrink-0 px-4 py-2 rounded-full bg-[#244B3B] text-white text-[12px] font-semibold transition"
+          : "shrink-0 px-4 py-2 rounded-full border border-[#244B3B] text-[#244B3B] hover:bg-[#ECF2EF] text-[12px] font-semibold transition";
+      }
     }
     if (sessRes.status === "fulfilled") {
       var list = sessRes.value.sessions || [];
@@ -2086,7 +2109,16 @@
   document.getElementById("totpSetupBtn")?.addEventListener("click", async function () {
     var res = await U.apiFetch("/api/auth", { method: "POST", json: { action: "setup_2fa" } });
     document.getElementById("totpSecretCode").textContent = res.secret;
+    var linkEl = document.getElementById("totpDeepLinkBtn");
+    if (linkEl && res.otpauth_url) linkEl.href = res.otpauth_url;
     document.getElementById("totpSetupBox").classList.remove("hidden");
+  });
+
+  document.getElementById("totpCopySecretBtn")?.addEventListener("click", function () {
+    var code = document.getElementById("totpSecretCode")?.textContent || "";
+    if (!code) return;
+    navigator.clipboard?.writeText(code);
+    showToast("Cheia secretă 2FA a fost copiată!");
   });
 
   document.getElementById("totpVerifyBtn")?.addEventListener("click", async function () {
@@ -2094,6 +2126,7 @@
       await U.apiFetch("/api/auth", { method: "POST", json: { action: "enable_2fa", code: document.getElementById("totpVerifyInput").value.trim() } });
       showToast("2FA TOTP a fost activat!");
       document.getElementById("totpSetupBox").classList.add("hidden");
+      document.getElementById("adminNotifBanner")?.classList.add("hidden");
       loadSecurityPanel();
     } catch (err) {
       showToast(err.message || "Cod invalid.", true);
@@ -2102,9 +2135,32 @@
 
   document.getElementById("totpDisableBtn")?.addEventListener("click", async function () {
     if (!window.confirm("Dezactivezi verificarea în 2 pași?")) return;
-    await U.apiFetch("/api/auth", { method: "POST", json: { action: "disable_2fa" } });
-    showToast("2FA dezactivat.");
-    loadSecurityPanel();
+    var payload = { action: "disable_2fa" };
+    if (state.authVia !== "zero_trust") {
+      payload.current_password = window.prompt("Confirmă parola OWNER curentă:") || "";
+      payload.code = window.prompt("Confirmă codul curent de 6 cifre din Authenticator:") || "";
+    }
+    try {
+      await U.apiFetch("/api/auth", { method: "POST", json: payload });
+      showToast("2FA dezactivat.");
+      loadSecurityPanel();
+    } catch (err) {
+      showToast(err.message || "Nu s-a putut dezactiva 2FA.", true);
+    }
+  });
+
+  document.getElementById("ztOnlyToggleBtn")?.addEventListener("click", async function () {
+    var nextVal = !state.security.zero_trust_only;
+    if (nextVal && !window.confirm("Blochezi complet autentificarea cu parolă și permiți accesul EXCLUSIV prin Cloudflare Zero Trust Access? Asigură-te că ai testat deja accesul Zero Trust pe acest domeniu.")) {
+      return;
+    }
+    try {
+      await U.apiFetch("/api/auth", { method: "POST", json: { action: "set_zero_trust_only", enabled: nextVal } });
+      showToast(nextVal ? "Autentificarea cu parolă a fost dezactivată (exclusiv Zero Trust)." : "Autentificarea cu parolă + 2FA a fost reactivată.");
+      loadSecurityPanel();
+    } catch (err) {
+      showToast(err.message || "Eroare la actualizarea modului Zero Trust.", true);
+    }
   });
 
   document.getElementById("revokeSessionsBtn")?.addEventListener("click", async function () {

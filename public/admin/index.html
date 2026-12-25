@@ -693,13 +693,29 @@
                 <button id="totpDisableBtn" type="button" class="hidden px-4 py-2 rounded-full border border-rose-300 text-rose-700 text-[12px] font-semibold">Dezactivează 2FA</button>
               </div>
               <div id="totpSetupBox" class="hidden rounded-2xl bg-[#FCFBF8] border border-[#E8E0D4] p-4 space-y-3">
-                <div class="text-[12px] font-semibold">Copiază cheia secretă în Google Authenticator / Apple Passwords / Authy:</div>
-                <code id="totpSecretCode" class="block p-2.5 rounded-xl bg-white border text-[13px] font-bold tracking-widest select-all"></code>
+                <div class="text-[12px] font-semibold text-[#282824]">1. Adaugă contul în Google Authenticator / Apple Passwords / Authy:</div>
+                <div class="flex items-center gap-2">
+                  <code id="totpSecretCode" class="flex-1 p-2.5 rounded-xl bg-white border text-[13px] font-bold tracking-widest select-all overflow-x-auto"></code>
+                  <button id="totpCopySecretBtn" type="button" class="shrink-0 px-3 py-2 rounded-xl border border-[#E8E0D4] bg-white text-[11px] font-semibold hover:border-[#244B3B]">Copiază</button>
+                </div>
+                <a id="totpDeepLinkBtn" href="#" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#ECF2EF] text-[#244B3B] text-[12px] font-semibold hover:underline">Deschide direct în aplicația Authenticator &rarr;</a>
+                <div class="text-[12px] font-semibold text-[#282824] pt-1">2. Introdu codul de 6 cifre generat pentru activare:</div>
                 <div class="flex gap-2">
-                  <input id="totpVerifyInput" maxlength="8" inputmode="numeric" placeholder="Cod 6 cifre" class="adm-input">
-                  <button id="totpVerifyBtn" type="button" class="shrink-0 px-4 py-2 rounded-xl bg-[#282824] text-white text-[12px] font-semibold">Activează</button>
+                  <input id="totpVerifyInput" maxlength="8" inputmode="numeric" placeholder="Cod 6 cifre" class="adm-input tabular-nums tracking-widest">
+                  <button id="totpVerifyBtn" type="button" class="shrink-0 px-4 py-2 rounded-xl bg-[#244B3B] text-white text-[12px] font-semibold">Activează</button>
                 </div>
               </div>
+            </div>
+          </div>
+
+          <!-- Zero Trust Exclusive Protection Card -->
+          <div class="adm-card p-5 space-y-3 border border-[#E8E0D4]">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-editorial text-[22px] font-bold text-[#282824]">Protecție Maximă: Exclusiv Cloudflare Zero Trust</h3>
+                <p id="ztOnlyDesc" class="text-[12px] text-[#5A5952] mt-0.5">Când este activat, autentificarea prin parolă este blocată complet pe server — accesul în /admin devine posibil DOAR după verificarea emailului în Cloudflare Access.</p>
+              </div>
+              <button id="ztOnlyToggleBtn" type="button" class="shrink-0 px-4 py-2 rounded-full border border-[#244B3B] text-[#244B3B] text-[12px] font-semibold transition"></button>
             </div>
           </div>
 
@@ -855,7 +871,7 @@
     </form>
   </div>
 
-  <script src="/assets/utils.js?v=5"></script>
-  <script src="/assets/admin.js?v=5"></script>
+  <script src="/assets/utils.js?v=6"></script>
+  <script src="/assets/admin.js?v=6"></script>
 </body>
 </html>

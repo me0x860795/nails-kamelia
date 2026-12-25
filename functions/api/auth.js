@@ -39,7 +39,35 @@ async function loadOwnerAuthState(db) {
     )
     .first();
 
-  return { owner, sec };
+  const ztOnlyRow = await db
+    .prepare(`SELECT value FROM settings WHERE key = 'security_zero_trust_only' LIMIT 1`)
+    .first()
+    .catch(() => null);
+
+  return { owner, sec, zeroTrustOnly: ztOnlyRow?.value === "1" };
+}
+
+async function recordFailedLogin(db, actorEmail, currentFails, auditAction) {
+  const nextFails = Number(currentFails || 0) + 1;
+  const lockedUntil =
+    nextFails >= 5
+      ? new Date(Date.now() + 15 * 60 * 1000).toISOString().replace(/\.\d{3}Z$/, "Z")
+      : null;
+  await db
+    .prepare(
+      `UPDATE owner_auth
+       SET failed_attempts = ?1, locked_until = ?2, updated_at = datetime('now')
+       WHERE id = 1`
+    )
+    .bind(nextFails, lockedUntil)
+    .run();
+  await logAudit(db, { email: actorEmail || "unknown", name: "Login Attempt" }, {
+    action: auditAction,
+    entityType: "security",
+    entityId: "1",
+    after: { attempts: nextFails, locked: Boolean(lockedUntil) },
+  });
+  return { nextFails, lockedUntil };
 }
 
 export async function onRequestGet(context) {
@@ -51,7 +79,7 @@ export async function onRequestGet(context) {
   const url = new URL(request.url);
   const wantSessions = url.searchParams.get("sessions") === "1";
 
-  const { owner, sec } = await loadOwnerAuthState(env.DB);
+  const { owner, sec, zeroTrustOnly } = await loadOwnerAuthState(env.DB);
   const auth = await requireAdminAccess(context);
 
   if (wantSessions) {
@@ -94,11 +122,12 @@ export async function onRequestGet(context) {
         has_password: Boolean(sec?.password_hash),
         totp_enabled: Boolean(sec?.totp_enabled),
         zero_trust_configured: Boolean(env.ACCESS_TEAM_DOMAIN && env.ACCESS_AUD),
+        zero_trust_only: Boolean(zeroTrustOnly),
         zero_trust_logout_url: env.ACCESS_TEAM_DOMAIN
           ? `https://${String(env.ACCESS_TEAM_DOMAIN).trim().replace(/^https?:\/\//, "")}/cdn-cgi/access/logout`
           : "",
         email_recovery_available: Boolean(env.ZOHO_API_TOKEN),
-        owner_hint_email: owner?.email ? owner.email.replace(/(^..).*(@.*$)/, "$1***$2") : "",
+        owner_hint_email: auth.ok && owner?.email ? owner.email.replace(/(^..).*(@.*$)/, "$1***$2") : "",
       },
     },
     200,
@@ -119,10 +148,18 @@ export async function onRequestPost(context) {
   if (!parsed.ok) return jsonErr("Corp JSON invalid.", 400, NO_STORE_HEADERS);
 
   const action = sanitizeText(parsed.body.action || "", 40).toLowerCase();
-  const { owner, sec } = await loadOwnerAuthState(env.DB);
+  const { owner, sec, zeroTrustOnly } = await loadOwnerAuthState(env.DB);
 
   // 1. LOGIN (Email + Password + Optional TOTP 2FA)
   if (action === "login") {
+    if (zeroTrustOnly) {
+      return jsonErr(
+        "Autentificarea prin parolă este dezactivată de OWNER. Intră exclusiv prin Cloudflare Zero Trust Access.",
+        403,
+        NO_STORE_HEADERS
+      );
+    }
+
     const email = sanitizeText(parsed.body.email || "", 160).toLowerCase();
     const password = String(parsed.body.password || "");
     const totpCode = sanitizeText(parsed.body.totp_code || "", 12);
@@ -150,24 +187,7 @@ export async function onRequestPost(context) {
     const pwdMatch = emailMatch ? await verifyPasswordPbkdf2(password, sec.password_hash) : false;
 
     if (!emailMatch || !pwdMatch) {
-      const nextFails = Number(sec.failed_attempts || 0) + 1;
-      const lockedUntil =
-        nextFails >= 5
-          ? new Date(Date.now() + 15 * 60 * 1000).toISOString().replace(/\.\d{3}Z$/, "Z")
-          : null;
-      await env.DB.prepare(
-        `UPDATE owner_auth
-         SET failed_attempts = ?1, locked_until = ?2, updated_at = datetime('now')
-         WHERE id = 1`
-      )
-        .bind(nextFails, lockedUntil)
-        .run();
-      await logAudit(env.DB, { email: email || "unknown", name: "Login Attempt" }, {
-        action: "auth.login_failed",
-        entityType: "security",
-        entityId: "1",
-        after: { attempts: nextFails, locked: Boolean(lockedUntil) },
-      });
+      await recordFailedLogin(env.DB, email, sec.failed_attempts, "auth.login_failed");
       return jsonErr("Email sau parolă incorectă.", 401, NO_STORE_HEADERS);
     }
 
@@ -179,7 +199,14 @@ export async function onRequestPost(context) {
       }
       const validTotp = await verifyTotpCode(sec.totp_secret, totpCode);
       if (!validTotp) {
-        return jsonErr("Cod 2FA incorect sau expirat.", 401, NO_STORE_HEADERS);
+        const failInfo = await recordFailedLogin(env.DB, owner.email, sec.failed_attempts, "auth.login_failed_2fa");
+        return jsonErr(
+          failInfo.lockedUntil
+            ? "Prea multe coduri 2FA incorecte. Cont blocat temporar 15 minute."
+            : "Cod 2FA incorect sau expirat.",
+          failInfo.lockedUntil ? 429 : 401,
+          NO_STORE_HEADERS
+        );
       }
     }
 
@@ -396,9 +423,46 @@ export async function onRequestPost(context) {
   }
 
   if (action === "disable_2fa") {
+    if (auth.authVia !== "zero_trust") {
+      const currentPassword = String(parsed.body.current_password || "");
+      const code = sanitizeText(parsed.body.code || "", 12);
+      const pwdOk = sec?.password_hash ? await verifyPasswordPbkdf2(currentPassword, sec.password_hash) : false;
+      const totpOk = sec?.totp_secret ? await verifyTotpCode(sec.totp_secret, code) : false;
+      if (!pwdOk || !totpOk) {
+        return jsonErr("Pentru a dezactiva 2FA fără Zero Trust, confirmă parola și codul 2FA curent.", 401, NO_STORE_HEADERS);
+      }
+    }
     await env.DB.prepare("UPDATE owner_auth SET totp_enabled = 0, totp_secret = '', updated_at = datetime('now') WHERE id = 1").run();
     await logAudit(env.DB, auth.staff, { action: "security.2fa_disabled", entityType: "security", entityId: "1" });
     return jsonOk({ totp_enabled: false }, 200, NO_STORE_HEADERS);
+  }
+
+  // 6b. ZERO TRUST EXCLUSIVE MODE (disables password brute-force vector completely)
+  if (action === "set_zero_trust_only") {
+    const enabled = Boolean(parsed.body.enabled);
+    if (enabled && auth.authVia !== "zero_trust") {
+      return jsonErr(
+        "Conectează-te mai întâi prin Cloudflare Zero Trust Access pentru a activa modul exclusiv Zero Trust (previne blocarea accidentală).",
+        403,
+        NO_STORE_HEADERS
+      );
+    }
+    await env.DB.prepare(
+      `INSERT INTO settings (key, value, updated_at)
+       VALUES ('security_zero_trust_only', ?1, datetime('now'))
+       ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')`
+    )
+      .bind(enabled ? "1" : "0")
+      .run();
+    if (enabled) {
+      await env.DB.prepare("DELETE FROM owner_sessions").run();
+    }
+    await logAudit(env.DB, auth.staff, {
+      action: enabled ? "security.zero_trust_only_on" : "security.zero_trust_only_off",
+      entityType: "security",
+      entityId: "1",
+    });
+    return jsonOk({ zero_trust_only: enabled }, 200, NO_STORE_HEADERS);
   }
 
   // 7. REVOKE OTHER SESSIONS
