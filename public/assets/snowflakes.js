@@ -27,10 +27,11 @@
 
   function startNewYearSnow() {
     if (!isNewYearSnowSeason()) return;
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return;
-    }
     if (document.getElementById("kameliaSnowCanvas")) return;
+
+    var prefersReduced = Boolean(
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
 
     var canvas = document.createElement("canvas");
     canvas.id = "kameliaSnowCanvas";
@@ -53,22 +54,23 @@
     var rafId = 0;
     var lastTs = 0;
     var paused = document.hidden;
+    var speedFactor = prefersReduced ? 0.45 : 1;
 
     function createFlake(randomY) {
-      var isStar = Math.random() < 0.34;
-      var isGold = Math.random() < 0.36;
+      var isStar = Math.random() < 0.42;
+      var isGold = Math.random() < 0.38;
       return {
         x: Math.random() * Math.max(width, 320),
-        y: randomY ? Math.random() * Math.max(height, 480) : -12 - Math.random() * 80,
-        r: isStar ? 2.8 + Math.random() * 2.8 : 1.4 + Math.random() * 2.4,
-        vy: 18 + Math.random() * 26,
-        vx: -8 + Math.random() * 16,
-        swayAmp: 10 + Math.random() * 18,
-        swayFreq: 0.55 + Math.random() * 0.85,
+        y: randomY ? Math.random() * Math.max(height, 480) : -14 - Math.random() * 80,
+        r: isStar ? 4.0 + Math.random() * 4.4 : 1.9 + Math.random() * 2.8,
+        vy: (18 + Math.random() * 24) * speedFactor,
+        vx: (-7 + Math.random() * 14) * speedFactor,
+        swayAmp: (prefersReduced ? 5 : 12) + Math.random() * 16,
+        swayFreq: 0.5 + Math.random() * 0.75,
         phase: Math.random() * Math.PI * 2,
         rot: Math.random() * Math.PI,
-        vRot: (-0.5 + Math.random()) * 0.8,
-        alpha: isGold ? 0.32 + Math.random() * 0.32 : 0.45 + Math.random() * 0.35,
+        vRot: (-0.45 + Math.random() * 0.9) * speedFactor,
+        alpha: isGold ? 0.42 + Math.random() * 0.34 : 0.58 + Math.random() * 0.34,
         isStar: isStar,
         isGold: isGold,
       };
@@ -82,7 +84,7 @@
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      var targetCount = width < 768 ? 24 : 44;
+      var targetCount = prefersReduced ? (width < 768 ? 14 : 22) : (width < 768 ? 26 : 48);
       while (flakes.length < targetCount) flakes.push(createFlake(true));
       if (flakes.length > targetCount) flakes.length = targetCount;
     }
@@ -93,11 +95,11 @@
       ctx.rotate(f.rot);
       var r = f.r;
       ctx.strokeStyle = f.isGold
-        ? "rgba(182, 154, 105, " + f.alpha.toFixed(2) + ")"
-        : "rgba(255, 255, 255, " + Math.min(0.88, f.alpha + 0.1).toFixed(2) + ")";
-      ctx.shadowColor = f.isGold ? "rgba(182, 154, 105, 0.28)" : "rgba(36, 75, 59, 0.18)";
-      ctx.shadowBlur = 3;
-      ctx.lineWidth = Math.max(0.9, r * 0.22);
+        ? "rgba(182, 154, 105, " + Math.min(0.88, f.alpha).toFixed(2) + ")"
+        : "rgba(255, 255, 255, " + Math.min(0.95, f.alpha + 0.08).toFixed(2) + ")";
+      ctx.shadowColor = f.isGold ? "rgba(182, 154, 105, 0.35)" : "rgba(36, 75, 59, 0.25)";
+      ctx.shadowBlur = 4;
+      ctx.lineWidth = Math.max(1.0, r * 0.2);
       ctx.lineCap = "round";
 
       for (var i = 0; i < 3; i += 1) {
@@ -109,11 +111,10 @@
         ctx.lineTo(dx, dy);
         ctx.stroke();
 
-        // Delicate side crystalline ticks on larger flakes
-        if (r >= 3.8) {
-          var tick = r * 0.35;
-          var bx = Math.cos(ang) * (r * 0.58);
-          var by = Math.sin(ang) * (r * 0.58);
+        if (r >= 4.2) {
+          var tick = r * 0.34;
+          var bx = Math.cos(ang) * (r * 0.56);
+          var by = Math.sin(ang) * (r * 0.56);
           ctx.beginPath();
           ctx.moveTo(bx, by);
           ctx.lineTo(bx + Math.cos(ang + 0.65) * tick, by + Math.sin(ang + 0.65) * tick);
@@ -132,9 +133,9 @@
       if (f.isGold) {
         ctx.fillStyle = "rgba(182, 154, 105, " + f.alpha.toFixed(2) + ")";
       } else {
-        ctx.fillStyle = "rgba(255, 255, 255, " + Math.min(0.92, f.alpha + 0.12).toFixed(2) + ")";
-        ctx.strokeStyle = "rgba(36, 75, 59, " + (f.alpha * 0.2).toFixed(2) + ")";
-        ctx.lineWidth = 0.6;
+        ctx.fillStyle = "rgba(255, 255, 255, " + Math.min(0.95, f.alpha + 0.1).toFixed(2) + ")";
+        ctx.strokeStyle = "rgba(36, 75, 59, " + (f.alpha * 0.22).toFixed(2) + ")";
+        ctx.lineWidth = 0.7;
         ctx.stroke();
       }
       ctx.fill();
@@ -191,6 +192,7 @@
 
     window.KameliaSnow = {
       active: true,
+      reducedMotionMode: prefersReduced,
       season: "Dec 1 - Jan 31 (Europe/Chisinau)",
       getChisinauMonthDay: getChisinauMonthDay,
     };
