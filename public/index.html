@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="/assets/style.css?v=5">
+  <link rel="stylesheet" href="/assets/style.css?v=6">
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <script id="schemaJsonLd" type="application/ld+json">
     {
@@ -302,7 +302,7 @@
               <a
                 href="#booking"
                 data-i18n="cta_book"
-                class="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[14px] font-semibold tracking-wide shadow-[0_14px_28px_-12px_rgba(36, 75, 59,0.65)] transition"
+                class="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[14px] font-semibold tracking-wide shadow-[0_14px_28px_-12px_rgba(36,75,59,0.65)] transition"
               >
                 Programează-te
               </a>
@@ -595,7 +595,7 @@
         </div>
 
         <!-- Individual Service Cards Grid -->
-        <div id="servicesGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        <div id="servicesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
 
         <div id="servicesExpandWrap" class="hidden pt-2 text-center">
           <button
@@ -673,7 +673,7 @@
           </p>
         </div>
 
-        <div id="teamShowcase" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        <div id="teamShowcase" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
       </div>
     </section>
 
@@ -840,7 +840,7 @@
           </a>
         </div>
 
-        <div id="reviewsGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        <div id="reviewsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
       </div>
     </section>
 
@@ -1019,7 +1019,7 @@
   </footer>
 
   <!-- Mobile Sticky Bottom Quick Action Bar -->
-  <div id="mobileStickyBar" class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-[#F7F4EE]/95 backdrop-blur-md border-t border-[#E8E0D4]/70 px-3 py-2.5 flex items-center gap-2 shadow-[0_-8px_24px_rgba(40, 40, 36,0.08)] transition-transform duration-300">
+  <div id="mobileStickyBar" class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-[#F7F4EE]/95 backdrop-blur-md border-t border-[#E8E0D4]/70 px-3 py-2.5 flex items-center gap-2 shadow-[0_-8px_24px_rgba(40,40,36,0.08)] transition-transform duration-300">
     <a id="mobileQuickCall" href="tel:" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-full bg-white border border-[#E8E0D4] text-[12px] font-semibold text-[#282824]">
       <svg class="w-4 h-4 text-[#244B3B]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/>
@@ -1046,8 +1046,8 @@
     <button id="lbNext" type="button" aria-label="Next" class="flex items-center justify-center absolute right-3 sm:right-5 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/15 text-white text-xl hover:bg-white/25 transition">&rsaquo;</button>
   </div>
 
-  <script src="/assets/i18n.js?v=5"></script>
-  <script src="/assets/utils.js?v=5"></script>
+  <script src="/assets/i18n.js?v=6"></script>
+  <script src="/assets/utils.js?v=6"></script>
   <script>
     (function () {
       "use strict";
@@ -1097,7 +1097,7 @@
 
       window.addEventListener("scroll", function () {
         var hdr = document.getElementById("topNav");
-        hdr.classList.toggle("shadow-[0_10px_30px_-14px_rgba(40, 40, 36,0.14)]", window.scrollY > 14);
+        hdr.classList.toggle("shadow-[0_10px_30px_-14px_rgba(40,40,36,0.14)]", window.scrollY > 14);
       });
 
       // Scroll reveal progressive enhancement
@@ -1661,7 +1661,7 @@
             var catsHtml = offeredServices.length > 0
               ? '<div class="flex flex-wrap gap-1.5">' +
                 offeredServices.slice(0, 4).map(function (sv) {
-                  return '<span class="px-2.5 py-1 rounded-full bg-[#F7F4EE] border border-[#E8E0D4]/60 text-[11px] font-medium text-[#282824]">' + U.escapeHtml(I18n.pick(sv, "name")) + "</span>";
+                  return '<span class="px-2.5 py-1 rounded-full bg-[#F7F4EE] border border-[#E8E0D4]/60 text-[11px] font-medium text-[#282824] max-w-full break-words">' + U.escapeHtml(I18n.pick(sv, "name")) + "</span>";
                 }).join("") +
                 (offeredServices.length > 4 ? '<span class="px-2 py-1 text-[11px] text-[#282824]/60">+' + (offeredServices.length - 4) + "</span>" : "") +
                 "</div>"
@@ -1691,8 +1691,8 @@
               : "";
 
             return (
-              '<article class="lux-card rounded-[24px] p-6 sm:p-7 flex flex-col justify-between gap-5">' +
-              '  <div class="space-y-4">' +
+              '<article class="lux-card min-w-0 overflow-hidden rounded-[24px] p-5 sm:p-7 flex flex-col justify-between gap-5">' +
+              '  <div class="space-y-4 min-w-0">' +
               '    <div class="flex items-center gap-4">' +
               avatarHtml +
               '      <div class="min-w-0">' +

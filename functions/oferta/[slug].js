@@ -282,7 +282,7 @@ export async function onRequestGet({ request, env, params }) {
   </header>
 
   <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-14">
-    <div class="bg-white border border-[#E8E0D4]/65 rounded-[24px] shadow-[0_18px_48px_-22px_rgba(40, 40, 36,0.18)] overflow-hidden grid lg:grid-cols-12">
+    <div class="bg-white border border-[#E8E0D4]/65 rounded-[24px] shadow-[0_18px_48px_-22px_rgba(40,40,36,0.18)] overflow-hidden grid lg:grid-cols-12">
       <div class="lg:col-span-5 bg-[#FCFBF8] flex items-center justify-center p-6 sm:p-8 relative">
         <img id="promoImg" src="${escapeHtml(ogImage)}" alt="${escapeHtml(metaLoc.title)}" class="w-full max-h-[420px] object-cover rounded-2xl shadow-sm bg-white border border-[#E8E0D4]/45">
         ${promo.discount_text ? `<span id="discountBadge" class="absolute top-8 left-8 px-3.5 py-1.5 rounded-full bg-[#B69A69] text-[#282824] text-xs font-bold tracking-wide shadow">${escapeHtml(promo.discount_text)}</span>` : ""}
