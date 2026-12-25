@@ -2111,6 +2111,20 @@
     document.getElementById("totpSecretCode").textContent = res.secret;
     var linkEl = document.getElementById("totpDeepLinkBtn");
     if (linkEl && res.otpauth_url) linkEl.href = res.otpauth_url;
+    var qrBox = document.getElementById("totpQrBox");
+    if (qrBox && window.qrcode && res.otpauth_url) {
+      try {
+        var qr = window.qrcode(0, "M");
+        qr.addData(res.otpauth_url);
+        qr.make();
+        qrBox.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 3, scalable: true, alt: "Cod QR 2FA Kamelia Admin" });
+        var svgEl = qrBox.querySelector("svg");
+        if (svgEl) svgEl.setAttribute("class", "w-44 h-44 block mx-auto");
+        qrBox.classList.remove("hidden");
+      } catch (_) {
+        qrBox.classList.add("hidden");
+      }
+    }
     document.getElementById("totpSetupBox").classList.remove("hidden");
   });
 
