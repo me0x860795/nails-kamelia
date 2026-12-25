@@ -139,6 +139,20 @@
 </head>
 <body data-i18n-title="page_title_home" class="min-h-screen antialiased selection:bg-[#244B3B]/20 selection:text-[#282824]">
 
+  <!-- Owner-only Maintenance Indicator Ribbon (shown exclusively when logged-in Owner previews live site) -->
+  <div id="ownerMaintPreviewBar" class="hidden bg-amber-950 text-amber-50 text-[12px] px-4 py-2 border-b border-amber-800/70">
+    <div class="max-w-[1240px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 font-medium">
+        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+        <span><strong>Mod Mentenanță ACTIV:</strong> vizitatorii publici văd pagina de mentenanță, tu vezi previzualizarea OWNER.</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="/?preview_maint=1" class="px-3 py-1 rounded-full bg-amber-100 text-amber-950 font-semibold hover:bg-white transition">Vezi /mentenanta</a>
+        <a href="/admin/" class="px-3 py-1 rounded-full border border-amber-300/60 text-amber-50 font-semibold hover:bg-amber-900 transition">Panou Admin</a>
+      </div>
+    </div>
+  </div>
+
   <!-- Sticky Translucent Emerald Header + Forest Dark Accent -->
   <header id="topNav" class="sticky top-0 z-40 bg-[#12B896]/20 backdrop-blur-md border-b border-[#12B896]/30 transition-shadow duration-300">
     <div class="max-w-[1240px] mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-[78px] flex items-center justify-between gap-2 sm:gap-3">
@@ -3093,6 +3107,10 @@
         if (results[0].status === "fulfilled") {
           state.settings = results[0].value.settings || {};
           state.turnstileSiteKey = results[0].value.turnstile_site_key || "";
+          var ownerMaintBar = document.getElementById("ownerMaintPreviewBar");
+          if (ownerMaintBar) {
+            ownerMaintBar.classList.toggle("hidden", !results[0].value.owner_preview);
+          }
           if (!localStorage.getItem("kamelia_lang") && state.settings.default_lang) {
             I18n.setLang(state.settings.default_lang);
           }

@@ -21,6 +21,7 @@ async function callTelegram(env, method, payload) {
 
 export function buildBookingTelegramPayload(booking, staff) {
   const isOwnerBooking = staff?.role === "owner";
+  const canSelfConfirm = isOwnerBooking || Number(staff?.can_self_confirm) === 1;
   const statusIcon =
     booking.status === "confirmed"
       ? "✅ CONFIRMATĂ"
@@ -60,11 +61,18 @@ export function buildBookingTelegramPayload(booking, staff) {
   }
 
   if (!isOwnerBooking && booking.status === "pending") {
-    lines.push(
-      ``,
-      `<b>Confirmare Meșter:</b> ${Number(booking.staff_confirmed) === 1 ? "✅ Confirmat" : "⏳ Așteaptă"}`,
-      `<b>Confirmare Principal:</b> ${Number(booking.owner_confirmed) === 1 ? "✅ Confirmat" : "⏳ Așteaptă"}`
-    );
+    if (canSelfConfirm) {
+      lines.push(
+        ``,
+        `🔓 <i>Confirmare autonomă activă (meșterul poate confirma fără acord Principal)</i>`
+      );
+    } else {
+      lines.push(
+        ``,
+        `<b>Confirmare Meșter:</b> ${Number(booking.staff_confirmed) === 1 ? "✅ Confirmat" : "⏳ Așteaptă"}`,
+        `<b>Confirmare Principal:</b> ${Number(booking.owner_confirmed) === 1 ? "✅ Confirmat" : "⏳ Așteaptă"}`
+      );
+    }
   }
   if (Number(booking.email_sent) === 1) {
     lines.push(`<b>Email clientă:</b> ✉️ Trimis automat`);
@@ -78,6 +86,14 @@ export function buildBookingTelegramPayload(booking, staff) {
           { text: "✅ Confirmă Programarea", callback_data: `bk:oc:${booking.id}` },
           { text: "❌ Anulează", callback_data: `bk:ca:${booking.id}` }
         ]
+      ];
+    } else if (canSelfConfirm) {
+      keyboard = [
+        [
+          { text: "✅ Confirmă Meșter", callback_data: `bk:sc:${booking.id}` },
+          { text: "👑 Confirmă Principal", callback_data: `bk:oc:${booking.id}` }
+        ],
+        [{ text: "❌ Anulează", callback_data: `bk:ca:${booking.id}` }]
       ];
     } else {
       const row1 = [];

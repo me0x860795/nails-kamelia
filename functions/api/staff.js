@@ -1,5 +1,6 @@
 import { logAudit } from "./utils/audit.js";
 import { requireAdminAccess } from "./utils/auth.js";
+import { ensureStaffRuntimeColumns } from "./utils/booking-schema.js";
 import { isValidDateStr, isValidTimeStr, timeToMinutes } from "./utils/chisinau.js";
 import { deleteImagesFromGitHub, uploadSingleImageToGitHub } from "./utils/github.js";
 import {
@@ -30,7 +31,7 @@ const STAFF_PUBLIC_COLS = `
 
 const STAFF_ADMIN_COLS = `
   id, name, first_name, last_name, email, phone, role, telegram_user_id, cal_link,
-  is_active, show_on_site, status, deactivated_at, created_at,
+  is_active, show_on_site, can_self_confirm, status, deactivated_at, created_at,
   photo_key, photo_url,
   specialty_ro, specialty_ru, specialty_en,
   bio_ro, bio_ru, bio_en,
@@ -190,6 +191,9 @@ function validateStaffPayload(body, existing = null) {
   const showRaw = body.show_on_site ?? existing?.show_on_site ?? 1;
   const showOnSite = showRaw === 0 || showRaw === "0" || showRaw === false ? 0 : 1;
 
+  const selfConfRaw = body.can_self_confirm ?? existing?.can_self_confirm ?? 0;
+  const canSelfConfirm = selfConfRaw === 1 || selfConfRaw === "1" || selfConfRaw === true ? 1 : 0;
+
   const specialtyRo = sanitizeText(body.specialty_ro ?? existing?.specialty_ro ?? "", 140);
   const specialtyRu = sanitizeText(body.specialty_ru ?? existing?.specialty_ru ?? "", 140);
   const specialtyEn = sanitizeText(body.specialty_en ?? existing?.specialty_en ?? "", 140);
@@ -222,6 +226,7 @@ function validateStaffPayload(body, existing = null) {
       status,
       is_active: isActive,
       show_on_site: showOnSite,
+      can_self_confirm: canSelfConfirm,
       specialty_ro: specialtyRo,
       specialty_ru: specialtyRu,
       specialty_en: specialtyEn,
@@ -363,6 +368,7 @@ export async function onRequestGet(context) {
   }
 
   try {
+    await ensureStaffRuntimeColumns(env.DB);
     const { results } = await env.DB.prepare(
       `SELECT ${STAFF_ADMIN_COLS}
        FROM staff
@@ -445,13 +451,14 @@ export async function onRequestPost(context) {
 
   const d = check.data;
   try {
+    await ensureStaffRuntimeColumns(env.DB);
     const res = await env.DB.prepare(
       `INSERT INTO staff (
          name, first_name, last_name, email, phone, role, telegram_user_id, cal_link,
-         is_active, show_on_site, status, deactivated_at,
+         is_active, show_on_site, can_self_confirm, status, deactivated_at,
          photo_key, photo_url, specialty_ro, specialty_ru, specialty_en,
          bio_ro, bio_ru, bio_en, experience_years, service_categories
-       ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, CASE WHEN ?9 = 0 THEN datetime('now') ELSE NULL END, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21)`
+       ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, CASE WHEN ?9 = 0 THEN datetime('now') ELSE NULL END, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22)`
     )
       .bind(
         d.name,
@@ -464,6 +471,7 @@ export async function onRequestPost(context) {
         d.cal_link,
         d.is_active,
         d.show_on_site,
+        d.can_self_confirm,
         d.status,
         photoKey,
         photoUrl,
@@ -528,6 +536,7 @@ async function handleStaffUpdate(context) {
   if (!id) return jsonErr("ID membru invalid.", 400, NO_STORE_HEADERS);
 
   try {
+    await ensureStaffRuntimeColumns(env.DB);
     const existing = await env.DB.prepare(`SELECT ${STAFF_ADMIN_COLS} FROM staff WHERE id = ?1`).bind(id).first();
     if (!existing) {
       return jsonErr("Membrul echipei nu a fost găsit.", 404, NO_STORE_HEADERS);
@@ -587,19 +596,20 @@ async function handleStaffUpdate(context) {
              cal_link = ?8,
              is_active = ?9,
              show_on_site = ?10,
-             status = ?11,
+             can_self_confirm = ?11,
+             status = ?12,
              deactivated_at = CASE WHEN ?9 = 0 THEN COALESCE(deactivated_at, datetime('now')) ELSE NULL END,
-             photo_key = ?12,
-             photo_url = ?13,
-             specialty_ro = ?14,
-             specialty_ru = ?15,
-             specialty_en = ?16,
-             bio_ro = ?17,
-             bio_ru = ?18,
-             bio_en = ?19,
-             experience_years = ?20,
-             service_categories = ?21
-         WHERE id = ?22`
+             photo_key = ?13,
+             photo_url = ?14,
+             specialty_ro = ?15,
+             specialty_ru = ?16,
+             specialty_en = ?17,
+             bio_ro = ?18,
+             bio_ru = ?19,
+             bio_en = ?20,
+             experience_years = ?21,
+             service_categories = ?22
+         WHERE id = ?23`
       )
         .bind(
           d.name,
@@ -612,6 +622,7 @@ async function handleStaffUpdate(context) {
           d.cal_link,
           d.is_active,
           d.show_on_site,
+          d.can_self_confirm,
           d.status,
           photoKey,
           photoUrl,

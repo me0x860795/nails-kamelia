@@ -1,5 +1,11 @@
+import { ensureBookingInspirationColumns } from "./utils/booking-schema.js";
 import { cancelBookingInCalCom, syncBookingToCalCom } from "./utils/cal-sync.js";
-import { sendBookingCancellationEmail, sendBookingConfirmationEmail } from "./utils/email.js";
+import {
+  isEmailConfigured,
+  sendBookingCancellationEmail,
+  sendBookingConfirmationEmail,
+  sendOwnerStatusUpdateEmail,
+} from "./utils/email.js";
 import {
   NO_STORE_HEADERS,
   escapeHtml,
@@ -15,10 +21,12 @@ import {
 } from "./utils/telegram.js";
 
 async function loadBookingWithStaff(db, bookingId) {
+  await ensureBookingInspirationColumns(db);
   return db
     .prepare(
       `SELECT b.*, s.id AS s_id, s.name AS s_name, s.email AS s_email,
-              s.role AS s_role, s.telegram_user_id AS s_tg, s.cal_link AS s_cal_link
+              s.role AS s_role, s.telegram_user_id AS s_tg, s.cal_link AS s_cal_link,
+              s.can_self_confirm AS s_self_confirm
        FROM bookings b
        JOIN staff s ON s.id = b.staff_id
        WHERE b.id = ?1`
@@ -35,6 +43,7 @@ function splitBookingStaff(row) {
     role: row.s_role,
     telegram_user_id: row.s_tg,
     cal_link: row.s_cal_link,
+    can_self_confirm: row.s_self_confirm,
   };
 }
 
@@ -159,15 +168,17 @@ export async function onRequestPost(context) {
           .run();
         callbackNotice = "Programare confirmată!";
       } else if (action === "sc") {
+        const allowDirect = Number(row.s_self_confirm) === 1;
         await env.DB.prepare(
           `UPDATE bookings
            SET staff_confirmed = 1,
-               status = CASE WHEN owner_confirmed = 1 THEN 'confirmed' ELSE 'pending' END
+               owner_confirmed = CASE WHEN ?2 = 1 THEN 1 ELSE owner_confirmed END,
+               status = CASE WHEN ?2 = 1 OR owner_confirmed = 1 THEN 'confirmed' ELSE 'pending' END
            WHERE id = ?1 AND status != 'cancelled'`
         )
-          .bind(bookingId)
+          .bind(bookingId, allowDirect ? 1 : 0)
           .run();
-        callbackNotice = "Confirmare meșter salvată.";
+        callbackNotice = allowDirect ? "Programare confirmată direct!" : "Confirmare meșter salvată.";
       } else if (action === "oa") {
         await env.DB.prepare(
           `UPDATE bookings
@@ -217,7 +228,7 @@ export async function onRequestPost(context) {
             if (freshRow.cal_external_id) {
               await cancelBookingInCalCom(env, freshRow).catch(() => {});
             }
-            if (freshRow.client_email && env.ZOHO_API_TOKEN) {
+            if (freshRow.client_email && isEmailConfigured(env)) {
               const cancelMail = await sendBookingCancellationEmail(env, freshRow, freshStaff, freshRow.notes || "");
               if (cancelMail.ok) {
                 await env.DB.prepare(
@@ -228,7 +239,29 @@ export async function onRequestPost(context) {
                   .catch(() => {});
               }
             }
+            if (actor.role !== "owner") {
+              await sendOwnerStatusUpdateEmail(
+                env,
+                freshRow,
+                freshStaff,
+                `${actor.name} a anulat programarea în Telegram`
+              ).catch(() => {});
+            }
           })()
+        );
+      }
+
+      if (action === "sc" && actor.role !== "owner" && typeof context.waitUntil === "function") {
+        context.waitUntil(
+          sendOwnerStatusUpdateEmail(
+            env,
+            freshRow,
+            freshStaff,
+            freshRow.status === "confirmed"
+              ? `${actor.name} a confirmat programarea direct`
+              : `${actor.name} a confirmat ca meșter (așteaptă acordul tău)`,
+            "Acțiune înregistrată din Telegram."
+          ).catch(() => {})
         );
       }
 
@@ -241,6 +274,13 @@ export async function onRequestPost(context) {
       if (claimedEmail && typeof context.waitUntil === "function") {
         context.waitUntil(
           (async () => {
+            if (!isEmailConfigured(env)) {
+              await env.DB.prepare("UPDATE bookings SET email_sent = 0 WHERE id = ?1")
+                .bind(bookingId)
+                .run()
+                .catch(() => {});
+              return;
+            }
             const mailRes = await sendBookingConfirmationEmail(env, freshRow, freshStaff);
             if (!mailRes.ok) {
               await env.DB.prepare("UPDATE bookings SET email_sent = 0 WHERE id = ?1")

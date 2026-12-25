@@ -1,5 +1,5 @@
 import { logAudit } from "./utils/audit.js";
-import { requireAdminAccess } from "./utils/auth.js";
+import { isAuthenticatedOwner, requireAdminAccess } from "./utils/auth.js";
 import { loadSettingsMap } from "./utils/email.js";
 import {
   NO_STORE_HEADERS,
@@ -33,6 +33,8 @@ const TEXT_SETTING_KEYS = new Set([
   "maintenance_message_ro",
   "maintenance_message_ru",
   "maintenance_message_en",
+  "sender_email",
+  "owner_notify_email",
 ]);
 
 const URL_SETTING_KEYS = new Set(["maps_url", "instagram_url", "tiktok_url"]);
@@ -51,15 +53,17 @@ function validateHttpUrlOrEmpty(raw) {
   }
 }
 
-export async function onRequestGet({ env }) {
+export async function onRequestGet({ request, env }) {
   if (!env.DB) {
     return jsonErr("Configurația bazei de date lipsește.", 500, NO_STORE_HEADERS);
   }
   try {
-    const settings = await loadSettingsMap(env.DB);
+    const isOwner = await isAuthenticatedOwner(env, request).catch(() => false);
+    const settings = await loadSettingsMap(env.DB, { includeSecrets: isOwner });
     return jsonOk(
       {
         settings,
+        owner_preview: Boolean(isOwner && settings.maintenance_mode === "1"),
         turnstile_site_key: env.TURNSTILE_SITE_KEY || "",
       },
       200,
@@ -118,7 +122,7 @@ export async function onRequestPut(context) {
   }
 
   try {
-    const beforeSettings = await loadSettingsMap(env.DB);
+    const beforeSettings = await loadSettingsMap(env.DB, { includeSecrets: true });
     const statements = updates.map(({ key, value }) =>
       env.DB.prepare(
         `INSERT INTO settings (key, value, updated_at)
@@ -129,7 +133,7 @@ export async function onRequestPut(context) {
       ).bind(key, value)
     );
     await env.DB.batch(statements);
-    const settings = await loadSettingsMap(env.DB);
+    const settings = await loadSettingsMap(env.DB, { includeSecrets: true });
 
     const beforeDiff = {};
     const afterDiff = {};

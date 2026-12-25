@@ -1,5 +1,6 @@
 import { logAudit } from "./utils/audit.js";
 import { requireAdminAccess } from "./utils/auth.js";
+import { createBookingActionUrls } from "./utils/action-token.js";
 import { ensureBookingInspirationColumns } from "./utils/booking-schema.js";
 import { parseAndValidatePhone, buildGoogleCalendarTemplateUrl } from "./utils/calendar.js";
 import { cancelBookingInCalCom, syncBookingToCalCom } from "./utils/cal-sync.js";
@@ -12,7 +13,13 @@ import {
   isValidTimeStr,
   utcIsoToChisinauParts,
 } from "./utils/chisinau.js";
-import { loadSettingsMap, sendBookingCancellationEmail, sendBookingConfirmationEmail } from "./utils/email.js";
+import {
+  isEmailConfigured,
+  loadSettingsMap,
+  sendBookingCancellationEmail,
+  sendBookingConfirmationEmail,
+  sendStaffAndOwnerNewBookingEmails,
+} from "./utils/email.js";
 import { deleteImagesFromGitHub, uploadSingleImageToGitHub } from "./utils/github.js";
 import {
   NO_STORE_HEADERS,
@@ -58,9 +65,11 @@ function serializeBookingRow(row, settings = null) {
 }
 
 async function dispatchBookingNotifications(env, booking, staff, opts = {}) {
+  const emailActive = isEmailConfigured(env);
   const result = {
     telegram: env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID ? "pending" : "not_configured",
-    email: env.ZOHO_API_TOKEN && booking.client_email ? "pending" : "not_configured",
+    email: emailActive && booking.client_email ? "pending" : "not_configured",
+    staff_email: emailActive ? "pending" : "not_configured",
     calcom: env.CAL_API_KEY ? "pending" : "not_configured",
   };
 
@@ -110,7 +119,7 @@ async function dispatchBookingNotifications(env, booking, staff, opts = {}) {
     }
 
     if (booking.client_email) {
-      if (!env.ZOHO_API_TOKEN) {
+      if (!emailActive) {
         result.email = "not_configured";
         notifStatus = "not_configured";
       } else {
@@ -136,15 +145,29 @@ async function dispatchBookingNotifications(env, booking, staff, opts = {}) {
         }
       }
     }
-  } else if (result.telegram === "sent") {
-    notifStatus = "sent";
-    await env.DB.prepare("UPDATE bookings SET notification_status = 'sent' WHERE id = ?1")
-      .bind(booking.id)
-      .run();
   } else {
-    await env.DB.prepare("UPDATE bookings SET notification_status = ?1 WHERE id = ?2")
-      .bind(notifStatus, booking.id)
-      .run();
+    // New pending booking: notify assigned staff personal Gmail + Owner notification email with signed 1-click actions
+    let staffMailSent = 0;
+    if (emailActive) {
+      try {
+        const actionUrls = await createBookingActionUrls(env, opts.origin || "https://nails.kamelia.md", booking.id, staff?.id || booking.staff_id);
+        const stMail = await sendStaffAndOwnerNewBookingEmails(env, booking, staff, actionUrls);
+        staffMailSent = Number(stMail?.sent || 0);
+        result.staff_email = staffMailSent > 0 ? "sent" : "skipped";
+      } catch {
+        result.staff_email = "failed";
+      }
+    }
+    if (result.telegram === "sent" || staffMailSent > 0) {
+      notifStatus = "sent";
+      await env.DB.prepare("UPDATE bookings SET notification_status = 'sent' WHERE id = ?1")
+        .bind(booking.id)
+        .run();
+    } else {
+      await env.DB.prepare("UPDATE bookings SET notification_status = ?1 WHERE id = ?2")
+        .bind(notifStatus, booking.id)
+        .run();
+    }
   }
 
   return { notifications: result, notification_status: notifStatus, notification_error: notifError };
@@ -378,7 +401,7 @@ export async function onRequestPost(context) {
     // Atomic non-overlapping insertion loop across candidate staff (race-safe in SQLite D1)
     for (const candidateId of candidateStaffIds) {
       const staffRow = await env.DB.prepare(
-        "SELECT id, name, email, role, telegram_user_id, cal_link FROM staff WHERE id = ?1 AND is_active = 1"
+        "SELECT id, name, first_name, email, role, telegram_user_id, cal_link, can_self_confirm FROM staff WHERE id = ?1 AND is_active = 1"
       )
         .bind(candidateId)
         .first();
@@ -467,7 +490,8 @@ export async function onRequestPost(context) {
       );
     }
 
-    const notifInfo = await dispatchBookingNotifications(env, insertedBooking, chosenStaff);
+    const reqOrigin = new URL(request.url).origin;
+    const notifInfo = await dispatchBookingNotifications(env, insertedBooking, chosenStaff, { origin: reqOrigin });
     insertedBooking.notification_status = notifInfo.notification_status;
     insertedBooking.notification_error = notifInfo.notification_error;
 
@@ -627,7 +651,7 @@ async function handleBookingUpdate(context) {
     }
 
     const nextStaffRow = await env.DB.prepare(
-      "SELECT id, name, email, role, telegram_user_id, cal_link FROM staff WHERE id = ?1"
+      "SELECT id, name, first_name, email, role, telegram_user_id, cal_link, can_self_confirm FROM staff WHERE id = ?1"
     )
       .bind(nextStaffId)
       .first();
@@ -700,7 +724,7 @@ async function handleBookingUpdate(context) {
 
     let notifInfo = {
       notifications: {
-        email: updated.email_sent ? "sent" : env.ZOHO_API_TOKEN ? "skipped" : "not_configured",
+        email: updated.email_sent ? "sent" : isEmailConfigured(env) ? "skipped" : "not_configured",
         calcom: updated.cal_external_id ? "synced" : env.CAL_API_KEY ? "skipped" : "not_configured",
         telegram: existing.telegram_message_id ? "existing" : env.TELEGRAM_BOT_TOKEN ? "skipped" : "not_configured",
       },
@@ -733,7 +757,7 @@ async function handleBookingUpdate(context) {
       }
 
       let emailState = "not_configured";
-      if (updated.client_email && env.ZOHO_API_TOKEN) {
+      if (updated.client_email && isEmailConfigured(env)) {
         const cancelMail = await sendBookingCancellationEmail(env, updated, nextStaffRow, nextNotes);
         if (cancelMail.ok) {
           emailState = "sent";

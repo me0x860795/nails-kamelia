@@ -42,6 +42,7 @@ CREATE TABLE IF NOT EXISTS staff (
   cal_link TEXT NOT NULL DEFAULT '',
   is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
   show_on_site INTEGER NOT NULL DEFAULT 1 CHECK (show_on_site IN (0, 1)),
+  can_self_confirm INTEGER NOT NULL DEFAULT 0 CHECK (can_self_confirm IN (0, 1)),
   status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'paused', 'inactive')),
   deactivated_at TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),

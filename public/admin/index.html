@@ -311,7 +311,7 @@
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
                   <span id="bkIntGcalBadge" class="px-2.5 py-1 rounded-full bg-[#ECF2EF] text-[#244B3B] border border-[#244B3B]/25">Google Calendar Feed: Activ</span>
-                  <span id="bkIntEmailBadge" class="px-2.5 py-1 rounded-full bg-[#FCFBF8] text-[#5A5952] border border-[#E8E0D4]">Email Zoho: se verifică...</span>
+                  <span id="bkIntEmailBadge" class="px-2.5 py-1 rounded-full bg-[#FCFBF8] text-[#5A5952] border border-[#E8E0D4]">Email Studio: se verifică...</span>
                   <span id="bkIntCalBadge" class="px-2.5 py-1 rounded-full bg-[#FCFBF8] text-[#5A5952] border border-[#E8E0D4]">Cal.com API: se verifică...</span>
                   <span id="bkIntTgBadge" class="px-2.5 py-1 rounded-full bg-[#FCFBF8] text-[#5A5952] border border-[#E8E0D4]">Telegram: se verifică...</span>
                 </div>
@@ -391,7 +391,7 @@
                 <div><label class="adm-label">Prenume *</label><input id="stFirstName" required maxlength="60" class="adm-input" placeholder="ex: Anastasia"></div>
                 <div><label class="adm-label">Nume</label><input id="stLastName" maxlength="60" class="adm-input" placeholder="ex: Popa"></div>
                 <div><label class="adm-label">Telefon</label><input id="stPhone" maxlength="40" class="adm-input" placeholder="+373 60 000 000"></div>
-                <div><label class="adm-label">Email (opțional pt staff)</label><input id="stEmail" type="email" maxlength="160" class="adm-input" placeholder="specialist@kamelia.md"></div>
+                <div><label class="adm-label">Email personal Gmail (pt notificări programări)</label><input id="stEmail" type="email" maxlength="160" class="adm-input" placeholder="mester@gmail.com"></div>
                 <div><label class="adm-label">Telegram User ID (opțional)</label><input id="stTelegramId" maxlength="20" class="adm-input" placeholder="123456789"></div>
                 <div><label class="adm-label">Cal.com link fallback</label><input id="stCalLink" maxlength="160" class="adm-input" placeholder="kamelia/manichiura"></div>
                 <div>
@@ -403,9 +403,15 @@
                   </select>
                 </div>
                 <div><label class="adm-label">Ani experiență</label><input id="stExpYears" type="number" min="0" max="60" value="0" class="adm-input"></div>
-                <div class="sm:col-span-2 flex items-center gap-2.5 pt-1">
-                  <input id="stShowOnSite" type="checkbox" checked class="w-4 h-4 accent-[#244B3B]">
-                  <label for="stShowOnSite" class="text-[13px] font-semibold text-[#282824]">Vizibil pe site-ul public (Echipă &amp; Programări)</label>
+                <div class="sm:col-span-2 flex flex-col gap-2 pt-1">
+                  <label class="flex items-center gap-2.5 text-[13px] font-semibold text-[#282824]">
+                    <input id="stShowOnSite" type="checkbox" checked class="w-4 h-4 accent-[#244B3B]">
+                    <span>Vizibil pe site-ul public (Echipă &amp; Programări)</span>
+                  </label>
+                  <label class="flex items-center gap-2.5 text-[13px] font-semibold text-[#244B3B]">
+                    <input id="stCanSelfConfirm" type="checkbox" class="w-4 h-4 accent-[#244B3B]">
+                    <span>Poate confirma programările singură (fără acordul Meșterului Principal)</span>
+                  </label>
                 </div>
               </div>
             </div>
@@ -681,6 +687,17 @@
               </div>
             </div>
 
+            <div class="pt-4 border-t border-[#E8E0D4] space-y-3">
+              <div>
+                <div class="text-[12px] font-bold uppercase tracking-wider text-[#244B3B]">Email Studio &amp; Notificări OWNER</div>
+                <p class="text-[12px] text-[#5A5952]">Adresa centrală Gmail din care pleacă confirmările și adresa ta pe care primești notificări la fiecare programare nouă/confirmată.</p>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-3">
+                <div><label class="adm-label">Email trimitere salon (Gmail Studio)</label><input id="set_sender_email" type="email" class="adm-input" placeholder="programari_nails.kamelia.md@gmail.com"></div>
+                <div><label class="adm-label">Email notificări OWNER (pentru copii)</label><input id="set_owner_notify_email" class="adm-input" placeholder="mamolea.igor@gmail.com"></div>
+              </div>
+            </div>
+
             <div class="rounded-2xl bg-[#FCFBF8] border border-[#E8E0D4] p-4 flex items-center gap-3">
               <input id="set_privacy_review_initial_only" type="checkbox" class="w-4 h-4 accent-[#244B3B]">
               <label for="set_privacy_review_initial_only" class="text-[13px] font-semibold text-[#282824]">
@@ -949,6 +966,6 @@
 
   <script src="/assets/qrcode.js?v=1"></script>
   <script src="/assets/utils.js?v=7"></script>
-  <script src="/assets/admin.js?v=11"></script>
+  <script src="/assets/admin.js?v=12"></script>
 </body>
 </html>

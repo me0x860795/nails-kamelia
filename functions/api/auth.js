@@ -9,7 +9,7 @@ import {
   verifyPasswordPbkdf2,
   verifyTotpCode,
 } from "./utils/auth.js";
-import { sendTransactionalEmail } from "./utils/email.js";
+import { isEmailConfigured, sendTransactionalEmail } from "./utils/email.js";
 import {
   NO_STORE_HEADERS,
   escapeHtml,
@@ -126,7 +126,7 @@ export async function onRequestGet(context) {
         zero_trust_logout_url: env.ACCESS_TEAM_DOMAIN
           ? `https://${String(env.ACCESS_TEAM_DOMAIN).trim().replace(/^https?:\/\//, "")}/cdn-cgi/access/logout`
           : "",
-        email_recovery_available: Boolean(env.ZOHO_API_TOKEN),
+        email_recovery_available: isEmailConfigured(env),
         owner_hint_email: auth.ok && owner?.email ? owner.email.replace(/(^..).*(@.*$)/, "$1***$2") : "",
       },
     },
@@ -271,9 +271,9 @@ export async function onRequestPost(context) {
         NO_STORE_HEADERS
       );
     }
-    if (!env.ZOHO_API_TOKEN) {
+    if (!isEmailConfigured(env)) {
       return jsonErr(
-        "Serviciul de email (Zoho/ZeptoMail) nu este configurat. Folosește autentificarea prin Cloudflare Zero Trust Access sau actualizarea secretului din D1.",
+        "Serviciul de email (Gmail Studio / Zoho) nu este configurat. Folosește autentificarea prin Cloudflare Zero Trust Access sau actualizarea secretului din D1.",
         503,
         NO_STORE_HEADERS
       );

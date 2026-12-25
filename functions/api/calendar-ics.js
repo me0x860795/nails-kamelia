@@ -1,8 +1,8 @@
 import { generateRandomHexToken, requireAdminAccess } from "./utils/auth.js";
 import { ensureBookingInspirationColumns } from "./utils/booking-schema.js";
 import { buildCalendarFeedIcs } from "./utils/calendar.js";
-import { loadSettingsMap } from "./utils/email.js";
-import { NO_STORE_HEADERS, isSameOriginMutation, jsonErr, jsonOk, safeEqual } from "./utils/http.js";
+import { isEmailConfigured, loadSettingsMap } from "./utils/email.js";
+import { NO_STORE_HEADERS, isSameOriginMutation, jsonErr, jsonOk, readPositiveInt, safeEqual } from "./utils/http.js";
 
 async function getOrCreateCalendarFeedToken(db, rotate = false) {
   if (!rotate) {
@@ -48,19 +48,32 @@ export async function onRequestGet({ request, env }) {
     }
 
     await ensureBookingInspirationColumns(env.DB);
-    const settings = await loadSettingsMap(env.DB);
+    const settings = await loadSettingsMap(env.DB, { includeSecrets: true });
+    const staffIdFilter = readPositiveInt(url.searchParams.get("staff_id"));
 
-    const { results } = await env.DB.prepare(
-      `SELECT b.*, COALESCE(s.name, b.staff_name_snapshot) AS staff_name
-       FROM bookings b
-       LEFT JOIN staff s ON s.id = b.staff_id
-       WHERE b.status IN ('pending', 'confirmed', 'completed')
-         AND COALESCE(NULLIF(b.local_date, ''), substr(b.booking_time, 1, 10)) >= date('now', '-14 days')
-       ORDER BY b.booking_time ASC
-       LIMIT 350`
-    ).all();
+    let sql = `
+      SELECT b.*, COALESCE(s.name, b.staff_name_snapshot) AS staff_name
+      FROM bookings b
+      LEFT JOIN staff s ON s.id = b.staff_id
+      WHERE b.status IN ('pending', 'confirmed', 'completed')
+        AND COALESCE(NULLIF(b.local_date, ''), substr(b.booking_time, 1, 10)) >= date('now', '-14 days')
+    `;
+    const bindings = [];
+    let calName = "Kamelia Nail Studio — Programări";
+    if (staffIdFilter) {
+      sql += " AND b.staff_id = ?1";
+      bindings.push(staffIdFilter);
+      const stRow = await env.DB.prepare("SELECT name FROM staff WHERE id = ?1 LIMIT 1")
+        .bind(staffIdFilter)
+        .first();
+      if (stRow?.name) calName = `Kamelia — ${stRow.name}`;
+    }
+    sql += " ORDER BY b.booking_time ASC LIMIT 350";
 
-    const icsBody = buildCalendarFeedIcs(results || [], settings);
+    const stmt = bindings.length ? env.DB.prepare(sql).bind(...bindings) : env.DB.prepare(sql);
+    const { results } = await stmt.all();
+
+    const icsBody = buildCalendarFeedIcs(results || [], settings, calName);
     return new Response(icsBody, {
       status: 200,
       headers: {
@@ -103,6 +116,8 @@ export async function onRequestPost(context) {
         webcal_url: webcalUrl,
         google_subscribe_url: googleSubscribeUrl,
         integrations: {
+          email_configured: isEmailConfigured(env),
+          gmail_configured: Boolean(env.GMAIL_WEBHOOK_URL),
           zoho_configured: Boolean(env.ZOHO_API_TOKEN),
           telegram_configured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID),
           cal_api_configured: Boolean(env.CAL_API_KEY),

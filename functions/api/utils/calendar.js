@@ -168,14 +168,14 @@ export function buildIcsEventLines(booking, settings) {
   ];
 }
 
-export function buildCalendarFeedIcs(bookings, settings) {
+export function buildCalendarFeedIcs(bookings, settings, calName = "Kamelia Nail Studio — Programări") {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
     "PRODID:-//Kamelia Nail Studio//Programari D1//RO",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
-    "X-WR-CALNAME:Kamelia Nail Studio — Programări",
+    foldIcsLine(`X-WR-CALNAME:${escapeIcsText(calName)}`),
     "X-WR-TIMEZONE:Europe/Chisinau",
     "REFRESH-INTERVAL;VALUE=DURATION:PT15M",
     "X-PUBLISHED-TTL:PT15M",

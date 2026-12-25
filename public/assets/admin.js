@@ -765,6 +765,7 @@
     try {
       var res = await U.apiFetch("/api/calendar-ics" + (rotate ? "?rotate=1" : ""), { method: "POST" });
       calIntegrationsLoaded = true;
+      state.calFeedUrl = res.feed_url || "";
       var urlInput = document.getElementById("bkCalFeedUrl");
       var subLink = document.getElementById("bkGcalSubLink");
       if (urlInput) urlInput.value = res.feed_url || "";
@@ -773,9 +774,13 @@
       var integ = res.integrations || {};
       var emailEl = document.getElementById("bkIntEmailBadge");
       if (emailEl) {
-        emailEl.textContent = integ.zoho_configured ? "Email Zoho: Activ ✓" : "Email Zoho: Neconfigurat (ZOHO_API_TOKEN)";
+        var emailOk = Boolean(integ.email_configured || integ.gmail_configured || integ.zoho_configured);
+        var provLbl = integ.gmail_configured ? "Gmail Studio" : (integ.zoho_configured ? "Zoho" : "Gmail Studio");
+        emailEl.textContent = emailOk
+          ? ("Email (" + provLbl + "): Activ ✓")
+          : "Email: Neconfigurat (GMAIL_WEBHOOK_URL)";
         emailEl.className = "px-2.5 py-1 rounded-full border text-[11px] font-semibold " +
-          (integ.zoho_configured ? "bg-[#ECF2EF] text-[#244B3B] border-[#244B3B]/25" : "bg-amber-50 text-amber-800 border-amber-200");
+          (emailOk ? "bg-[#ECF2EF] text-[#244B3B] border-[#244B3B]/25" : "bg-amber-50 text-amber-800 border-amber-200");
       }
       var calEl = document.getElementById("bkIntCalBadge");
       if (calEl) {
@@ -1155,12 +1160,12 @@
     }
 
     var emailLbl = bk.notification_status === "sent"
-      ? "✉️ Email confirmare trimis clientei"
+      ? "✉️ Email confirmare trimis clientei / echipei"
       : bk.notification_status === "cancel_sent"
         ? "✉️ Email anulare trimis clientei"
         : bk.notification_status === "failed"
-          ? "⚠️ Eroare email: " + (bk.notification_error || "Zoho")
-          : "ℹ️ Email automat: Zoho neconfigurat (lipsește ZOHO_API_TOKEN)";
+          ? "⚠️ Eroare email: " + (bk.notification_error || "Gmail Studio")
+          : "ℹ️ Email automat: Neconfigurat (adaugă GMAIL_WEBHOOK_URL)";
     var calLbl = bk.cal_external_id
       ? "📆 Cal.com sincronizat (#" + bk.cal_external_id + ")"
       : bk.cal_sync_status === "failed"
@@ -1222,7 +1227,7 @@
         if (n.email === "sent") {
           msg += " Email trimis clientei ✓.";
         } else if (n.email === "not_configured") {
-          msg += " ⚠️ Email netrimis (adaugă ZOHO_API_TOKEN).";
+          msg += " ⚠️ Email netrimis (adaugă GMAIL_WEBHOOK_URL).";
         } else if (n.email === "failed") {
           msg += " ⚠️ Eroare la trimitere email.";
         }
@@ -1431,6 +1436,7 @@
       fd.append("cal_link", document.getElementById("stCalLink").value.trim());
       fd.append("status", document.getElementById("stStatus").value);
       fd.append("show_on_site", document.getElementById("stShowOnSite").checked ? "1" : "0");
+      fd.append("can_self_confirm", document.getElementById("stCanSelfConfirm")?.checked ? "1" : "0");
       fd.append("experience_years", document.getElementById("stExpYears").value || "0");
       fd.append("specialty_ro", document.getElementById("stSpecRo").value.trim());
       fd.append("specialty_ru", document.getElementById("stSpecRu").value.trim());
@@ -1528,6 +1534,8 @@
     document.getElementById("stCalLink").value = m.cal_link || "";
     document.getElementById("stStatus").value = m.status || (m.is_active ? "active" : "inactive");
     document.getElementById("stShowOnSite").checked = Number(m.show_on_site) === 1;
+    var selfCb = document.getElementById("stCanSelfConfirm");
+    if (selfCb) selfCb.checked = Number(m.can_self_confirm) === 1;
     document.getElementById("stExpYears").value = String(m.experience_years || 0);
     document.getElementById("stSpecRo").value = m.specialty_ro || "";
     document.getElementById("stSpecRu").value = m.specialty_ru || "";
@@ -1589,6 +1597,12 @@
       var stLabel = m.status === "paused" ? "Suspendat" : (m.is_active ? "Activ" : "Inactiv");
       var stCls = m.status === "paused" ? "bg-amber-100 text-amber-800" : (m.is_active ? "bg-[#ECF2EF] text-[#244B3B]" : "bg-stone-200 text-stone-700");
       var roleTag = m.role === "owner" ? "OWNER (Admin)" : "Profil echipă (fără Admin)";
+      var selfTag = m.role !== "owner"
+        ? (Number(m.can_self_confirm) === 1
+          ? '<span class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-semibold">🔓 Confirmă autonom</span>'
+          : '<span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-semibold">👑 Necesită acord Principal</span>')
+        : "";
+      var staffEmailNote = m.email && m.email.indexOf("@internal.kamelia") === -1 ? m.email : "fără Gmail personal";
       return (
         '<div class="adm-card p-5 flex flex-col justify-between gap-4">' +
         '  <div class="flex items-start gap-3.5">' +
@@ -1597,16 +1611,21 @@
         '      <div class="flex flex-wrap items-center gap-1.5">' +
         '        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ' + stCls + '">' + stLabel + "</span>" +
         '        <span class="px-2 py-0.5 rounded-full bg-[#FCFBF8] border border-[#E8E0D4] text-[10px] font-semibold">' + roleTag + "</span>" +
+        selfTag +
         (Number(m.show_on_site) === 0 ? '<span class="px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 text-[10px]">Ascuns pe site</span>' : "") +
         "      </div>" +
         '      <h4 class="font-editorial text-[22px] font-bold text-[#282824] truncate">' + U.escapeHtml(m.name) + "</h4>" +
         '      <p class="text-[12px] text-[#282824]/70 truncate">' + U.escapeHtml(m.specialty_ro || "") + (m.phone ? " · " + U.escapeHtml(m.phone) : "") + "</p>" +
-        '      <p class="text-[11px] text-[#282824]/60">' + (m.services ? m.services.length : 0) + " servicii atribuite</p>" +
+        '      <p class="text-[11px] text-[#282824]/60">' + (m.services ? m.services.length : 0) + " servicii · ✉️ " + U.escapeHtml(staffEmailNote) + "</p>" +
         "    </div>" +
         "  </div>" +
         '  <div class="flex flex-wrap gap-2 pt-2 border-t border-[#E8E0D4]/45">' +
         '    <button type="button" data-st-edit="' + m.id + '" class="px-3.5 py-1.5 rounded-full bg-[#282824] text-white text-[12px] font-semibold">Editează &amp; Program</button>' +
+        '    <button type="button" data-st-cal="' + m.id + '" class="px-3 py-1.5 rounded-full bg-[#ECF2EF] border border-[#244B3B]/30 text-[#244B3B] text-[12px] font-semibold">📅 Calendar (.ics)</button>' +
         '    <button type="button" data-st-vis="' + m.id + '" class="px-3 py-1.5 rounded-full border border-[#E8E0D4] text-[12px] font-semibold">' + (Number(m.show_on_site) === 1 ? "Ascunde pe site" : "Arată pe site") + "</button>" +
+        (m.role !== "owner"
+          ? '<button type="button" data-st-self="' + m.id + '" class="px-3 py-1.5 rounded-full border border-[#244B3B]/45 text-[#244B3B] text-[12px] font-semibold">' + (Number(m.can_self_confirm) === 1 ? "Cere acord Principal" : "Permite confirmare fără Principal") + "</button>"
+          : "") +
         (m.role !== "owner" && m.is_active
           ? '<button type="button" data-st-deact="' + m.id + '" class="px-3 py-1.5 rounded-full border border-rose-300 text-rose-700 text-[12px] font-semibold">Dezactivează</button>'
           : "") +
@@ -1620,6 +1639,30 @@
 
     box.querySelectorAll("[data-st-edit]").forEach(function (b) {
       b.addEventListener("click", function () { populateStaffForm(Number(b.getAttribute("data-st-edit"))); });
+    });
+    box.querySelectorAll("[data-st-cal]").forEach(function (b) {
+      b.addEventListener("click", async function () {
+        var staffId = Number(b.getAttribute("data-st-cal"));
+        if (!state.calFeedUrl) await loadCalendarIntegrations(false);
+        if (!state.calFeedUrl) { showToast("Nu s-a putut genera linkul calendar.", true); return; }
+        var staffUrl = state.calFeedUrl + (state.calFeedUrl.indexOf("?") >= 0 ? "&" : "?") + "staff_id=" + staffId;
+        try {
+          await navigator.clipboard.writeText(staffUrl);
+          showToast("Link Calendar personal copiat! Trimite-l meșterului să îl adauge în Google Calendar (From URL).");
+        } catch (_) {
+          window.prompt("Copiază linkul Calendar personal al meșterului:", staffUrl);
+        }
+      });
+    });
+    box.querySelectorAll("[data-st-self]").forEach(function (b) {
+      b.addEventListener("click", async function () {
+        var m = state.staff.find(function (x) { return Number(x.id) === Number(b.getAttribute("data-st-self")); });
+        if (!m) return;
+        var nextVal = Number(m.can_self_confirm) === 1 ? 0 : 1;
+        await U.apiFetch("/api/staff", { method: "PUT", json: { id: m.id, can_self_confirm: nextVal } });
+        showToast(nextVal ? "Permisiune acordată: poate confirma fără acord Principal." : "Permisiune actualizată: necesită acord Principal.");
+        loadStaff();
+      });
     });
     box.querySelectorAll("[data-st-vis]").forEach(function (b) {
       b.addEventListener("click", async function () {
@@ -2260,6 +2303,7 @@
     "phone", "viber_whatsapp", "maps_url", "instagram_url", "tiktok_url",
     "default_lang", "seo_title_ro", "seo_title_ru", "seo_title_en",
     "seo_description_ro", "seo_description_ru", "seo_description_en",
+    "sender_email", "owner_notify_email",
     "maintenance_eta", "maintenance_message_ro", "maintenance_message_ru", "maintenance_message_en"
   ];
 

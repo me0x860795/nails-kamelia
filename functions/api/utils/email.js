@@ -88,16 +88,65 @@ function formatBookingDateTime(isoString, lang) {
   });
 }
 
-export async function sendTransactionalEmail(env, toEmail, toName, subject, htmlBody) {
-  const token = String(env.ZOHO_API_TOKEN || "").trim();
-  if (!token) {
-    return { ok: false, notConfigured: true, error: "ZOHO_API_TOKEN nu este configurat." };
-  }
-  if (!toEmail) {
+export function isEmailConfigured(env) {
+  return Boolean(
+    String(env?.GMAIL_WEBHOOK_URL || "").trim() ||
+    String(env?.ZOHO_API_TOKEN || "").trim()
+  );
+}
+
+export async function sendTransactionalEmail(env, toEmail, toName, subject, htmlBody, opts = {}) {
+  const to = String(toEmail || "").trim();
+  if (!to) {
     return { ok: false, error: "Adresa email destinatar lipsește." };
   }
 
-  const sender = String(env.SENDER_EMAIL || "programari@kamelia.md").trim();
+  const gmailUrl = String(env?.GMAIL_WEBHOOK_URL || "").trim();
+  if (gmailUrl) {
+    try {
+      const res = await fetch(gmailUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+        },
+        redirect: "follow",
+        signal: AbortSignal.timeout(12000),
+        body: JSON.stringify({
+          secret: String(env?.GMAIL_WEBHOOK_SECRET || ""),
+          to,
+          toName: toName || to,
+          subject,
+          htmlBody,
+          senderName: opts.senderName || "Kamelia Nail Studio",
+          replyTo: String(opts.replyTo || ""),
+        }),
+      });
+      const text = await res.text().catch(() => "");
+      let parsed = null;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        parsed = null;
+      }
+      if (!res.ok || (parsed && parsed.ok === false)) {
+        return {
+          ok: false,
+          error: String(parsed?.error || `Gmail Webhook HTTP ${res.status}: ${text.slice(0, 140)}`),
+        };
+      }
+      return { ok: true, provider: "gmail" };
+    } catch (err) {
+      return { ok: false, error: String(err?.message || err) };
+    }
+  }
+
+  const token = String(env.ZOHO_API_TOKEN || "").trim();
+  if (!token) {
+    return { ok: false, notConfigured: true, error: "Serviciul de email (Gmail Studio) nu este configurat." };
+  }
+
+  const sender = String(env.SENDER_EMAIL || "programari_nails.kamelia.md@gmail.com").trim();
   const useZepto =
     token.startsWith("Zoho-enczapikey") ||
     String(env.ZOHO_EMAIL_PROVIDER || "").toLowerCase() === "zeptomail" ||
@@ -117,7 +166,7 @@ export async function sendTransactionalEmail(env, toEmail, toName, subject, html
         signal: AbortSignal.timeout(10000),
         body: JSON.stringify({
           from: { address: sender, name: "Kamelia Nail Studio" },
-          to: [{ email_address: { address: toEmail, name: toName || toEmail } }],
+          to: [{ email_address: { address: to, name: toName || to } }],
           subject,
           htmlbody: htmlBody
         })
@@ -126,7 +175,7 @@ export async function sendTransactionalEmail(env, toEmail, toName, subject, html
         const txt = await res.text().catch(() => "");
         return { ok: false, error: `ZeptoMail HTTP ${res.status}: ${txt.slice(0, 180)}` };
       }
-      return { ok: true };
+      return { ok: true, provider: "zeptomail" };
     }
 
     const zohoDomain = String(env.ZOHO_API_DOMAIN || "mail.zoho.eu").trim().replace(/^https?:\/\//, "");
@@ -142,7 +191,7 @@ export async function sendTransactionalEmail(env, toEmail, toName, subject, html
       signal: AbortSignal.timeout(10000),
       body: JSON.stringify({
         fromAddress: sender,
-        toAddress: toEmail,
+        toAddress: to,
         subject,
         content: htmlBody,
         mailFormat: "html"
@@ -152,17 +201,28 @@ export async function sendTransactionalEmail(env, toEmail, toName, subject, html
       const txt = await res.text().catch(() => "");
       return { ok: false, error: `Zoho Mail HTTP ${res.status}: ${txt.slice(0, 180)}` };
     }
-    return { ok: true };
+    return { ok: true, provider: "zoho" };
   } catch (err) {
     return { ok: false, error: String(err) };
   }
 }
 
-export async function loadSettingsMap(db) {
+const PRIVATE_SETTING_KEYS = new Set([
+  "calendar_feed_token",
+  "booking_action_secret",
+  "owner_notify_email",
+]);
+
+export async function loadSettingsMap(db, opts = {}) {
+  const includeSecrets = Boolean(opts?.includeSecrets);
   const { results } = await db.prepare("SELECT key, value FROM settings").all();
   const map = {};
   for (const row of results || []) {
-    map[row.key] = row.value || "";
+    const k = String(row.key || "");
+    if (!includeSecrets && (PRIVATE_SETTING_KEYS.has(k) || k.endsWith("_token") || k.endsWith("_secret"))) {
+      continue;
+    }
+    map[k] = row.value || "";
   }
   return map;
 }
@@ -287,16 +347,168 @@ export async function sendBookingConfirmationEmail(env, booking, staff) {
   if (!booking?.client_email) {
     return { ok: false, error: "Clienta nu a furnizat o adresă email." };
   }
-  const settings = await loadSettingsMap(env.DB);
+  const settings = await loadSettingsMap(env.DB, { includeSecrets: true });
   const { subject, html } = buildBookingConfirmationHtml(booking, staff, settings);
-  return sendTransactionalEmail(env, booking.client_email, booking.client_name, subject, html);
+  const replyTo = settings.sender_email || env.SENDER_EMAIL || "";
+  return sendTransactionalEmail(env, booking.client_email, booking.client_name, subject, html, { replyTo });
 }
 
 export async function sendBookingCancellationEmail(env, booking, staff, reason = "") {
   if (!booking?.client_email) {
     return { ok: false, error: "Clienta nu a furnizat o adresă email." };
   }
-  const settings = await loadSettingsMap(env.DB);
+  const settings = await loadSettingsMap(env.DB, { includeSecrets: true });
   const { subject, html } = buildBookingCancellationHtml(booking, staff, settings, reason);
-  return sendTransactionalEmail(env, booking.client_email, booking.client_name, subject, html);
+  const replyTo = settings.sender_email || env.SENDER_EMAIL || "";
+  return sendTransactionalEmail(env, booking.client_email, booking.client_name, subject, html, { replyTo });
+}
+
+function parseNotifyEmailList(raw) {
+  return String(raw || "")
+    .split(/[,\s;]+/)
+    .map((s) => s.trim().toLowerCase())
+    .filter((s) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s));
+}
+
+function isUsableStaffEmail(email) {
+  const clean = String(email || "").trim().toLowerCase();
+  if (!clean || clean.endsWith("@internal.kamelia")) return false;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(clean);
+}
+
+function buildStaffOrOwnerBookingHtml(booking, staff, settings, opts = {}) {
+  const isOwner = opts.recipientRole === "owner";
+  const formattedTime = formatBookingDateTime(booking.booking_time, "ro");
+  const gcalUrl = buildGoogleCalendarTemplateUrl(booking, staff, settings);
+  const actionUrls = opts.actionUrls || {};
+  const canSelf = staff?.role === "owner" || Number(staff?.can_self_confirm) === 1;
+  const badgeText = isOwner ? "NOTIFICARE OWNER • PROGRAMARE NOUĂ" : "PROGRAMARE NOUĂ PENTRU TINE";
+  const heading = isOwner
+    ? `Programare nouă la ${staff?.name || booking.staff_name || "Salon"}`
+    : `Ai o programare nouă, ${staff?.first_name || staff?.name || ""}`;
+
+  const subRule = canSelf
+    ? "Poți confirma direct din butonul de mai jos (fără acord suplimentar). Clienta va primi confirmarea automat."
+    : "Apasă Confirmă mai jos. Deoarece confirmarea autonomă nu este activată pentru profilul tău, Meșterul Principal va aproba final programarea.";
+
+  const styleTxt = String(booking.inspiration_note || "").trim();
+  const inspoImg = String(booking.inspiration_image_url || "").trim();
+  const absInspo = inspoImg.startsWith("/") ? `https://nails.kamelia.md${inspoImg}` : inspoImg;
+
+  const html = `<!DOCTYPE html>
+<html lang="ro">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:24px 12px;background:#faf7f4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#282824;">
+  <div style="max-width:580px;margin:0 auto;background:#ffffff;border:1px solid #ece3dc;border-radius:20px;overflow:hidden;">
+    <div style="background:#244B3B;padding:24px 26px;color:#F7F4EE;">
+      <p style="margin:0 0 6px;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#B69A69;font-weight:700;">${escapeHtml(badgeText)}</p>
+      <h1 style="margin:0;font-size:21px;font-weight:600;color:#ffffff;">${escapeHtml(heading)}</h1>
+    </div>
+    <div style="padding:24px 26px;">
+      <div style="background:#fbf8f5;border:1px solid #eadfd6;border-radius:14px;padding:16px 18px;margin-bottom:18px;">
+        <table style="width:100%;border-collapse:collapse;font-size:14px;">
+          <tr><td style="padding:6px 0;color:#7a6c64;width:125px;">Programare</td><td style="padding:6px 0;font-weight:700;">#${escapeHtml(String(booking.id))}</td></tr>
+          <tr><td style="padding:6px 0;color:#7a6c64;border-top:1px solid #efe7df;">Meșter</td><td style="padding:6px 0;font-weight:600;border-top:1px solid #efe7df;">${escapeHtml(staff?.name || booking.staff_name || "Salon")}</td></tr>
+          <tr><td style="padding:6px 0;color:#7a6c64;border-top:1px solid #efe7df;">Serviciu</td><td style="padding:6px 0;font-weight:600;border-top:1px solid #efe7df;">${escapeHtml(booking.service)}</td></tr>
+          <tr><td style="padding:6px 0;color:#7a6c64;border-top:1px solid #efe7df;">Data &amp; Ora</td><td style="padding:6px 0;font-weight:700;color:#244B3B;border-top:1px solid #efe7df;">${escapeHtml(formattedTime)}</td></tr>
+          <tr><td style="padding:6px 0;color:#7a6c64;border-top:1px solid #efe7df;">Clientă</td><td style="padding:6px 0;font-weight:600;border-top:1px solid #efe7df;">${escapeHtml(booking.client_name)}</td></tr>
+          <tr><td style="padding:6px 0;color:#7a6c64;border-top:1px solid #efe7df;">Telefon</td><td style="padding:6px 0;border-top:1px solid #efe7df;">${escapeHtml(booking.client_phone || "—")}</td></tr>
+          <tr><td style="padding:6px 0;color:#7a6c64;border-top:1px solid #efe7df;">Email clientă</td><td style="padding:6px 0;border-top:1px solid #efe7df;">${escapeHtml(booking.client_email || "—")}</td></tr>
+          ${styleTxt ? `<tr><td style="padding:6px 0;color:#7a6c64;border-top:1px solid #efe7df;">Stil ales</td><td style="padding:6px 0;color:#244B3B;font-weight:600;border-top:1px solid #efe7df;">${escapeHtml(styleTxt)}</td></tr>` : ""}
+        </table>
+        ${absInspo && absInspo.startsWith("https://") ? `<p style="margin:10px 0 0;font-size:12px;"><a href="${escapeHtml(absInspo)}" style="color:#244B3B;font-weight:600;">Vezi poza modelului ales →</a></p>` : ""}
+      </div>
+
+      ${!isOwner && actionUrls.confirmUrl ? `<p style="margin:0 0 14px;font-size:13px;line-height:1.5;color:#5A5952;">${escapeHtml(subRule)}</p>` : ""}
+
+      <div style="text-align:center;margin-bottom:18px;">
+        ${actionUrls.confirmUrl ? `<a href="${escapeHtml(actionUrls.confirmUrl)}" style="display:inline-block;margin:4px;padding:12px 22px;background:#244B3B;color:#ffffff;text-decoration:none;border-radius:999px;font-weight:700;font-size:13px;">✓ Confirmă Programarea</a>` : ""}
+        ${actionUrls.rejectUrl ? `<a href="${escapeHtml(actionUrls.rejectUrl)}" style="display:inline-block;margin:4px;padding:12px 20px;background:#fff1f2;border:1px solid #fecdd3;color:#be123c;text-decoration:none;border-radius:999px;font-weight:700;font-size:13px;">✕ Respinge</a>` : ""}
+        ${gcalUrl ? `<a href="${escapeHtml(gcalUrl)}" style="display:inline-block;margin:4px;padding:12px 18px;background:#F7F4EE;border:1px solid #B69A69;color:#282824;text-decoration:none;border-radius:999px;font-weight:600;font-size:13px;">📅 Google Calendar</a>` : ""}
+      </div>
+
+      ${isOwner ? `<p style="margin:0;text-align:center;font-size:12px;color:#5A5952;"><a href="https://nails.kamelia.md/admin/" style="color:#244B3B;font-weight:600;">Deschide Panoul OWNER (/admin) →</a></p>` : ""}
+    </div>
+  </div>
+</body>
+</html>`;
+
+  return {
+    subject: `💅 Programare #${booking.id}: ${booking.service} (${staff?.name || "Salon"})`,
+    html,
+  };
+}
+
+/**
+ * Notifies both the assigned specialist (personal Gmail) and Owner notification email(s)
+ * when a new web booking arrives. Deduplicates identical recipients cleanly.
+ */
+export async function sendStaffAndOwnerNewBookingEmails(env, booking, staff, actionUrls = {}) {
+  if (!isEmailConfigured(env)) {
+    return { sent: 0, notConfigured: true };
+  }
+  const settings = await loadSettingsMap(env.DB, { includeSecrets: true });
+  const ownerEmails = new Set([
+    ...parseNotifyEmailList(settings.owner_notify_email),
+    ...parseNotifyEmailList(env.OWNER_NOTIFY_EMAIL),
+  ]);
+  const staffEmail = isUsableStaffEmail(staff?.email) ? String(staff.email).trim().toLowerCase() : "";
+
+  let sent = 0;
+  if (staffEmail) {
+    const isAlsoOwner = ownerEmails.has(staffEmail);
+    const { subject, html } = buildStaffOrOwnerBookingHtml(booking, staff, settings, {
+      actionUrls,
+      recipientRole: isAlsoOwner ? "owner" : "staff",
+    });
+    const res = await sendTransactionalEmail(env, staffEmail, staff?.name || "Meșter", subject, html, {
+      replyTo: booking.client_email || "",
+    });
+    if (res.ok) sent += 1;
+    ownerEmails.delete(staffEmail);
+  }
+
+  for (const ownerEmail of ownerEmails) {
+    const { subject, html } = buildStaffOrOwnerBookingHtml(booking, staff, settings, {
+      actionUrls,
+      recipientRole: "owner",
+    });
+    const res = await sendTransactionalEmail(env, ownerEmail, "OWNER Kamelia", subject, html, {
+      replyTo: booking.client_email || "",
+    });
+    if (res.ok) sent += 1;
+  }
+
+  return { sent };
+}
+
+export async function sendOwnerStatusUpdateEmail(env, booking, staff, summaryTitle, detailLine = "") {
+  if (!isEmailConfigured(env)) return { ok: false, notConfigured: true };
+  const settings = await loadSettingsMap(env.DB, { includeSecrets: true });
+  const ownerEmails = new Set([
+    ...parseNotifyEmailList(settings.owner_notify_email),
+    ...parseNotifyEmailList(env.OWNER_NOTIFY_EMAIL),
+  ]);
+  if (ownerEmails.size === 0) return { ok: false, skipped: true };
+
+  const formattedTime = formatBookingDateTime(booking.booking_time, "ro");
+  const subject = `👑 ${summaryTitle} — #${booking.id} (${booking.client_name})`;
+  const html = `<!DOCTYPE html><html lang="ro"><body style="margin:0;padding:20px;background:#faf7f4;font-family:sans-serif;color:#282824;">
+  <div style="max-width:540px;margin:0 auto;background:#fff;border:1px solid #ece3dc;border-radius:16px;padding:22px;">
+    <div style="font-size:11px;font-weight:700;letter-spacing:0.16em;color:#244B3B;text-transform:uppercase;">KAMELIA OWNER ALERT</div>
+    <h2 style="margin:6px 0 12px;font-size:19px;">${escapeHtml(summaryTitle)}</h2>
+    <p style="margin:0 0 10px;font-size:14px;"><strong>Programare:</strong> #${escapeHtml(String(booking.id))} · ${escapeHtml(booking.service)}</p>
+    <p style="margin:0 0 10px;font-size:14px;"><strong>Meșter:</strong> ${escapeHtml(staff?.name || booking.staff_name || "Salon")}</p>
+    <p style="margin:0 0 10px;font-size:14px;"><strong>Clientă:</strong> ${escapeHtml(booking.client_name)} (${escapeHtml(booking.client_phone || "—")})</p>
+    <p style="margin:0 0 10px;font-size:14px;"><strong>Data &amp; ora:</strong> ${escapeHtml(formattedTime)}</p>
+    ${detailLine ? `<p style="margin:10px 0 0;font-size:13px;color:#5A5952;">${escapeHtml(detailLine)}</p>` : ""}
+    <p style="margin:16px 0 0;"><a href="https://nails.kamelia.md/admin/" style="color:#244B3B;font-weight:700;font-size:13px;">Vezi în /admin/ →</a></p>
+  </div></body></html>`;
+
+  let okCount = 0;
+  for (const em of ownerEmails) {
+    const r = await sendTransactionalEmail(env, em, "OWNER Kamelia", subject, html);
+    if (r.ok) okCount += 1;
+  }
+  return { ok: okCount > 0 };
 }

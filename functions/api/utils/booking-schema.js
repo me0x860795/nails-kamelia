@@ -21,5 +21,11 @@ export async function ensureBookingInspirationColumns(db) {
   await safeAddColumn(db, "bookings", "cal_external_id TEXT NOT NULL DEFAULT ''");
   await safeAddColumn(db, "bookings", "cal_sync_status TEXT NOT NULL DEFAULT ''");
   await safeAddColumn(db, "bookings", "cal_sync_error TEXT NOT NULL DEFAULT ''");
+  await safeAddColumn(db, "staff", "can_self_confirm INTEGER NOT NULL DEFAULT 0");
   _bookingSchemaMigrated = true;
+}
+
+export async function ensureStaffRuntimeColumns(db) {
+  if (_bookingSchemaMigrated || !db) return;
+  await safeAddColumn(db, "staff", "can_self_confirm INTEGER NOT NULL DEFAULT 0");
 }
