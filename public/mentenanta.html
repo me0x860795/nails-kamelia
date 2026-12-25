@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kamelia Nail Studio — Lucrări de mentenanță</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/assets/style.css?v=8">
+</head>
+<body class="min-h-screen bg-[#F7F4EE] text-[#282824] flex flex-col antialiased selection:bg-[#244B3B]/15">
+
+  <header class="sticky top-0 z-40 bg-[#12B896]/20 backdrop-blur-md border-b border-[#12B896]/30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 sm:h-[74px] flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0 group">
+        <span class="kamelia-logo-3d-wrap w-9 h-9 sm:w-11 sm:h-11 shrink-0">
+          <span class="kamelia-logo-3d-coin">
+            <img src="/assets/logo-kamelia-3d.png?v=1" alt="Kamelia 3D Crest" class="kamelia-logo-face">
+            <span class="kamelia-logo-face kamelia-logo-back" aria-hidden="true">K</span>
+          </span>
+        </span>
+        <div class="leading-none">
+          <div class="font-editorial text-[20px] sm:text-[24px] font-bold tracking-[0.09em] text-[#282824]">KAMELIA</div>
+          <div class="text-[9px] font-semibold uppercase tracking-[0.22em] text-[#282824]/70 mt-0.5">Nail Studio</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div id="chisinauClock" class="flex items-center sm:flex-col sm:items-end gap-1 sm:gap-0 leading-tight text-right px-2.5 py-1 sm:py-0 sm:px-0 sm:pr-3 rounded-full sm:rounded-none bg-white/90 sm:bg-transparent border sm:border-0 sm:border-r border-[#244B3B]/20" aria-label="Ora locală Chișinău">
+          <span data-clock-city class="hidden sm:block text-[9px] font-bold uppercase tracking-[0.18em] text-[#244B3B]">CHIȘINĂU</span>
+          <span data-clock-time class="text-[11px] sm:text-[13px] font-bold tabular-nums text-[#282824]"></span>
+          <span data-clock-date class="hidden md:block text-[10px] text-[#5A5952]"></span>
+        </div>
+
+        <div class="relative">
+          <button
+            type="button"
+            id="langDropdownBtn"
+            aria-label="Select Language"
+            aria-expanded="false"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white border border-[#E8E0D4] hover:border-[#244B3B] text-[12px] font-semibold text-[#282824] transition shadow-sm"
+          >
+            <span data-lang-flag class="flag-dot"></span>
+            <span data-lang-code>RO</span>
+            <svg class="w-3 h-3 opacity-60" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+            </svg>
+          </button>
+          <div id="langDropdownMenu" class="hidden absolute right-0 mt-2 w-44 rounded-2xl bg-white border border-[#E8E0D4] shadow-xl py-1.5 z-50">
+            <button type="button" data-lang="ro" class="w-full px-3.5 py-2 text-left text-[13px] hover:bg-[#FCFBF8] flex items-center justify-between"><span class="flex items-center gap-2"><span data-flag-opt="ro" class="flag-dot"></span><span>Română</span></span><span class="text-[11px] font-bold text-[#244B3B]">RO</span></button>
+            <button type="button" data-lang="ru" class="w-full px-3.5 py-2 text-left text-[13px] hover:bg-[#FCFBF8] flex items-center justify-between"><span class="flex items-center gap-2"><span data-flag-opt="ru" class="flag-dot"></span><span>Русский</span></span><span class="text-[11px] font-bold text-[#244B3B]">RU</span></button>
+            <button type="button" data-lang="en" class="w-full px-3.5 py-2 text-left text-[13px] hover:bg-[#FCFBF8] flex items-center justify-between"><span class="flex items-center gap-2"><span data-flag-opt="en" class="flag-dot"></span><span>English</span></span><span class="text-[11px] font-bold text-[#244B3B]">EN</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 flex items-center justify-center px-4 py-12 sm:py-16">
+    <div class="max-w-xl w-full rounded-[28px] bg-white border border-[#E8E0D4] p-7 sm:p-11 shadow-[0_24px_60px_-24px_rgba(40,40,36,0.16)] text-center space-y-6">
+      <div class="flex justify-center">
+        <span class="kamelia-logo-3d-wrap w-20 h-20">
+          <span class="kamelia-logo-3d-coin">
+            <img src="/assets/logo-kamelia-3d.png?v=1" alt="Kamelia Nail Studio" class="kamelia-logo-face">
+            <span class="kamelia-logo-face kamelia-logo-back" aria-hidden="true">K</span>
+          </span>
+        </span>
+      </div>
+
+      <div class="space-y-3">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-bold uppercase tracking-[0.16em]">
+          <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+          <span data-i18n="maint_badge">În curs de remediere</span>
+        </span>
+
+        <h1 data-i18n="maint_title" class="font-editorial text-[34px] sm:text-[44px] font-semibold text-[#282824] leading-tight">
+          Actualizăm experiența Kamelia Nail Studio
+        </h1>
+
+        <p id="maintMessage" data-i18n="maint_default_msg" class="text-[14px] sm:text-[15px] text-[#5A5952] leading-relaxed">
+          Efectuăm în acest moment lucrări tehnice și îmbunătățiri. Vom reveni online foarte curând!
+        </p>
+
+        <div id="maintEtaWrap" class="hidden pt-1">
+          <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#ECF2EF] border border-[#244B3B]/30 text-[12px] font-semibold text-[#244B3B]">
+            <span data-i18n="maint_eta_label">Revenire estimată:</span>
+            <strong id="maintEtaVal"></strong>
+          </span>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-[#E8E0D4]/70 space-y-3">
+        <p data-i18n="maint_direct_contact" class="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#5A5952]">
+          Pentru programări urgente ne poți contacta direct
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-2.5">
+          <a id="maintCallBtn" href="tel:" class="hidden inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[13px] font-semibold transition shadow-sm">
+            <span id="maintPhoneText"></span>
+          </a>
+          <a id="maintWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#ECF2EF] border border-[#244B3B]/45 text-[#244B3B] hover:bg-[#244B3B] hover:text-white text-[13px] font-semibold transition">
+            <span>WhatsApp</span>
+          </a>
+          <a id="maintMapsBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#FCFBF8] border border-[#E8E0D4] text-[#282824] hover:border-[#244B3B] text-[13px] font-semibold transition">
+            <span>Google Maps</span>
+          </a>
+          <button type="button" onclick="window.location.href='/'" data-i18n="maint_retry" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white border border-[#E8E0D4] hover:border-[#244B3B] text-[#282824] text-[13px] font-semibold transition">
+            Reîncarcă site-ul
+          </button>
+        </div>
+        <p id="maintAddressLine" class="text-[12px] text-[#5A5952] pt-1"></p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="border-t border-[#E8E0D4]/70 py-4 text-center text-[12px] text-[#5A5952]">
+    &copy; <span id="maintYear">2026</span> Kamelia Nail Studio · Chișinău
+  </footer>
+
+  <script src="/assets/i18n.js?v=9"></script>
+  <script src="/assets/utils.js?v=7"></script>
+  <script src="/assets/snowflakes.js?v=2" defer></script>
+  <script>
+    (function () {
+      var I18n = window.KameliaI18n;
+      var U = window.KameliaUtils;
+      var settingsMap = {};
+
+      document.getElementById("maintYear").textContent = String(new Date().getFullYear());
+      I18n.initSwitcher();
+      U.initChisinauClock(document.getElementById("chisinauClock"));
+
+      function renderMaintenanceDetails() {
+        var lang = I18n.getLang();
+        var customMsg = settingsMap["maintenance_message_" + lang] || settingsMap.maintenance_message_ro || "";
+        var msgEl = document.getElementById("maintMessage");
+        if (msgEl) {
+          msgEl.textContent = customMsg || I18n.t("maint_default_msg", lang);
+        }
+
+        var etaWrap = document.getElementById("maintEtaWrap");
+        var etaVal = document.getElementById("maintEtaVal");
+        if (etaWrap && etaVal) {
+          if (settingsMap.maintenance_eta) {
+            etaVal.textContent = settingsMap.maintenance_eta;
+            etaWrap.classList.remove("hidden");
+          } else {
+            etaWrap.classList.add("hidden");
+          }
+        }
+
+        var callBtn = document.getElementById("maintCallBtn");
+        var phoneTxt = document.getElementById("maintPhoneText");
+        if (callBtn && phoneTxt && settingsMap.phone) {
+          callBtn.href = "tel:" + settingsMap.phone.replace(/[^\d+]/g, "");
+          phoneTxt.textContent = settingsMap.phone;
+          callBtn.classList.remove("hidden");
+        }
+
+        var waBtn = document.getElementById("maintWaBtn");
+        if (waBtn && settingsMap.viber_whatsapp) {
+          var digits = String(settingsMap.viber_whatsapp).replace(/[^\d]/g, "");
+          if (digits) {
+            waBtn.href = "https://wa.me/" + digits;
+            waBtn.classList.remove("hidden");
+          }
+        }
+
+        var mapsBtn = document.getElementById("maintMapsBtn");
+        if (mapsBtn && settingsMap.maps_url) {
+          mapsBtn.href = U.sanitizeUrl(settingsMap.maps_url, "#");
+          mapsBtn.classList.remove("hidden");
+        }
+
+        var addrEl = document.getElementById("maintAddressLine");
+        if (addrEl) {
+          var addr = settingsMap["address_" + lang] || settingsMap.address_ro || "";
+          var hrs = settingsMap["work_hours_" + lang] || settingsMap.work_hours_ro || "";
+          addrEl.textContent = [addr, hrs].filter(Boolean).join(" · ");
+        }
+      }
+
+      U.apiFetch("/api/settings")
+        .then(function (res) {
+          settingsMap = (res && res.settings) || {};
+          renderMaintenanceDetails();
+        })
+        .catch(function () {});
+
+      window.addEventListener("kamelia:langchange", renderMaintenanceDetails);
+    })();
+  </script>
+</body>
+</html>

@@ -255,6 +255,12 @@
       weather_rain: "Ploaie",
       weather_snow: "Ninsoare",
       weather_storm: "Furtună",
+      maint_badge: "În curs de remediere",
+      maint_title: "Actualizăm experiența Kamelia Nail Studio",
+      maint_default_msg: "Efectuăm în acest moment lucrări tehnice și îmbunătățiri. Vom reveni online foarte curând!",
+      maint_eta_label: "Revenire estimată:",
+      maint_retry: "Reîncarcă site-ul",
+      maint_direct_contact: "Pentru programări urgente ne poți contacta direct",
     },
     ru: {
       page_title_home: "Kamelia Nail Studio — Маникюр, наращивание и педикюр в Кишинёве",
@@ -506,6 +512,12 @@
       weather_rain: "Дождь",
       weather_snow: "Снег",
       weather_storm: "Гроза",
+      maint_badge: "Технические работы",
+      maint_title: "Обновляем сайт Kamelia Nail Studio",
+      maint_default_msg: "В данный момент проводятся технические работы. Мы вернёмся онлайн в ближайшее время!",
+      maint_eta_label: "Ориентировочное возвращение:",
+      maint_retry: "Обновить страницу",
+      maint_direct_contact: "Для срочной записи свяжитесь с нами напрямую",
     },
     en: {
       page_title_home: "Kamelia Nail Studio — Manicure, Extensions & Pedicure in Chișinău",
@@ -757,6 +769,12 @@
       weather_rain: "Rain",
       weather_snow: "Snow",
       weather_storm: "Thunderstorm",
+      maint_badge: "Site Maintenance",
+      maint_title: "Updating Kamelia Nail Studio",
+      maint_default_msg: "We are currently performing scheduled maintenance and improvements. We will be back online very shortly!",
+      maint_eta_label: "Estimated return:",
+      maint_retry: "Reload website",
+      maint_direct_contact: "For urgent appointments reach us directly",
     },
   };
 

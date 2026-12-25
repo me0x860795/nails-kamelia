@@ -28,6 +28,11 @@ const TEXT_SETTING_KEYS = new Set([
   "seo_description_ro",
   "seo_description_ru",
   "seo_description_en",
+  "maintenance_mode",
+  "maintenance_eta",
+  "maintenance_message_ro",
+  "maintenance_message_ru",
+  "maintenance_message_en",
 ]);
 
 const URL_SETTING_KEYS = new Set(["maps_url", "instagram_url", "tiktok_url"]);
@@ -90,14 +95,15 @@ export async function onRequestPut(context) {
 
   const updates = [];
   for (const [key, rawVal] of Object.entries(payload)) {
-    if (key === "privacy_review_initial_only") {
+    if (key === "privacy_review_initial_only" || key === "maintenance_mode") {
       const normalized =
         rawVal === "1" || rawVal === 1 || rawVal === true || String(rawVal).toLowerCase() === "true"
           ? "1"
           : "0";
       updates.push({ key, value: normalized });
     } else if (TEXT_SETTING_KEYS.has(key)) {
-      updates.push({ key, value: sanitizeText(rawVal, 300) });
+      const maxLen = key.startsWith("maintenance_message_") ? 600 : 300;
+      updates.push({ key, value: sanitizeText(rawVal, maxLen) });
     } else if (URL_SETTING_KEYS.has(key)) {
       const check = validateHttpUrlOrEmpty(rawVal);
       if (!check.ok) {

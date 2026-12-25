@@ -329,7 +329,7 @@
     if (anchorInput) anchorInput.value = state.bkAnchorDate;
 
     buildScheduleGridInputs();
-    Promise.allSettled([loadStaff(), loadServices(), loadAdminReviews()]).then(function () {
+    Promise.allSettled([loadStaff(), loadServices(), loadAdminReviews(), loadSettings()]).then(function () {
       switchTab("dashboard");
     });
   }
@@ -2097,8 +2097,19 @@
     "work_hours_ro", "work_hours_ru", "work_hours_en",
     "phone", "viber_whatsapp", "maps_url", "instagram_url", "tiktok_url",
     "default_lang", "seo_title_ro", "seo_title_ru", "seo_title_en",
-    "seo_description_ro", "seo_description_ru", "seo_description_en"
+    "seo_description_ro", "seo_description_ru", "seo_description_en",
+    "maintenance_eta", "maintenance_message_ro", "maintenance_message_ru", "maintenance_message_en"
   ];
+
+  function updateMaintenanceBanner() {
+    var b = document.getElementById("adminMaintBanner");
+    if (!b) return;
+    b.classList.toggle("hidden", state.settings.maintenance_mode !== "1");
+  }
+
+  document.getElementById("bannerGoSettingsBtn")?.addEventListener("click", function () {
+    switchTab("settings");
+  });
 
   async function loadSettings() {
     var res = await U.apiFetch("/api/settings");
@@ -2109,6 +2120,9 @@
     });
     var priv = document.getElementById("set_privacy_review_initial_only");
     if (priv) priv.checked = state.settings.privacy_review_initial_only === "1";
+    var mm = document.getElementById("set_maintenance_mode");
+    if (mm) mm.checked = state.settings.maintenance_mode === "1";
+    updateMaintenanceBanner();
   }
 
   document.getElementById("settingsForm")?.addEventListener("submit", async function (ev) {
@@ -2119,9 +2133,13 @@
       if (el) payload[k] = el.value.trim();
     });
     payload.privacy_review_initial_only = document.getElementById("set_privacy_review_initial_only").checked ? "1" : "0";
+    payload.maintenance_mode = document.getElementById("set_maintenance_mode")?.checked ? "1" : "0";
     try {
-      await U.apiFetch("/api/settings", { method: "PUT", json: payload });
-      showToast("Setările salonului au fost salvate.");
+      var upd = await U.apiFetch("/api/settings", { method: "PUT", json: payload });
+      if (upd && upd.settings) state.settings = upd.settings;
+      else state.settings.maintenance_mode = payload.maintenance_mode;
+      updateMaintenanceBanner();
+      showToast(payload.maintenance_mode === "1" ? "Setări salvate — Modul Mentenanță ACTIV." : "Setările salonului au fost salvate.");
     } catch (err) {
       showToast(err.message || "Eroare la salvarea setărilor.", true);
     }

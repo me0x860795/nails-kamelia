@@ -269,6 +269,70 @@
     return FLAG_SVGS[l] || FLAG_SVGS.ro;
   }
 
+  var _logoLoopStarted = false;
+  function initPeriodic3dLogo() {
+    if (_logoLoopStarted) return;
+    var els = document.querySelectorAll(".kamelia-logo-3d-coin, .kamelia-logo-3d");
+    if (!els || els.length === 0) return;
+    _logoLoopStarted = true;
+
+    var startTs = null;
+    var PERIOD = 5500; // Full cycle: calm sway + 360deg jewel coin spin every 5.5s
+    var FIRST_SPIN_OFFSET = 4300; // Trigger first celebratory spin ~1.2s after initial page render
+
+    function tick(ts) {
+      if (startTs === null) startTs = ts;
+      if (!document.hidden) {
+        var elapsed = ts - startTs + FIRST_SPIN_OFFSET;
+        var phase = elapsed % PERIOD;
+        var rotY = 0;
+        var rotX = 0;
+        var scale = 1;
+        var bobY = 0;
+
+        if (phase < 3950) {
+          // Subtle living 3D medallion float/shimmer between spins
+          var swaySec = (ts - startTs) / 1000;
+          rotY = Math.sin(swaySec * 1.45) * 9;
+          rotX = Math.cos(swaySec * 1.15) * 4.5;
+          bobY = Math.sin(swaySec * 1.9) * 1.4;
+        } else {
+          // Graceful smooth 360deg 3D coin rotation
+          var p = (phase - 3950) / (PERIOD - 3950);
+          var ease = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+          rotY = ease * 360;
+          rotX = Math.sin(p * Math.PI) * 8;
+          scale = 1 + Math.sin(p * Math.PI) * 0.08;
+          bobY = -Math.sin(p * Math.PI) * 2.5;
+        }
+
+        var transformStr =
+          "perspective(520px) translateY(" +
+          bobY.toFixed(2) +
+          "px) rotateY(" +
+          rotY.toFixed(1) +
+          "deg) rotateX(" +
+          rotX.toFixed(1) +
+          "deg) scale(" +
+          scale.toFixed(3) +
+          ")";
+
+        for (var i = 0; i < els.length; i += 1) {
+          els[i].style.transform = transformStr;
+        }
+      }
+      window.requestAnimationFrame(tick);
+    }
+
+    window.requestAnimationFrame(tick);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initPeriodic3dLogo);
+  } else {
+    initPeriodic3dLogo();
+  }
+
   window.KameliaUtils = {
     escapeHtml: escapeHtml,
     sanitizeUrl: sanitizeUrl,
@@ -278,5 +342,6 @@
     mountTurnstile: mountTurnstile,
     initChisinauClock: initChisinauClock,
     getFlagSvg: getFlagSvg,
+    initPeriodic3dLogo: initPeriodic3dLogo,
   };
 })(window);
