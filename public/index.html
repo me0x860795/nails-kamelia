@@ -158,9 +158,9 @@
       <!-- Desktop Links (Single-Row Strict nowrap) -->
       <nav class="hidden lg:flex items-center gap-3 xl:gap-6 text-[12px] xl:text-[13px] font-medium text-[#282824] whitespace-nowrap" aria-label="Navigare principală">
         <a href="#top" data-nav-sec="top" data-i18n="nav_home" class="lux-nav-link whitespace-nowrap active">Acasă</a>
+        <a href="#team" data-nav-sec="team" data-i18n="nav_team" class="lux-nav-link whitespace-nowrap">Echipa</a>
         <a href="#services" data-nav-sec="services" data-i18n="nav_services" class="lux-nav-link whitespace-nowrap">Servicii</a>
         <a href="#gallery" data-nav-sec="gallery" data-i18n="nav_gallery" class="lux-nav-link whitespace-nowrap">Portofoliu</a>
-        <a href="#team" data-nav-sec="team" data-i18n="nav_team" class="lux-nav-link whitespace-nowrap">Echipa</a>
         <a href="#about" data-nav-sec="about" data-i18n="nav_about" class="lux-nav-link whitespace-nowrap">Despre noi</a>
         <a href="#reviews" data-nav-sec="reviews" data-i18n="nav_reviews" class="lux-nav-link whitespace-nowrap">Recenzii</a>
         <a href="#contact" data-nav-sec="contact" data-i18n="nav_contact" class="lux-nav-link whitespace-nowrap">Contact</a>
@@ -238,9 +238,9 @@
     <!-- Mobile Navigation Drawer -->
     <div id="mobileNavMenu" class="hidden lg:hidden border-t border-[#E8E0D4] bg-[#FCFBF8] px-5 py-5 space-y-1.5 shadow-lg">
       <a href="#top" data-i18n="nav_home" class="block py-2 text-[15px] font-medium text-[#282824] hover:text-[#244B3B]">Acasă</a>
+      <a href="#team" data-i18n="nav_team" class="block py-2 text-[15px] font-medium text-[#282824] hover:text-[#244B3B]">Echipa</a>
       <a href="#services" data-i18n="nav_services" class="block py-2 text-[15px] font-medium text-[#282824] hover:text-[#244B3B]">Servicii</a>
       <a href="#gallery" data-i18n="nav_gallery" class="block py-2 text-[15px] font-medium text-[#282824] hover:text-[#244B3B]">Portofoliu</a>
-      <a href="#team" data-i18n="nav_team" class="block py-2 text-[15px] font-medium text-[#282824] hover:text-[#244B3B]">Echipa</a>
       <a href="#about" data-i18n="nav_about" class="block py-2 text-[15px] font-medium text-[#282824] hover:text-[#244B3B]">Despre noi</a>
       <a href="#reviews" data-i18n="nav_reviews" class="block py-2 text-[15px] font-medium text-[#282824] hover:text-[#244B3B]">Recenzii</a>
       <a href="#contact" data-i18n="nav_contact" class="block py-2 text-[15px] font-medium text-[#282824] hover:text-[#244B3B]">Contact</a>
@@ -391,10 +391,22 @@
             </div>
           </div>
         </div>
+
+        <!-- 7-Day Chisinau Weather Forecast Strip -->
+        <div id="weatherWidget" class="hidden mt-10 rounded-2xl bg-white/95 border border-[#E8E0D4]/75 p-4 sm:p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E8E0D4]/50">
+            <div class="inline-flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#244B3B]"></span>
+              <span data-i18n="weather_title" class="text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.16em] text-[#244B3B]">Prognoza Meteo Chișinău · Următoarele 7 zile</span>
+            </div>
+            <span id="weatherCurrentBadge" class="text-[12px] font-semibold text-[#282824] tabular-nums"></span>
+          </div>
+          <div id="weatherGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 pt-3"></div>
+        </div>
       </div>
     </section>
 
-    <!-- ACTIVE PROMO / CONTEST CAMPAIGN BANNER (shown ONLY when active promotion exists in D1) -->
+    <!-- ACTIVE PROMO / CONTEST CAMPAIGN BANNER -->
     <section id="promoSection" class="hidden pb-14">
       <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
         <div class="rounded-[24px] overflow-hidden border border-[#B69A69]/60 bg-[#244B3B] text-white shadow-[0_24px_60px_-20px_rgba(36,75,59,0.45)]">
@@ -461,8 +473,26 @@
       </div>
     </section>
 
-    <!-- 2. DESPRE NOI, AVANTAJE & STERILIZARE (White Band #FFFFFF) -->
-    <section id="about" class="bg-white py-16 sm:py-24 border-y border-[#E8E0D4]">
+    <!-- 2. ECHIPA / SPECIALIȘTII (White Band #FFFFFF — vizibilitate imediată sub Hero) -->
+    <section id="team" class="bg-white py-14 sm:py-20 border-y border-[#E8E0D4]/50">
+      <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <div class="max-w-2xl space-y-2.5">
+          <div class="inline-flex items-center gap-2.5">
+            <span class="w-7 h-[1px] bg-[#B69A69]"></span>
+            <span data-i18n="team_eyebrow" class="text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.22em] text-[#244B3B]">Specialiști</span>
+          </div>
+          <h2 data-i18n="team_title" class="font-editorial text-[34px] sm:text-[44px] font-semibold text-[#282824] leading-none">Echipa</h2>
+          <p data-i18n="team_subtitle" class="text-[14px] sm:text-[15px] text-[#282824]/75">
+            Alege specialistul potrivit stilului tău — fiecare lucrează la același standard exigent Kamelia.
+          </p>
+        </div>
+
+        <div id="teamShowcase" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- 3. DESPRE NOI, AVANTAJE & STERILIZARE (Ivory Band #F7F4EE) -->
+    <section id="about" class="py-16 sm:py-24">
       <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
         <!-- Story + Real Studio Detail Photos -->
         <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center lux-reveal">
@@ -556,8 +586,8 @@
       </div>
     </section>
 
-    <!-- 3. SERVICII (Ivory Band #F7F4EE + Individual Luxury Cards) -->
-    <section id="services" class="py-16 sm:py-24">
+    <!-- 4. SERVICII (White Band #FFFFFF + Individual Luxury Cards) -->
+    <section id="services" class="bg-white py-16 sm:py-24 border-y border-[#E8E0D4]/40">
       <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
           <div class="space-y-2.5 max-w-2xl">
@@ -609,8 +639,8 @@
       </div>
     </section>
 
-    <!-- 4. LUCRĂRI / PORTOFOLIU (White Band #FFFFFF) -->
-    <section id="gallery" class="bg-white py-16 sm:py-24 border-y border-[#E8E0D4]/40">
+    <!-- 5. LUCRĂRI / PORTOFOLIU (Ivory Band #F7F4EE) -->
+    <section id="gallery" class="py-16 sm:py-24">
       <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div class="space-y-2">
@@ -656,24 +686,6 @@
             Încarcă mai multe lucrări
           </button>
         </div>
-      </div>
-    </section>
-
-    <!-- 5. ECHIPA (Ivory Band #F7F4EE) -->
-    <section id="team" class="py-16 sm:py-24">
-      <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div class="max-w-2xl space-y-2.5">
-          <div class="inline-flex items-center gap-2.5">
-            <span class="w-7 h-[1px] bg-[#B69A69]"></span>
-            <span data-i18n="team_eyebrow" class="text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.22em] text-[#244B3B]">Specialiști</span>
-          </div>
-          <h2 data-i18n="team_title" class="font-editorial text-[34px] sm:text-[44px] font-semibold text-[#282824] leading-none">Echipa</h2>
-          <p data-i18n="team_subtitle" class="text-[14px] sm:text-[15px] text-[#282824]/75">
-            Alege specialistul potrivit stilului tău — fiecare lucrează la același standard exigent Kamelia.
-          </p>
-        </div>
-
-        <div id="teamShowcase" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
       </div>
     </section>
 
@@ -1018,9 +1030,9 @@
 
         <div class="space-y-2.5">
           <h3 data-i18n="footer_col_salon" class="text-[13px] font-bold uppercase tracking-[0.16em] text-[#B69A69] mb-3">Kamelia Studio</h3>
+          <a href="#team" data-i18n="nav_team" class="block text-[13px] text-white/70 hover:text-white transition">Echipa</a>
           <a href="#services" data-i18n="nav_services" class="block text-[13px] text-white/70 hover:text-white transition">Servicii</a>
           <a href="#gallery" data-i18n="nav_gallery" class="block text-[13px] text-white/70 hover:text-white transition">Portofoliu</a>
-          <a href="#team" data-i18n="nav_team" class="block text-[13px] text-white/70 hover:text-white transition">Echipa</a>
           <a href="#about" data-i18n="nav_about" class="block text-[13px] text-white/70 hover:text-white transition">Despre noi</a>
         </div>
 
@@ -1086,9 +1098,9 @@
     <button id="lbNext" type="button" aria-label="Next" class="flex items-center justify-center absolute right-3 sm:right-5 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/15 text-white text-xl hover:bg-white/25 transition">&rsaquo;</button>
   </div>
 
-  <script src="/assets/i18n.js?v=7"></script>
+  <script src="/assets/i18n.js?v=8"></script>
   <script src="/assets/utils.js?v=6"></script>
-  <script src="/assets/nail-designer.js?v=2"></script>
+  <script src="/assets/nail-designer.js?v=3"></script>
   <script src="/assets/snowflakes.js?v=2" defer></script>
   <script>
     (function () {
@@ -2378,10 +2390,17 @@
               shape_almond: I18n.t("nd_shape_almond"),
               shape_oval: I18n.t("nd_shape_oval"),
               shape_square: I18n.t("nd_shape_square"),
+              shape_stiletto: I18n.t("nd_shape_stiletto"),
               finish_glossy: I18n.t("nd_finish_glossy"),
               finish_matte: I18n.t("nd_finish_matte"),
               finish_french: I18n.t("nd_finish_french"),
+              finish_ombre: I18n.t("nd_finish_ombre"),
+              finish_aura: I18n.t("nd_finish_aura"),
+              finish_marble: I18n.t("nd_finish_marble"),
               finish_sparkle: I18n.t("nd_finish_sparkle"),
+              accent_label: I18n.t("nd_accent_label"),
+              skin_label: I18n.t("nd_skin_label"),
+              ring_label: I18n.t("nd_ring_label"),
               custom_color: I18n.t("nd_custom_color"),
               reset_btn: I18n.t("nd_reset_btn"),
               apply_btn: I18n.t("nd_apply_btn"),
@@ -2457,10 +2476,14 @@
         var stEl = document.getElementById("bkUploadStatus");
         if (stEl) stEl.textContent = "...";
         try {
-          var compressed = await U.compressImageToWebP(file, { maxSide: 1000, maxBytes: 450 * 1024, quality: 0.85 });
+          var res = await U.compressImageToWebP(file, { maxSide: 1000, maxBytes: 450 * 1024, quality: 0.85 });
+          var outFile = res && (res.file || res.blob) ? (res.file || res.blob) : res;
+          if (!(outFile instanceof Blob)) {
+            throw new Error("Nu s-a putut procesa fotografia.");
+          }
           revokeBookingPreviewUrl();
-          state.bookingCustomFile = compressed;
-          var objUrl = URL.createObjectURL(compressed);
+          state.bookingCustomFile = outFile;
+          var objUrl = URL.createObjectURL(outFile);
           state.bookingPreviewObjectUrl = objUrl;
           state.bookingInspo = {
             type: "custom",
@@ -2469,7 +2492,7 @@
             previewUrl: objUrl,
             label: file.name ? String(file.name).slice(0, 60) : I18n.t("booking_style_src_custom"),
           };
-          if (stEl) stEl.textContent = "✓ " + U.formatBytes(compressed.size);
+          if (stEl) stEl.textContent = "✓ " + U.formatBytes(outFile.size);
           renderBookingInspoPreview();
         } catch (err) {
           if (stEl) stEl.textContent = err.message || "Imagine invalidă.";
@@ -2877,8 +2900,66 @@
         renderFaq();
       });
 
+      function describeWmoCode(code) {
+        var c = Number(code || 0);
+        if (c === 0) return { icon: "☀️", key: "weather_clear" };
+        if (c === 1 || c === 2) return { icon: "⛅", key: "weather_partly" };
+        if (c === 3) return { icon: "☁️", key: "weather_cloudy" };
+        if (c === 45 || c === 48) return { icon: "🌫️", key: "weather_fog" };
+        if (c >= 51 && c <= 57) return { icon: "🌦️", key: "weather_drizzle" };
+        if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) return { icon: "🌧️", key: "weather_rain" };
+        if ((c >= 71 && c <= 77) || c === 85 || c === 86) return { icon: "❄️", key: "weather_snow" };
+        if (c >= 95) return { icon: "⛈️", key: "weather_storm" };
+        return { icon: "🌤️", key: "weather_partly" };
+      }
+
+      function renderWeather() {
+        var wrap = document.getElementById("weatherWidget");
+        var grid = document.getElementById("weatherGrid");
+        var curBadge = document.getElementById("weatherCurrentBadge");
+        var w = state.weather;
+        if (!wrap || !grid || !w || !Array.isArray(w.days) || w.days.length === 0) return;
+
+        var lang = I18n.getLang();
+        var loc = lang === "ru" ? "ru-RU" : (lang === "en" ? "en-GB" : "ro-RO");
+        var curInfo = describeWmoCode(w.current && w.current.code);
+        if (curBadge && w.current && w.current.temp !== null) {
+          curBadge.textContent =
+            curInfo.icon + " " + (w.current.temp > 0 ? "+" : "") + w.current.temp + "°C · " + I18n.t(curInfo.key);
+        }
+
+        grid.innerHTML = w.days
+          .slice(0, 7)
+          .map(function (d, idx) {
+            var meta = describeWmoCode(d.code);
+            var dt = new Date(d.date + "T12:00:00Z");
+            var dayName = idx === 0
+              ? I18n.t("weather_today")
+              : new Intl.DateTimeFormat(loc, { weekday: "short", timeZone: "Europe/Chisinau" }).format(dt);
+            var dateLbl = new Intl.DateTimeFormat(loc, { day: "numeric", month: "short", timeZone: "Europe/Chisinau" }).format(dt);
+            var maxT = d.temp_max !== null ? (d.temp_max > 0 ? "+" + d.temp_max : String(d.temp_max)) + "°" : "—";
+            var minT = d.temp_min !== null ? (d.temp_min > 0 ? "+" + d.temp_min : String(d.temp_min)) + "°" : "—";
+            var isToday = idx === 0;
+            return (
+              '<div class="rounded-xl p-2.5 border text-center space-y-1 transition ' +
+              (isToday ? "bg-[#ECF2EF]/55 border-[#244B3B]/45" : "bg-[#FCFBF8] border-[#E8E0D4]/65") +
+              '">' +
+              '  <div class="text-[11px] font-bold uppercase tracking-wider ' + (isToday ? "text-[#244B3B]" : "text-[#282824]") + '">' + U.escapeHtml(dayName) + "</div>" +
+              '  <div class="text-[10px] text-[#5A5952] tabular-nums">' + U.escapeHtml(dateLbl) + "</div>" +
+              '  <div class="text-[20px] leading-none py-0.5" aria-hidden="true">' + meta.icon + "</div>" +
+              '  <div class="text-[12px] font-bold text-[#282824] tabular-nums">' + U.escapeHtml(maxT) + ' <span class="font-normal text-[#5A5952]">/ ' + U.escapeHtml(minT) + "</span></div>" +
+              '  <div class="text-[10px] text-[#5A5952] truncate">' + U.escapeHtml(I18n.t(meta.key)) + (d.precip_prob >= 15 ? " · " + d.precip_prob + "%" : "") + "</div>" +
+              "</div>"
+            );
+          })
+          .join("");
+
+        wrap.classList.remove("hidden");
+      }
+
       window.addEventListener("kamelia:langchange", function () {
         renderSettings();
+        renderWeather();
         renderPromo();
         renderServices();
         renderWorks();
@@ -2916,6 +2997,7 @@
           U.apiFetch("/api/staff?public=1"),
           U.apiFetch("/api/reviews?limit=12"),
           U.apiFetch("/api/promotions"),
+          U.apiFetch("/api/weather"),
         ]);
 
         if (results[0].status === "fulfilled") {
@@ -2952,6 +3034,10 @@
             tickHomePromoCountdown();
             state.promoTimerId = window.setInterval(tickHomePromoCountdown, 1000);
           }
+        }
+        if (results[5] && results[5].status === "fulfilled" && results[5].value) {
+          state.weather = results[5].value;
+          renderWeather();
         }
 
         await loadWorks(true);

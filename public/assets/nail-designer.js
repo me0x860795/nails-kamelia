@@ -3,81 +3,49 @@
 
   var PALETTE = [
     { hex: "#F7EDE8", name: "Milky Nude" },
-    { hex: "#E8B4B8", name: "Rose Petal" },
-    { hex: "#D18D98", name: "Dusty Pink" },
-    { hex: "#9E2A3B", name: "Bordeaux" },
-    { hex: "#D1193E", name: "Rouge" },
+    { hex: "#EBD3CE", name: "Sheer Rose" },
+    { hex: "#E8B4B8", name: "Blush Petal" },
+    { hex: "#C9858E", name: "Mauve Silk" },
+    { hex: "#9E2A3B", name: "Bordeaux Wine" },
+    { hex: "#D1193E", name: "Classic Rouge" },
+    { hex: "#9A4A2E", name: "Terracotta Glaze" },
+    { hex: "#C68F5E", name: "Caramel Latte" },
     { hex: "#244B3B", name: "Kamelia Emerald" },
-    { hex: "#1B3329", name: "Forest Dark" },
-    { hex: "#B69A69", name: "Soft Gold" },
-    { hex: "#C8A98E", name: "Cashmere" },
-    { hex: "#282824", name: "Espresso" },
+    { hex: "#1B3329", name: "Deep Forest" },
+    { hex: "#B69A69", name: "Champagne Gold" },
+    { hex: "#2B2523", name: "Dark Espresso" },
     { hex: "#FFFFFF", name: "Pearl White" },
-    { hex: "#8FA8B8", name: "Winter Ice" },
+    { hex: "#96AAB8", name: "Winter Mist" },
   ];
 
-  // Finger geometry normalized on a 420x460 luxury hand layout
-  var FINGERS = [
-    {
-      idx: 0,
-      cx: 102,
-      cy: 268,
-      len: 120,
-      w: 40,
-      ang: -0.48,
-      nailW: 25,
-      nailH: 31,
-      nailOffset: -30,
-      baseAngle: -0.48,
-    },
-    {
-      idx: 1,
-      cx: 158,
-      cy: 154,
-      len: 146,
-      w: 34,
-      ang: -0.09,
-      nailW: 23,
-      nailH: 32,
-      nailOffset: -42,
-      baseAngle: -0.09,
-    },
-    {
-      idx: 2,
-      cx: 215,
-      cy: 134,
-      len: 162,
-      w: 35,
-      ang: 0.0,
-      nailW: 24,
-      nailH: 34,
-      nailOffset: -49,
-      baseAngle: 0.0,
-    },
-    {
-      idx: 3,
-      cx: 270,
-      cy: 152,
-      len: 148,
-      w: 33,
-      ang: 0.09,
-      nailW: 22,
-      nailH: 32,
-      nailOffset: -43,
-      baseAngle: 0.09,
-    },
-    {
-      idx: 4,
-      cx: 320,
-      cy: 186,
-      len: 122,
-      w: 29,
-      ang: 0.21,
-      nailW: 19,
-      nailH: 27,
-      nailOffset: -33,
-      baseAngle: 0.21,
-    },
+  var ACCENTS = [
+    { hex: "#FFFFFF", name: "Pearl White" },
+    { hex: "#D4B47B", name: "Gold Leaf" },
+    { hex: "#9E2A3B", name: "Wine" },
+    { hex: "#244B3B", name: "Emerald" },
+    { hex: "#E8B4B8", name: "Rose" },
+    { hex: "#2B2523", name: "Obsidian" },
+  ];
+
+  var SKINS = [
+    { key: "fair", name: "Porcelain", c1: "#F4DCCD", c2: "#E7C4B0", c3: "#D5AC95", line: "rgba(116, 78, 58, 0.48)", shade: "rgba(176, 122, 92, 0.24)" },
+    { key: "warm", name: "Warm Natural", c1: "#E4BA9E", c2: "#D8A889", c3: "#C5906F", line: "rgba(96, 62, 44, 0.52)", shade: "rgba(145, 92, 62, 0.25)" },
+    { key: "honey", name: "Soft Olive", c1: "#CE9B7A", c2: "#BF8866", c3: "#AA7250", line: "rgba(82, 50, 34, 0.55)", shade: "rgba(118, 68, 42, 0.28)" },
+    { key: "deep", name: "Cocoa", c1: "#946247", c2: "#825138", c3: "#6C402A", line: "rgba(56, 30, 18, 0.62)", shade: "rgba(58, 28, 16, 0.30)" },
+  ];
+
+  // Hand coordinate frame (pivot bottom-left, tilted up-right like an editorial beauty pose)
+  var PIVOT_X = 148;
+  var PIVOT_Y = 466;
+  var HAND_ANGLE = 0.42;
+
+  // Nails in upright local hand frame: 0=Thumb, 1=Index, 2=Middle, 3=Ring, 4=Pinky
+  var NAILS_GEOM = [
+    { idx: 0, code: "T", lx: 138, ly: -202, w: 22, h: 30, ang: 0.48 },
+    { idx: 1, code: "I", lx: 56, ly: -322, w: 21, h: 31, ang: 0.04 },
+    { idx: 2, code: "M", lx: 11, ly: -356, w: 22, h: 33, ang: 0.0 },
+    { idx: 3, code: "R", lx: -34, ly: -328, w: 20, h: 31, ang: -0.04 },
+    { idx: 4, code: "P", lx: -75, ly: -268, w: 17, h: 26, ang: -0.10 },
   ];
 
   function createStudio(container, options) {
@@ -88,39 +56,58 @@
       : function () {
           return {
             title: "Colorează modelul direct pe mână",
-            subtitle: "Selectează culoarea și atinge oricare unghie de pe mână.",
-            mode_all: "Toate unghiile",
-            mode_single: "Unghie individuală",
-            shape_label: "Formă:",
-            finish_label: "Finisaj:",
+            subtitle: "Alege nuanța și stilul sau atinge fiecare unghie individual.",
+            mode_all: "Toate",
+            mode_single: "Pe rând",
+            shape_label: "Formă",
+            finish_label: "Stil & Finish",
             shape_almond: "Migdală",
             shape_oval: "Oval",
             shape_square: "Pătrat",
+            shape_stiletto: "Stiletto",
             finish_glossy: "Lucios",
             finish_matte: "Mat",
-            finish_french: "French tip",
-            finish_sparkle: "Sclipici auriu",
-            custom_color: "Altă nuanță",
+            finish_french: "French",
+            finish_ombre: "Ombré",
+            finish_aura: "Aura Glow",
+            finish_marble: "Marmură",
+            finish_sparkle: "Sclipici",
+            accent_label: "Accent / Vârf French",
+            skin_label: "Ton piele",
+            ring_label: "Inel aur",
+            custom_color: "Nuanță custom",
             reset_btn: "Resetează",
-            apply_btn: "Aplică acest model la programare",
+            apply_btn: "Aplică modelul desenat",
             applied_badge: "Model aplicat!",
+            studio_prefix: "Studio Mână",
             fingers: ["Mare", "Arătător", "Mijlociu", "Inelar", "Mic"],
           };
         };
 
     var st = {
-      activeColor: "#244B3B",
+      activeColor: "#9E2A3B",
+      activeAccent: "#FFFFFF",
       activeShape: "almond",
-      activeFinish: "glossy",
+      activeFinish: "french",
+      skinKey: "warm",
+      showRing: true,
       paintMode: "all", // 'all' | 'single'
-      selectedFinger: 3,
-      nails: FINGERS.map(function () {
-        return { color: "#F7EDE8", finish: "glossy" };
+      selectedFinger: 3, // Ring finger default
+      nails: NAILS_GEOM.map(function () {
+        return { color: "#9E2A3B", accent: "#FFFFFF", finish: "french" };
       }),
     };
 
     var canvas = null;
     var ctx = null;
+
+    function escapeHtml(v) {
+      return String(v == null ? "" : v)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     function buildUI() {
       var str = getStrings();
@@ -136,26 +123,33 @@
         '      <button type="button" data-nd-mode="single" class="px-2.5 py-1 rounded-full font-semibold transition">' + escapeHtml(str.mode_single) + "</button>" +
         "    </div>" +
         "  </div>" +
-        '  <div class="grid sm:grid-cols-12 gap-3 items-center">' +
-        '    <div class="sm:col-span-6 flex flex-col items-center gap-2">' +
-        '      <canvas data-nd-canvas width="420" height="460" class="w-full max-w-[270px] aspect-[420/460] rounded-2xl bg-gradient-to-b from-[#F7F4EE] to-[#EFE8DC] border border-[#E8E0D4] cursor-pointer touch-manipulation shadow-inner"></canvas>' +
-        '      <div class="flex flex-wrap justify-center gap-1" data-nd-finger-pills></div>' +
+        '  <div class="grid sm:grid-cols-12 gap-3.5 items-start">' +
+        '    <div class="sm:col-span-5 flex flex-col items-center gap-2">' +
+        '      <canvas data-nd-canvas width="440" height="520" class="w-full max-w-[280px] aspect-[440/520] rounded-2xl bg-[#F5EDE4] border border-[#E8E0D4] cursor-pointer touch-manipulation shadow-sm"></canvas>' +
+        '      <div class="flex flex-wrap items-center justify-center gap-1" data-nd-finger-pills></div>' +
+        '      <div class="flex items-center justify-center gap-2 pt-0.5" data-nd-meta-bar></div>' +
         "    </div>" +
-        '    <div class="sm:col-span-6 space-y-3">' +
-        "      <div class=\"space-y-1.5\">" +
+        '    <div class="sm:col-span-7 space-y-2.5">' +
+        '      <div class="space-y-1">' +
         '        <div class="text-[10px] font-bold uppercase tracking-wider text-[#5A5952]">' + escapeHtml(str.shape_label) + "</div>" +
         '        <div class="flex flex-wrap gap-1.5" data-nd-shapes></div>' +
         "      </div>" +
-        "      <div class=\"space-y-1.5\">" +
+        '      <div class="space-y-1">' +
         '        <div class="text-[10px] font-bold uppercase tracking-wider text-[#5A5952]">' + escapeHtml(str.finish_label) + "</div>" +
         '        <div class="flex flex-wrap gap-1.5" data-nd-finishes></div>' +
         "      </div>" +
-        "      <div class=\"space-y-1.5\">" +
+        '      <div class="space-y-1.5">' +
         '        <div class="flex flex-wrap items-center gap-1.5" data-nd-swatches></div>' +
-        '        <label class="inline-flex items-center gap-2 pt-1 text-[11px] font-semibold text-[#282824] cursor-pointer">' +
-        '          <input type="color" data-nd-picker value="' + st.activeColor + '" class="w-6 h-6 rounded-full border border-[#E8E0D4] cursor-pointer bg-transparent p-0">' +
-        "          <span>" + escapeHtml(str.custom_color) + "</span>" +
-        "        </label>" +
+        '        <div class="flex flex-wrap items-center gap-3 pt-0.5">' +
+        '          <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#282824] cursor-pointer">' +
+        '            <input type="color" data-nd-picker value="' + st.activeColor + '" class="w-5 h-5 rounded-full border border-[#E8E0D4] cursor-pointer bg-transparent p-0">' +
+        "            <span>" + escapeHtml(str.custom_color) + "</span>" +
+        "          </label>" +
+        "        </div>" +
+        "      </div>" +
+        '      <div data-nd-accent-wrap class="space-y-1 pt-1 border-t border-[#E8E0D4]/60">' +
+        '        <div class="text-[10px] font-bold uppercase tracking-wider text-[#5A5952]">' + escapeHtml(str.accent_label) + "</div>" +
+        '        <div class="flex flex-wrap items-center gap-1.5" data-nd-accents></div>' +
         "      </div>" +
         '      <div class="flex flex-wrap gap-2 pt-1">' +
         '        <button type="button" data-nd-apply class="flex-1 px-4 py-2 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[12px] font-semibold transition shadow-sm">' + escapeHtml(str.apply_btn) + "</button>" +
@@ -173,12 +167,18 @@
       drawHand();
     }
 
-    function escapeHtml(v) {
-      return String(v == null ? "" : v)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    function applyToTarget(hex, finishOverride, accentOverride) {
+      var fin = finishOverride || st.activeFinish;
+      var acc = accentOverride || st.activeAccent;
+      if (st.paintMode === "all") {
+        for (var i = 0; i < st.nails.length; i += 1) {
+          st.nails[i] = { color: hex, finish: fin, accent: acc };
+        }
+      } else {
+        st.nails[st.selectedFinger] = { color: hex, finish: fin, accent: acc };
+      }
+      drawHand();
+      syncControls();
     }
 
     function syncControls() {
@@ -194,6 +194,7 @@
         { k: "almond", lbl: str.shape_almond },
         { k: "oval", lbl: str.shape_oval },
         { k: "square", lbl: str.shape_square },
+        { k: "stiletto", lbl: str.shape_stiletto || "Stiletto" },
       ]
         .map(function (it) {
           var on = st.activeShape === it.k;
@@ -206,6 +207,9 @@
         { k: "glossy", lbl: str.finish_glossy },
         { k: "matte", lbl: str.finish_matte },
         { k: "french", lbl: str.finish_french },
+        { k: "ombre", lbl: str.finish_ombre || "Ombré" },
+        { k: "aura", lbl: str.finish_aura || "Aura" },
+        { k: "marble", lbl: str.finish_marble || "Marble" },
         { k: "sparkle", lbl: str.finish_sparkle },
       ]
         .map(function (it) {
@@ -217,29 +221,41 @@
       var swBox = container.querySelector("[data-nd-swatches]");
       swBox.innerHTML = PALETTE.map(function (sw) {
         var on = st.activeColor.toLowerCase() === sw.hex.toLowerCase();
-        return '<button type="button" data-nd-color="' + sw.hex + '" title="' + escapeHtml(sw.name) + '" style="background:' + sw.hex + ';" class="w-7 h-7 rounded-full border transition ' + (on ? "ring-2 ring-offset-1 ring-[#244B3B] border-[#244B3B] scale-110" : "border-[#D8C5B5] hover:scale-105") + '"></button>';
+        return '<button type="button" data-nd-color="' + sw.hex + '" title="' + escapeHtml(sw.name) + '" style="background:' + sw.hex + ';" class="w-6 h-6 rounded-full border transition ' + (on ? "ring-2 ring-offset-1 ring-[#244B3B] border-[#244B3B] scale-110" : "border-[#D8C5B5] hover:scale-105") + '"></button>';
       }).join("");
+
+      var accWrap = container.querySelector("[data-nd-accent-wrap]");
+      var needsAccent = st.activeFinish === "french" || st.activeFinish === "ombre" || st.activeFinish === "aura" || st.activeFinish === "marble";
+      if (accWrap) accWrap.classList.toggle("hidden", !needsAccent);
+      var accBox = container.querySelector("[data-nd-accents]");
+      if (accBox) {
+        accBox.innerHTML = ACCENTS.map(function (sw) {
+          var on = st.activeAccent.toLowerCase() === sw.hex.toLowerCase();
+          return '<button type="button" data-nd-accent="' + sw.hex + '" title="' + escapeHtml(sw.name) + '" style="background:' + sw.hex + ';" class="w-5 h-5 rounded-full border transition ' + (on ? "ring-2 ring-offset-1 ring-[#B69A69] border-[#282824]" : "border-[#D8C5B5]") + '"></button>';
+        }).join("") +
+        '<input type="color" data-nd-accent-picker value="' + st.activeAccent + '" class="w-5 h-5 rounded-full border border-[#E8E0D4] cursor-pointer bg-transparent p-0">';
+      }
 
       var pillsBox = container.querySelector("[data-nd-finger-pills]");
-      pillsBox.innerHTML = FINGERS.map(function (f, i) {
+      // Display in visual Pinky -> Thumb or T / I / M / R / P clean badges like studio palette
+      pillsBox.innerHTML = NAILS_GEOM.map(function (g, i) {
         var on = st.paintMode === "single" && st.selectedFinger === i;
-        return '<button type="button" data-nd-finger="' + i + '" class="px-2 py-0.5 rounded-full text-[10px] font-semibold border transition ' + (on ? "bg-[#244B3B] text-white border-[#244B3B]" : "bg-white text-[#5A5952] border-[#E8E0D4]") + '"><span style="background:' + st.nails[i].color + ';" class="inline-block w-2 h-2 rounded-full border border-black/15 mr-1 align-middle"></span>' + escapeHtml(str.fingers[i] || String(i + 1)) + "</button>";
+        var fLabel = (str.fingers && str.fingers[i]) || g.code;
+        return '<button type="button" data-nd-finger="' + i + '" class="px-2 py-0.5 rounded-full text-[10px] font-semibold border transition ' + (on ? "bg-[#244B3B] text-white border-[#244B3B]" : "bg-white text-[#5A5952] border-[#E8E0D4]") + '"><span style="background:' + st.nails[i].color + ';" class="inline-block w-2 h-2 rounded-full border border-black/20 mr-1 align-middle"></span>' + escapeHtml(fLabel) + "</button>";
       }).join("");
 
-      bindDynamicButtons();
-    }
-
-    function applyColorToSelection(hex, finishOverride) {
-      var fin = finishOverride || st.activeFinish;
-      if (st.paintMode === "all") {
-        for (var i = 0; i < st.nails.length; i += 1) {
-          st.nails[i] = { color: hex, finish: fin };
-        }
-      } else {
-        st.nails[st.selectedFinger] = { color: hex, finish: fin };
+      var metaBar = container.querySelector("[data-nd-meta-bar]");
+      if (metaBar) {
+        metaBar.innerHTML =
+          '<span class="text-[10px] font-semibold text-[#5A5952]">' + escapeHtml(str.skin_label || "Ton") + ":</span>" +
+          SKINS.map(function (sk) {
+            var on = sk.key === st.skinKey;
+            return '<button type="button" data-nd-skin="' + sk.key + '" title="' + escapeHtml(sk.name) + '" style="background:' + sk.c1 + ';" class="w-4 h-4 rounded-full border transition ' + (on ? "ring-2 ring-offset-1 ring-[#244B3B] border-[#282824]" : "border-[#D8C5B5]") + '"></button>';
+          }).join("") +
+          '<button type="button" data-nd-ring class="ml-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border transition ' + (st.showRing ? "bg-[#FBF6EA] border-[#B69A69] text-[#282824]" : "bg-white border-[#E8E0D4] text-[#5A5952]") + '">' + escapeHtml(str.ring_label || "Inel") + "</button>";
       }
-      drawHand();
-      syncControls();
+
+      bindDynamicButtons();
     }
 
     function bindDynamicButtons() {
@@ -253,26 +269,57 @@
       container.querySelectorAll("[data-nd-finish]").forEach(function (b) {
         b.onclick = function () {
           st.activeFinish = b.getAttribute("data-nd-finish") || "glossy";
-          applyColorToSelection(st.activeColor, st.activeFinish);
+          applyToTarget(st.activeColor, st.activeFinish, st.activeAccent);
         };
       });
       container.querySelectorAll("[data-nd-color]").forEach(function (b) {
         b.onclick = function () {
-          st.activeColor = b.getAttribute("data-nd-color") || "#244B3B";
+          st.activeColor = b.getAttribute("data-nd-color") || "#9E2A3B";
           var picker = container.querySelector("[data-nd-picker]");
           if (picker) picker.value = st.activeColor;
-          applyColorToSelection(st.activeColor);
+          applyToTarget(st.activeColor, st.activeFinish, st.activeAccent);
         };
       });
+      container.querySelectorAll("[data-nd-accent]").forEach(function (b) {
+        b.onclick = function () {
+          st.activeAccent = b.getAttribute("data-nd-accent") || "#FFFFFF";
+          applyToTarget(st.activeColor, st.activeFinish, st.activeAccent);
+        };
+      });
+      var ap = container.querySelector("[data-nd-accent-picker]");
+      if (ap) {
+        ap.oninput = function () {
+          st.activeAccent = ap.value;
+          applyToTarget(st.activeColor, st.activeFinish, st.activeAccent);
+        };
+      }
       container.querySelectorAll("[data-nd-finger]").forEach(function (b) {
         b.onclick = function () {
           st.paintMode = "single";
           st.selectedFinger = Number(b.getAttribute("data-nd-finger") || 0);
-          st.nails[st.selectedFinger] = { color: st.activeColor, finish: st.activeFinish };
+          var n = st.nails[st.selectedFinger];
+          st.activeColor = n.color;
+          st.activeFinish = n.finish;
+          st.activeAccent = n.accent;
           drawHand();
           syncControls();
         };
       });
+      container.querySelectorAll("[data-nd-skin]").forEach(function (b) {
+        b.onclick = function () {
+          st.skinKey = b.getAttribute("data-nd-skin") || "warm";
+          drawHand();
+          syncControls();
+        };
+      });
+      var ringBtn = container.querySelector("[data-nd-ring]");
+      if (ringBtn) {
+        ringBtn.onclick = function () {
+          st.showRing = !st.showRing;
+          drawHand();
+          syncControls();
+        };
+      }
     }
 
     function bindEvents() {
@@ -288,16 +335,17 @@
       if (picker) {
         picker.oninput = function () {
           st.activeColor = picker.value;
-          applyColorToSelection(st.activeColor);
+          applyToTarget(st.activeColor, st.activeFinish, st.activeAccent);
         };
       }
 
       container.querySelector("[data-nd-reset]").onclick = function () {
-        st.activeColor = "#F7EDE8";
+        st.activeColor = "#EBD3CE";
+        st.activeAccent = "#FFFFFF";
         st.activeShape = "almond";
         st.activeFinish = "glossy";
         for (var i = 0; i < st.nails.length; i += 1) {
-          st.nails[i] = { color: "#F7EDE8", finish: "glossy" };
+          st.nails[i] = { color: "#EBD3CE", accent: "#FFFFFF", finish: "glossy" };
         }
         drawHand();
         syncControls();
@@ -311,59 +359,85 @@
         if (hit !== -1) {
           if (st.paintMode === "single") {
             st.selectedFinger = hit;
-            st.nails[hit] = { color: st.activeColor, finish: st.activeFinish };
+            st.nails[hit] = { color: st.activeColor, finish: st.activeFinish, accent: st.activeAccent };
           } else {
-            for (var i = 0; i < st.nails.length; i += 1) {
-              st.nails[i] = { color: st.activeColor, finish: st.activeFinish };
-            }
+            applyToTarget(st.activeColor, st.activeFinish, st.activeAccent);
+            return;
           }
           drawHand();
           syncControls();
         }
       };
 
-      container.querySelector("[data-nd-apply]").onclick = function () {
-        exportDesign();
+      container.querySelector("[data-nd-apply]").onclick = exportDesign;
+    }
+
+    function canvasToLocalHand(px, py) {
+      var dx = px - PIVOT_X;
+      var dy = py - PIVOT_Y;
+      var c = Math.cos(-HAND_ANGLE);
+      var s = Math.sin(-HAND_ANGLE);
+      return {
+        lx: dx * c - dy * s,
+        ly: dx * s + dy * c,
       };
     }
 
     function findHitFinger(px, py) {
+      var loc = canvasToLocalHand(px, py);
       var bestIdx = -1;
       var bestDist = 1e9;
-      for (var i = 0; i < FINGERS.length; i += 1) {
-        var f = FINGERS[i];
-        var dx = px - f.cx;
-        var dy = py - f.cy;
-        var c = Math.cos(-f.ang);
-        var s = Math.sin(-f.ang);
-        var lx = dx * c - dy * s;
-        var ly = dx * s + dy * c;
-        if (Math.abs(lx) <= f.w * 0.68 && ly >= -f.len * 0.56 && ly <= f.len * 0.58) {
-          var nailDist = Math.hypot(lx, ly - f.nailOffset);
-          if (nailDist < bestDist) {
-            bestDist = nailDist;
-            bestIdx = i;
-          }
+      for (var i = 0; i < NAILS_GEOM.length; i += 1) {
+        var g = NAILS_GEOM[i];
+        var dx = loc.lx - g.lx;
+        var dy = loc.ly - (g.ly + 24);
+        var d = Math.hypot(dx, dy);
+        if (d < 46 && d < bestDist) {
+          bestDist = d;
+          bestIdx = i;
         }
       }
       return bestIdx;
     }
 
-    function drawRoundedRectPath(c, x, y, w, h, r) {
-      if (typeof c.roundRect === "function") {
-        c.roundRect(x, y, w, h, r);
-        return;
-      }
-      var rr = Math.min(r, w / 2, h / 2);
-      c.moveTo(x + rr, y);
-      c.lineTo(x + w - rr, y);
-      c.quadraticCurveTo(x + w, y, x + w, y + rr);
-      c.lineTo(x + w, y + h - rr);
-      c.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
-      c.lineTo(x + rr, y + h);
-      c.quadraticCurveTo(x, y + h, x, y + h - rr);
-      c.lineTo(x, y + rr);
-      c.quadraticCurveTo(x, y, x + rr, y);
+    function traceFullHandPath(c) {
+      c.beginPath();
+      // Left wrist & sleek outer palm
+      c.moveTo(-76, 130);
+      c.bezierCurveTo(-84, 20, -90, -78, -88, -148);
+
+      // Pinky finger (leftmost, slender taper)
+      c.bezierCurveTo(-89, -198, -87, -238, -82, -264);
+      c.bezierCurveTo(-78, -280, -68, -278, -64, -262);
+      c.bezierCurveTo(-59, -234, -56, -206, -54, -184);
+
+      // Soft web P-R -> Ring finger
+      c.quadraticCurveTo(-51, -176, -48, -184);
+      c.bezierCurveTo(-46, -234, -44, -288, -42, -324);
+      c.bezierCurveTo(-38, -342, -27, -342, -23, -324);
+      c.bezierCurveTo(-20, -288, -18, -236, -16, -198);
+
+      // Soft web R-M -> Middle finger
+      c.quadraticCurveTo(-13, -190, -10, -198);
+      c.bezierCurveTo(-8, -254, -5, -314, 1, -354);
+      c.bezierCurveTo(6, -372, 18, -372, 23, -354);
+      c.bezierCurveTo(28, -314, 30, -256, 32, -198);
+
+      // Soft web M-I -> Index finger
+      c.quadraticCurveTo(35, -190, 38, -198);
+      c.bezierCurveTo(41, -244, 44, -290, 48, -320);
+      c.bezierCurveTo(52, -338, 63, -336, 67, -318);
+      c.bezierCurveTo(72, -278, 76, -228, 78, -172);
+
+      // Thumb web valley -> graceful tilted 3/4 Thumb
+      c.bezierCurveTo(80, -148, 88, -144, 98, -158);
+      c.bezierCurveTo(116, -184, 126, -206, 136, -214);
+      c.bezierCurveTo(148, -220, 155, -206, 148, -190);
+      c.bezierCurveTo(136, -164, 120, -132, 106, -98);
+
+      // Outer right palm & tapered wrist
+      c.bezierCurveTo(96, -54, 82, 18, 66, 130);
+      c.closePath();
     }
 
     function traceNailPath(c, nw, nh, shape) {
@@ -371,199 +445,287 @@
       var hh = nh / 2;
       c.beginPath();
       if (shape === "square") {
-        var r = 4.5;
+        var r = 4.2;
         c.moveTo(-hw + r, -hh);
         c.lineTo(hw - r, -hh);
         c.quadraticCurveTo(hw, -hh, hw, -hh + r);
-        c.lineTo(hw, hh - hw * 0.72);
-        c.quadraticCurveTo(hw, hh + 2, 0, hh + 2);
-        c.quadraticCurveTo(-hw, hh + 2, -hw, hh - hw * 0.72);
+        c.lineTo(hw, hh - hw * 0.6);
+        c.quadraticCurveTo(hw, hh + 1, 0, hh + 1);
+        c.quadraticCurveTo(-hw, hh + 1, -hw, hh - hw * 0.6);
         c.lineTo(-hw, -hh + r);
         c.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
       } else if (shape === "oval") {
         c.ellipse(0, 0, hw, hh, 0, 0, Math.PI * 2);
+      } else if (shape === "stiletto") {
+        c.moveTo(0, -hh - 8);
+        c.bezierCurveTo(hw * 0.85, -hh * 0.3, hw * 1.04, hh * 0.4, hw * 0.82, hh * 0.86);
+        c.quadraticCurveTo(0, hh + 3, -hw * 0.82, hh * 0.86);
+        c.bezierCurveTo(-hw * 1.04, hh * 0.4, -hw * 0.85, -hh * 0.3, 0, -hh - 8);
       } else {
-        // Almond silhouette: gracefully tapered tip
+        // Tapered Luxury Almond
         c.moveTo(0, -hh - 4);
-        c.bezierCurveTo(hw * 0.95, -hh * 0.45, hw * 1.08, hh * 0.35, hw * 0.85, hh * 0.8);
-        c.quadraticCurveTo(0, hh + 4, -hw * 0.85, hh * 0.8);
-        c.bezierCurveTo(-hw * 1.08, hh * 0.35, -hw * 0.95, -hh * 0.45, 0, -hh - 4);
+        c.bezierCurveTo(hw * 0.94, -hh * 0.42, hw * 1.06, hh * 0.36, hw * 0.85, hh * 0.84);
+        c.quadraticCurveTo(0, hh + 3, -hw * 0.85, hh * 0.84);
+        c.bezierCurveTo(-hw * 1.06, hh * 0.36, -hw * 0.94, -hh * 0.42, 0, -hh - 4);
       }
       c.closePath();
+    }
+
+    function paintSingleNail(c, g, nail) {
+      c.save();
+      c.translate(g.lx, g.ly);
+      c.rotate(g.ang);
+
+      // Soft nail drop/cuticle pocket shadow
+      c.save();
+      c.shadowColor = "rgba(75, 44, 30, 0.25)";
+      c.shadowBlur = 4;
+      c.shadowOffsetY = 1.5;
+      traceNailPath(c, g.w, g.h, st.activeShape);
+      c.fillStyle = nail.color;
+      c.fill();
+      c.restore();
+
+      // Clip art layers to nail shape
+      c.save();
+      traceNailPath(c, g.w, g.h, st.activeShape);
+      c.clip();
+
+      if (nail.finish === "french") {
+        // Sheer rosy natural bed + bold clean painted French smile tip
+        c.fillStyle = "#EED5D0";
+        c.fillRect(-g.w, -g.h, g.w * 2, g.h * 2);
+        c.fillStyle = nail.accent || "#FFFFFF";
+        c.beginPath();
+        c.moveTo(-g.w, -g.h);
+        c.lineTo(g.w, -g.h);
+        c.lineTo(g.w, -g.h * 0.14);
+        c.quadraticCurveTo(0, g.h * 0.04, -g.w, -g.h * 0.14);
+        c.closePath();
+        c.fill();
+        // Thin accent curve underneath if primary color != sheer
+        if (nail.color && nail.color !== "#FFFFFF" && nail.color !== "#F7EDE8" && nail.color !== "#EBD3CE") {
+          c.strokeStyle = nail.color;
+          c.lineWidth = 2.2;
+          c.beginPath();
+          c.moveTo(-g.w * 0.7, -g.h * 0.14);
+          c.quadraticCurveTo(0, g.h * 0.04, g.w * 0.7, -g.h * 0.14);
+          c.stroke();
+        }
+      } else if (nail.finish === "ombre") {
+        var om = c.createLinearGradient(0, -g.h * 0.55, 0, g.h * 0.55);
+        om.addColorStop(0, nail.accent || "#FFFFFF");
+        om.addColorStop(0.55, nail.color);
+        om.addColorStop(1, nail.color);
+        c.fillStyle = om;
+        c.fillRect(-g.w, -g.h, g.w * 2, g.h * 2);
+      } else if (nail.finish === "aura") {
+        c.fillStyle = nail.color;
+        c.fillRect(-g.w, -g.h, g.w * 2, g.h * 2);
+        var au = c.createRadialGradient(0, 0, 1, 0, 0, g.w * 0.55);
+        au.addColorStop(0, nail.accent || "#FFFFFF");
+        au.addColorStop(1, "rgba(255,255,255,0)");
+        c.globalAlpha = 0.78;
+        c.fillStyle = au;
+        c.fillRect(-g.w, -g.h, g.w * 2, g.h * 2);
+        c.globalAlpha = 1;
+      } else if (nail.finish === "marble") {
+        c.fillStyle = nail.color;
+        c.fillRect(-g.w, -g.h, g.w * 2, g.h * 2);
+        c.strokeStyle = nail.accent || "#FFFFFF";
+        c.globalAlpha = 0.55;
+        c.lineWidth = 1.6;
+        c.beginPath();
+        c.moveTo(-g.w * 0.45, -g.h * 0.4);
+        c.bezierCurveTo(g.w * 0.25, -g.h * 0.15, -g.w * 0.3, g.h * 0.15, g.w * 0.4, g.h * 0.45);
+        c.stroke();
+        c.lineWidth = 0.9;
+        c.beginPath();
+        c.moveTo(g.w * 0.35, -g.h * 0.35);
+        c.quadraticCurveTo(0, 0, -g.w * 0.35, g.h * 0.35);
+        c.stroke();
+        c.globalAlpha = 1;
+      } else {
+        c.fillStyle = nail.color;
+        c.fillRect(-g.w, -g.h, g.w * 2, g.h * 2);
+      }
+
+      if (nail.finish === "sparkle") {
+        c.fillStyle = "rgba(255, 245, 214, 0.92)";
+        for (var sp = 0; sp < 10; sp += 1) {
+          var sx = Math.sin(sp * 2.3 + g.idx) * (g.w * 0.33);
+          var sy = -g.h * 0.35 + (sp / 10) * (g.h * 0.72);
+          c.beginPath();
+          c.arc(sx, sy, sp % 3 === 0 ? 1.5 : 0.85, 0, Math.PI * 2);
+          c.fill();
+        }
+      }
+
+      // Subtle 3D cylindrical nail shading & mirror shine highlight
+      var cyl = c.createLinearGradient(-g.w / 2, 0, g.w / 2, 0);
+      cyl.addColorStop(0, "rgba(0,0,0,0.12)");
+      cyl.addColorStop(0.28, "rgba(255,255,255,0)");
+      cyl.addColorStop(0.72, "rgba(255,255,255,0)");
+      cyl.addColorStop(1, "rgba(0,0,0,0.12)");
+      c.fillStyle = cyl;
+      c.fillRect(-g.w, -g.h, g.w * 2, g.h * 2);
+
+      if (nail.finish !== "matte") {
+        var shine = c.createLinearGradient(-g.w * 0.3, -g.h * 0.45, 0, g.h * 0.35);
+        shine.addColorStop(0, "rgba(255,255,255,0.52)");
+        shine.addColorStop(0.6, "rgba(255,255,255,0.14)");
+        shine.addColorStop(1, "rgba(255,255,255,0)");
+        c.fillStyle = shine;
+        c.beginPath();
+        c.ellipse(-g.w * 0.16, -g.h * 0.04, g.w * 0.15, g.h * 0.36, 0.06, 0, Math.PI * 2);
+        c.fill();
+      }
+      c.restore();
+
+      // Cuticle rim + active selection ring in Single mode
+      traceNailPath(c, g.w, g.h, st.activeShape);
+      c.strokeStyle = "rgba(84, 52, 38, 0.38)";
+      c.lineWidth = 0.9;
+      c.stroke();
+      c.restore();
     }
 
     function drawHand(targetCtx, w, h, exportCaption) {
       var c = targetCtx || ctx;
       var cw = w || canvas.width;
       var ch = h || canvas.height;
+      var skin = SKINS.find(function (s) { return s.key === st.skinKey; }) || SKINS[1];
+
       c.clearRect(0, 0, cw, ch);
 
-      // Background subtle warm gradient
-      var bgGrad = c.createLinearGradient(0, 0, 0, ch);
-      bgGrad.addColorStop(0, "#F9F6F0");
-      bgGrad.addColorStop(1, "#EFE8DC");
+      // Clean warm editorial studio gradient backdrop matching nailartmaker aesthetic
+      var bgGrad = c.createRadialGradient(cw * 0.52, ch * 0.42, 40, cw * 0.5, ch * 0.5, cw * 0.85);
+      bgGrad.addColorStop(0, "#FAF6F1");
+      bgGrad.addColorStop(0.7, "#EFE5DB");
+      bgGrad.addColorStop(1, "#E5D9CD");
       c.fillStyle = bgGrad;
       c.fillRect(0, 0, cw, ch);
 
-      // Decorative soft sage glow behind hand
-      var aura = c.createRadialGradient(210, 240, 25, 210, 240, 210);
-      aura.addColorStop(0, "rgba(255, 255, 255, 0.78)");
-      aura.addColorStop(1, "rgba(247, 244, 238, 0)");
-      c.fillStyle = aura;
-      c.fillRect(0, 0, cw, ch);
-
-      // Unified skin palette so fingers blend seamlessly into palm
-      var skinGrad = c.createLinearGradient(120, 120, 300, 460);
-      skinGrad.addColorStop(0, "#F4E2D3");
-      skinGrad.addColorStop(0.55, "#ECD1BD");
-      skinGrad.addColorStop(1, "#E1C2AC");
-
-      // Step 1: Finger shafts first (extending cleanly deep into the palm)
-      for (var fi = 0; fi < FINGERS.length; fi += 1) {
-        var fp = FINGERS[fi];
-        c.save();
-        c.shadowColor = "rgba(40, 40, 36, 0.10)";
-        c.shadowBlur = 12;
-        c.shadowOffsetY = 4;
-        c.translate(fp.cx, fp.cy);
-        c.rotate(fp.ang);
-
-        var fg = c.createLinearGradient(-fp.w / 2, 0, fp.w / 2, 0);
-        fg.addColorStop(0, "#E4C4AF");
-        fg.addColorStop(0.45, "#F4E2D3");
-        fg.addColorStop(1, "#E0BEAA");
-
-        c.fillStyle = fg;
-        c.beginPath();
-        drawRoundedRectPath(c, -fp.w / 2, -fp.len * 0.50, fp.w, fp.len * 1.15, fp.w / 2);
-        c.fill();
-        c.restore();
-      }
-
-      // Step 2: Seamless palm & wrist over finger bases (no gaps!)
       c.save();
-      c.shadowColor = "rgba(40, 40, 36, 0.12)";
-      c.shadowBlur = 16;
-      c.shadowOffsetY = 6;
-      c.fillStyle = skinGrad;
-      c.beginPath();
-      c.moveTo(156, 460);
-      c.lineTo(152, 368);
-      c.bezierCurveTo(136, 344, 118, 326, 98, 294);
-      c.quadraticCurveTo(126, 266, 138, 224);
-      c.quadraticCurveTo(142, 206, 166, 204);
-      c.quadraticCurveTo(215, 194, 264, 202);
-      c.quadraticCurveTo(306, 208, 328, 232);
-      c.bezierCurveTo(334, 276, 322, 338, 290, 378);
-      c.lineTo(288, 460);
-      c.closePath();
+      c.translate(PIVOT_X, PIVOT_Y);
+      c.rotate(HAND_ANGLE);
+
+      // Hand silhouette with soft drop shadow
+      c.save();
+      c.shadowColor = "rgba(56, 38, 28, 0.18)";
+      c.shadowBlur = 22;
+      c.shadowOffsetX = -4;
+      c.shadowOffsetY = 12;
+      traceFullHandPath(c);
+      var skGrad = c.createLinearGradient(-90, -240, 120, 80);
+      skGrad.addColorStop(0, skin.c1);
+      skGrad.addColorStop(0.55, skin.c2);
+      skGrad.addColorStop(1, skin.c3);
+      c.fillStyle = skGrad;
       c.fill();
       c.restore();
 
-      // Subtle back-of-hand highlights over knuckle bridge
-      var handGlow = c.createRadialGradient(215, 255, 15, 215, 255, 110);
-      handGlow.addColorStop(0, "rgba(255, 248, 242, 0.34)");
-      handGlow.addColorStop(1, "rgba(244, 226, 211, 0)");
-      c.fillStyle = handGlow;
-      c.beginPath();
-      c.ellipse(218, 270, 74, 82, 0, 0, Math.PI * 2);
-      c.fill();
+      // Inner dimensional skin shading clipped inside hand
+      c.save();
+      traceFullHandPath(c);
+      c.clip();
 
-      // Step 3: Finger details, gold ring, and painted nails
-      for (var i = 0; i < FINGERS.length; i += 1) {
-        var f = FINGERS[i];
-        var nail = st.nails[i];
+      // Soft warm back-of-hand center highlight
+      var backGlow = c.createRadialGradient(8, -110, 10, 8, -110, 105);
+      backGlow.addColorStop(0, "rgba(255, 244, 236, 0.30)");
+      backGlow.addColorStop(1, "rgba(255, 244, 236, 0)");
+      c.fillStyle = backGlow;
+      c.fillRect(-120, -240, 260, 280);
 
-        c.save();
-        c.translate(f.cx, f.cy);
-        c.rotate(f.ang);
-
-        // Subtle finger crease
-        c.strokeStyle = "rgba(176, 134, 108, 0.35)";
-        c.lineWidth = 1.1;
+      // Subtle valley shadows between fingers for 3D depth
+      c.strokeStyle = skin.shade;
+      c.lineWidth = 5;
+      c.lineCap = "round";
+      [
+        [-52, -176, -50, -145],
+        [-12, -190, -10, -155],
+        [34, -190, 35, -152],
+      ].forEach(function (seg) {
         c.beginPath();
-        c.moveTo(-f.w * 0.28, -f.len * 0.04);
-        c.quadraticCurveTo(0, -f.len * 0.01, f.w * 0.28, -f.len * 0.04);
+        c.moveTo(seg[0], seg[1]);
+        c.lineTo(seg[2], seg[3]);
         c.stroke();
+      });
 
-        // Delicate gold band on Ring finger (idx 3) above palm edge
-        if (i === 3) {
-          c.fillStyle = "#B69A69";
-          c.fillRect(-f.w / 2 - 0.5, f.len * 0.14, f.w + 1, 5);
-          c.fillStyle = "#EAD8AF";
-          c.fillRect(-f.w / 4, f.len * 0.145, f.w / 3, 2);
-        }
-
-        // Painted Nail
-        c.save();
-        c.translate(0, f.nailOffset);
-
-        traceNailPath(c, f.nailW, f.nailH, st.activeShape);
-        if (nail.finish === "french") {
-          c.fillStyle = "#F4DCD6";
-          c.fill();
-          c.save();
-          c.clip();
-          c.fillStyle = nail.color;
-          c.beginPath();
-          c.ellipse(0, -f.nailH * 0.56, f.nailW * 0.72, f.nailH * 0.36, 0, 0, Math.PI * 2);
-          c.fill();
-          c.restore();
-        } else {
-          c.fillStyle = nail.color;
-          c.fill();
-        }
-
-        // Clip effects to nail contour
-        c.save();
-        traceNailPath(c, f.nailW, f.nailH, st.activeShape);
-        c.clip();
-
-        if (nail.finish === "sparkle") {
-          c.fillStyle = "rgba(255, 244, 210, 0.85)";
-          for (var sp = 0; sp < 9; sp += 1) {
-            var sx = Math.sin(sp * 2.1 + i) * (f.nailW * 0.32);
-            var sy = -f.nailH * 0.28 + (sp / 9) * (f.nailH * 0.65);
-            c.beginPath();
-            c.arc(sx, sy, (sp % 2 === 0 ? 1.5 : 0.9), 0, Math.PI * 2);
-            c.fill();
-          }
-        }
-
-        if (nail.finish !== "matte") {
-          // Luxury vertical mirror gloss highlight
-          var gl = c.createLinearGradient(-f.nailW * 0.35, -f.nailH * 0.4, f.nailW * 0.2, f.nailH * 0.4);
-          gl.addColorStop(0, "rgba(255,255,255,0.48)");
-          gl.addColorStop(0.55, "rgba(255,255,255,0.12)");
-          gl.addColorStop(1, "rgba(255,255,255,0)");
-          c.fillStyle = gl;
-          c.beginPath();
-          c.ellipse(-f.nailW * 0.14, -f.nailH * 0.04, f.nailW * 0.2, f.nailH * 0.38, 0.08, 0, Math.PI * 2);
-          c.fill();
-        } else {
-          // Soft velvety shading
-          c.fillStyle = "rgba(255,255,255,0.08)";
-          c.fillRect(-f.nailW / 2, -f.nailH / 2, f.nailW, f.nailH);
-        }
-        c.restore();
-
-        // Crisp cuticle contour + selected finger halo
-        traceNailPath(c, f.nailW, f.nailH, st.activeShape);
-        if (!exportCaption && st.paintMode === "single" && st.selectedFinger === i) {
-          c.strokeStyle = "#B69A69";
-          c.lineWidth = 2.4;
-        } else {
-          c.strokeStyle = "rgba(130, 98, 82, 0.35)";
-          c.lineWidth = 1;
-        }
+      // Delicate knuckle & phalange crease lines like realistic vector manicure hands
+      c.strokeStyle = skin.line;
+      c.lineWidth = 0.85;
+      [
+        { x: -70, y: -214, w: 12 },
+        { x: -66, y: -175, w: 14 },
+        { x: -34, y: -258, w: 14 },
+        { x: -31, y: -202, w: 16 },
+        { x: 11, y: -280, w: 15 },
+        { x: 12, y: -214, w: 18 },
+        { x: 56, y: -254, w: 14 },
+        { x: 58, y: -198, w: 16 },
+        { x: 112, y: -158, w: 12 },
+      ].forEach(function (kr) {
+        c.beginPath();
+        c.moveTo(kr.x - kr.w / 2, kr.y);
+        c.quadraticCurveTo(kr.x, kr.y + 3, kr.x + kr.w / 2, kr.y);
         c.stroke();
+        c.beginPath();
+        c.moveTo(kr.x - kr.w * 0.35, kr.y + 4.5);
+        c.quadraticCurveTo(kr.x, kr.y + 6.5, kr.x + kr.w * 0.35, kr.y + 4.5);
+        c.stroke();
+      });
 
-        c.restore();
+      // Crisp delicate gold solitaire ring on Ring finger
+      if (st.showRing) {
+        c.save();
+        c.translate(-32, -225);
+        c.rotate(-0.04);
+        var rg = c.createLinearGradient(-15, 0, 15, 0);
+        rg.addColorStop(0, "#A9894F");
+        rg.addColorStop(0.45, "#F6E2A9");
+        rg.addColorStop(1, "#9B7B42");
+        c.fillStyle = rg;
+        c.beginPath();
+        c.roundRect ? c.roundRect(-14.5, -3.5, 29, 7, 3) : c.fillRect(-14.5, -3.5, 29, 7);
+        c.fill();
+        // Tiny diamond glint
+        c.fillStyle = "#FFFFFF";
+        c.beginPath();
+        c.arc(0, 0, 2.4, 0, Math.PI * 2);
+        c.fill();
         c.restore();
       }
+      c.restore();
+
+      // Delicate continuous hand outline
+      traceFullHandPath(c);
+      c.strokeStyle = skin.line;
+      c.lineWidth = 1.4;
+      c.stroke();
+
+      // Painted Nails
+      for (var i = 0; i < NAILS_GEOM.length; i += 1) {
+        paintSingleNail(c, NAILS_GEOM[i], st.nails[i]);
+
+        // Highlight halo for Single finger edit mode (not exported in image)
+        if (!exportCaption && st.paintMode === "single" && st.selectedFinger === i) {
+          c.save();
+          c.translate(NAILS_GEOM[i].lx, NAILS_GEOM[i].ly);
+          c.rotate(NAILS_GEOM[i].ang);
+          traceNailPath(c, NAILS_GEOM[i].w + 4, NAILS_GEOM[i].h + 4, st.activeShape);
+          c.strokeStyle = "#B69A69";
+          c.lineWidth = 2;
+          c.setLineDash([4, 3]);
+          c.stroke();
+          c.restore();
+        }
+      }
+
+      c.restore();
 
       if (exportCaption) {
-        c.fillStyle = "rgba(36, 75, 59, 0.9)";
+        c.fillStyle = "rgba(36, 75, 59, 0.92)";
         c.fillRect(0, ch - 34, cw, 34);
         c.fillStyle = "#FFFFFF";
         c.font = "600 12px sans-serif";
@@ -586,10 +748,10 @@
     function exportDesign() {
       var summary = buildSummaryText();
       var off = document.createElement("canvas");
-      off.width = 420;
-      off.height = 460;
+      off.width = 440;
+      off.height = 520;
       var octx = off.getContext("2d");
-      drawHand(octx, 420, 460, summary.slice(0, 48));
+      drawHand(octx, 440, 520, summary.slice(0, 48));
 
       var dataUrl = "";
       try {
@@ -616,8 +778,7 @@
           }
           var btn = container.querySelector("[data-nd-apply]");
           if (btn) {
-            var str = getStrings();
-            btn.textContent = "✓ " + str.applied_badge;
+            btn.textContent = "✓ " + getStrings().applied_badge;
             window.setTimeout(function () {
               btn.textContent = getStrings().apply_btn;
             }, 1800);

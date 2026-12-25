@@ -171,6 +171,14 @@
     });
   });
 
+  // Sidebar logo keeps owner in Admin and navigates to Dashboard
+  document.getElementById("adminLogoHomeLink")?.addEventListener("click", function (ev) {
+    if (state.owner) {
+      ev.preventDefault();
+      switchTab("dashboard");
+    }
+  });
+
   // Mobile sidebar toggle
   document.getElementById("mobileSidebarBtn")?.addEventListener("click", function () {
     var sb = document.getElementById("adminSidebar");
