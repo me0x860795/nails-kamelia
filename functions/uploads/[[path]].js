@@ -47,10 +47,17 @@ export async function onRequestGet({ env, params }) {
   }
 
   try {
-    const ghRes = await fetch(
+    let ghRes = await fetch(
       `https://api.github.com/repos/${owner}/${repo}/contents/${repoPath}?ref=${branch}`,
       { headers, signal: AbortSignal.timeout(10000) }
     );
+
+    if (!ghRes.ok && ghRes.status !== 404) {
+      ghRes = await fetch(
+        `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${repoPath}`,
+        { headers: { "User-Agent": "Kamelia-Nails-Pages" }, signal: AbortSignal.timeout(10000) }
+      );
+    }
 
     if (!ghRes.ok) {
       return new Response("Not found", { status: ghRes.status === 404 ? 404 : 502 });
