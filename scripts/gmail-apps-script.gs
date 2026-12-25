@@ -1,13 +1,13 @@
 /**
  * Kamelia Nail Studio — Google Apps Script Email Relay (0 lei/lună, permanent)
- * Instalează acest script pe contul Gmail al studioului: programari_nails.kamelia.md@gmail.com
+ * Instalează acest script pe contul Gmail al studioului: nails.kamelia.md@gmail.com
  *
  * Pași rapizi:
- * 1. Deschide https://script.google.com/ autentificat cu programari_nails.kamelia.md@gmail.com
+ * 1. Deschide https://script.google.com/ autentificat cu nails.kamelia.md@gmail.com
  * 2. Creează "New project" -> înlocuiește tot codul cu cel de mai jos.
  * 3. Înlocuiește `CHANGE_ME_SECRET` cu o parolă aleatorie lungă (aceeași pe care o pui în Cloudflare Pages ca `GMAIL_WEBHOOK_SECRET`).
  * 4. Apasă Deploy -> New deployment -> Select type: Web app
- *    - Execute as: Me (programari_nails.kamelia.md@gmail.com)
+ *    - Execute as: Me (nails.kamelia.md@gmail.com)
  *    - Who has access: Anyone
  * 5. Copiază URL-ul `https://script.google.com/macros/s/.../exec` și pune-l în Cloudflare Pages ca Secret `GMAIL_WEBHOOK_URL`.
  */

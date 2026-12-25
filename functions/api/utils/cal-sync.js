@@ -105,7 +105,7 @@ export async function syncBookingToCalCom(env, booking, staff) {
     const endUtc = booking.end_time || addMinutesUtcIso(startUtc, duration) || startUtc;
     const guestEmail =
       booking.client_email ||
-      String(env?.SENDER_EMAIL || "programari_nails.kamelia.md@gmail.com");
+      String(env?.SENDER_EMAIL || "nails.kamelia.md@gmail.com");
 
     const notesParts = [
       `Serviciu: ${booking.service}`,

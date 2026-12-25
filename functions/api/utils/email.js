@@ -146,7 +146,7 @@ export async function sendTransactionalEmail(env, toEmail, toName, subject, html
     return { ok: false, notConfigured: true, error: "Serviciul de email (Gmail Studio) nu este configurat." };
   }
 
-  const sender = String(env.SENDER_EMAIL || "programari_nails.kamelia.md@gmail.com").trim();
+  const sender = String(env.SENDER_EMAIL || "nails.kamelia.md@gmail.com").trim();
   const useZepto =
     token.startsWith("Zoho-enczapikey") ||
     String(env.ZOHO_EMAIL_PROVIDER || "").toLowerCase() === "zeptomail" ||
