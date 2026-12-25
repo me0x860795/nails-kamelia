@@ -20,63 +20,63 @@
   var FINGERS = [
     {
       idx: 0,
-      cx: 96,
-      cy: 266,
-      len: 102,
-      w: 38,
-      ang: -0.44,
+      cx: 102,
+      cy: 268,
+      len: 120,
+      w: 40,
+      ang: -0.48,
       nailW: 25,
       nailH: 31,
-      nailOffset: -18,
-      baseAngle: -0.44,
+      nailOffset: -30,
+      baseAngle: -0.48,
     },
     {
       idx: 1,
-      cx: 157,
-      cy: 118,
-      len: 148,
-      w: 33,
-      ang: -0.1,
+      cx: 158,
+      cy: 154,
+      len: 146,
+      w: 34,
+      ang: -0.09,
       nailW: 23,
       nailH: 32,
-      nailOffset: -36,
-      baseAngle: -0.1,
+      nailOffset: -42,
+      baseAngle: -0.09,
     },
     {
       idx: 2,
       cx: 215,
-      cy: 92,
-      len: 164,
-      w: 34,
-      ang: 0.01,
+      cy: 134,
+      len: 162,
+      w: 35,
+      ang: 0.0,
       nailW: 24,
       nailH: 34,
-      nailOffset: -42,
-      baseAngle: 0.01,
+      nailOffset: -49,
+      baseAngle: 0.0,
     },
     {
       idx: 3,
-      cx: 271,
-      cy: 114,
-      len: 150,
-      w: 32,
-      ang: 0.12,
+      cx: 270,
+      cy: 152,
+      len: 148,
+      w: 33,
+      ang: 0.09,
       nailW: 22,
       nailH: 32,
-      nailOffset: -36,
-      baseAngle: 0.12,
+      nailOffset: -43,
+      baseAngle: 0.09,
     },
     {
       idx: 4,
-      cx: 322,
-      cy: 164,
-      len: 116,
-      w: 28,
-      ang: 0.25,
+      cx: 320,
+      cy: 186,
+      len: 122,
+      w: 29,
+      ang: 0.21,
       nailW: 19,
       nailH: 27,
-      nailOffset: -24,
-      baseAngle: 0.25,
+      nailOffset: -33,
+      baseAngle: 0.21,
     },
   ];
 
@@ -412,33 +412,64 @@
       c.fillStyle = aura;
       c.fillRect(0, 0, cw, ch);
 
-      // Palm & wrist base silhouette
-      var skinGrad = c.createLinearGradient(110, 140, 310, 460);
-      skinGrad.addColorStop(0, "#F3DFCF");
+      // Unified skin palette so fingers blend seamlessly into palm
+      var skinGrad = c.createLinearGradient(120, 120, 300, 460);
+      skinGrad.addColorStop(0, "#F4E2D3");
       skinGrad.addColorStop(0.55, "#ECD1BD");
-      skinGrad.addColorStop(1, "#E0C0AA");
+      skinGrad.addColorStop(1, "#E1C2AC");
 
+      // Step 1: Finger shafts first (extending cleanly deep into the palm)
+      for (var fi = 0; fi < FINGERS.length; fi += 1) {
+        var fp = FINGERS[fi];
+        c.save();
+        c.shadowColor = "rgba(40, 40, 36, 0.10)";
+        c.shadowBlur = 12;
+        c.shadowOffsetY = 4;
+        c.translate(fp.cx, fp.cy);
+        c.rotate(fp.ang);
+
+        var fg = c.createLinearGradient(-fp.w / 2, 0, fp.w / 2, 0);
+        fg.addColorStop(0, "#E4C4AF");
+        fg.addColorStop(0.45, "#F4E2D3");
+        fg.addColorStop(1, "#E0BEAA");
+
+        c.fillStyle = fg;
+        c.beginPath();
+        drawRoundedRectPath(c, -fp.w / 2, -fp.len * 0.50, fp.w, fp.len * 1.15, fp.w / 2);
+        c.fill();
+        c.restore();
+      }
+
+      // Step 2: Seamless palm & wrist over finger bases (no gaps!)
       c.save();
-      c.shadowColor = "rgba(40, 40, 36, 0.14)";
-      c.shadowBlur = 18;
-      c.shadowOffsetY = 8;
-
-      // Wrist + Palm
+      c.shadowColor = "rgba(40, 40, 36, 0.12)";
+      c.shadowBlur = 16;
+      c.shadowOffsetY = 6;
       c.fillStyle = skinGrad;
       c.beginPath();
-      c.moveTo(154, 460);
+      c.moveTo(156, 460);
       c.lineTo(152, 368);
-      c.bezierCurveTo(132, 336, 108, 305, 86, 268);
-      c.lineTo(132, 248);
-      c.quadraticCurveTo(148, 224, 154, 200);
-      c.lineTo(318, 210);
-      c.bezierCurveTo(324, 265, 314, 335, 286, 376);
-      c.lineTo(286, 460);
+      c.bezierCurveTo(136, 344, 118, 326, 98, 294);
+      c.quadraticCurveTo(126, 266, 138, 224);
+      c.quadraticCurveTo(142, 206, 166, 204);
+      c.quadraticCurveTo(215, 194, 264, 202);
+      c.quadraticCurveTo(306, 208, 328, 232);
+      c.bezierCurveTo(334, 276, 322, 338, 290, 378);
+      c.lineTo(288, 460);
       c.closePath();
       c.fill();
       c.restore();
 
-      // Fingers + Nails
+      // Subtle back-of-hand highlights over knuckle bridge
+      var handGlow = c.createRadialGradient(215, 255, 15, 215, 255, 110);
+      handGlow.addColorStop(0, "rgba(255, 248, 242, 0.34)");
+      handGlow.addColorStop(1, "rgba(244, 226, 211, 0)");
+      c.fillStyle = handGlow;
+      c.beginPath();
+      c.ellipse(218, 270, 74, 82, 0, 0, Math.PI * 2);
+      c.fill();
+
+      // Step 3: Finger details, gold ring, and painted nails
       for (var i = 0; i < FINGERS.length; i += 1) {
         var f = FINGERS[i];
         var nail = st.nails[i];
@@ -447,31 +478,20 @@
         c.translate(f.cx, f.cy);
         c.rotate(f.ang);
 
-        // Soft finger cylinder
-        var fg = c.createLinearGradient(-f.w / 2, 0, f.w / 2, 0);
-        fg.addColorStop(0, "#E4C4AF");
-        fg.addColorStop(0.42, "#F4E2D3");
-        fg.addColorStop(1, "#DFBCA5");
-
-        c.fillStyle = fg;
-        c.beginPath();
-        drawRoundedRectPath(c, -f.w / 2, -f.len * 0.45, f.w, f.len, f.w / 2);
-        c.fill();
-
         // Subtle finger crease
         c.strokeStyle = "rgba(176, 134, 108, 0.35)";
         c.lineWidth = 1.1;
         c.beginPath();
-        c.moveTo(-f.w * 0.28, f.len * 0.06);
-        c.quadraticCurveTo(0, f.len * 0.09, f.w * 0.28, f.len * 0.06);
+        c.moveTo(-f.w * 0.28, -f.len * 0.04);
+        c.quadraticCurveTo(0, -f.len * 0.01, f.w * 0.28, -f.len * 0.04);
         c.stroke();
 
-        // Delicate gold band on Ring finger (idx 3)
+        // Delicate gold band on Ring finger (idx 3) above palm edge
         if (i === 3) {
           c.fillStyle = "#B69A69";
-          c.fillRect(-f.w / 2 - 0.5, f.len * 0.23, f.w + 1, 5);
+          c.fillRect(-f.w / 2 - 0.5, f.len * 0.14, f.w + 1, 5);
           c.fillStyle = "#EAD8AF";
-          c.fillRect(-f.w / 4, f.len * 0.235, f.w / 3, 2);
+          c.fillRect(-f.w / 4, f.len * 0.145, f.w / 3, 2);
         }
 
         // Painted Nail
@@ -560,7 +580,7 @@
       st.nails.forEach(function (n) {
         if (uniqueCols.indexOf(n.color) === -1) uniqueCols.push(n.color);
       });
-      return "Studio Mână (" + shapeLbl + " · " + finishLbl + " · " + uniqueCols.join(", ") + ")";
+      return (str.studio_prefix || "Studio Mână") + " (" + shapeLbl + " · " + finishLbl + " · " + uniqueCols.join(", ") + ")";
     }
 
     function exportDesign() {
