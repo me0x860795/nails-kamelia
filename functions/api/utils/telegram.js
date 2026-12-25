@@ -1,3 +1,4 @@
+import { utcIsoToChisinauParts } from "./chisinau.js";
 import { escapeHtml } from "./http.js";
 
 async function callTelegram(env, method, payload) {
@@ -27,16 +28,24 @@ export function buildBookingTelegramPayload(booking, staff) {
         ? "❌ ANULATĂ"
         : "⏳ ÎN AȘTEPTARE";
 
+  const localParts = utcIsoToChisinauParts(booking.booking_time);
+  const localLabel =
+    booking.local_date && localParts?.time
+      ? `${booking.local_date} · ${localParts.time} (Chișinău)`
+      : localParts
+        ? `${localParts.date} · ${localParts.time} (Chișinău)`
+        : booking.booking_time;
+
   const lines = [
-    `<b>💅 Programare nouă (${statusIcon})</b>`,
+    `<b>💅 Programare (${statusIcon})</b>`,
     ``,
     `<b>Clientă:</b> ${escapeHtml(booking.client_name)}`,
     `<b>Telefon:</b> ${escapeHtml(booking.client_phone || "—")}`,
-    `<b>Email:</b> ${escapeHtml(booking.client_email)}`,
+    `<b>Email:</b> ${escapeHtml(booking.client_email || "—")}`,
     `<b>Limbă:</b> ${escapeHtml((booking.client_lang || "ro").toUpperCase())}`,
     `<b>Serviciu:</b> ${escapeHtml(booking.service)}`,
     `<b>Meșter:</b> ${escapeHtml(staff?.name || "Salon")}${isOwnerBooking ? " (Owner)" : ""}`,
-    `<b>Data & ora:</b> ${escapeHtml(booking.booking_time)}`
+    `<b>Data & ora:</b> ${escapeHtml(localLabel)}`
   ];
 
   if (booking.inspiration_note) {

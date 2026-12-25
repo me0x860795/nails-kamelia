@@ -11,6 +11,17 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="/assets/style.css?v=8">
+  <style>
+    @keyframes maintSpinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes maintSpinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes maintWrenchRock {
+      0%, 100% { transform: rotate(-10deg) translateY(0); }
+      50% { transform: rotate(12deg) translateY(-2px); }
+    }
+    .maint-gear-cw { animation: maintSpinSlow 11s linear infinite; transform-origin: center; }
+    .maint-gear-ccw { animation: maintSpinRev 7.5s linear infinite; transform-origin: center; }
+    .maint-wrench { animation: maintWrenchRock 2.6s ease-in-out infinite; transform-origin: 70% 70%; }
+  </style>
 </head>
 <body class="min-h-screen bg-[#F7F4EE] text-[#282824] flex flex-col antialiased selection:bg-[#244B3B]/15">
 
@@ -73,6 +84,44 @@
         </span>
       </div>
 
+      <!-- Animated Developer Wrench + Gears & Nail Craft Scene -->
+      <div class="mx-auto max-w-md rounded-2xl bg-[#FCFBF8] border border-[#E8E0D4] p-4 sm:p-5 space-y-3.5 text-left">
+        <div class="flex items-center gap-3.5">
+          <div class="relative w-14 h-14 rounded-2xl bg-[#ECF2EF] border border-[#244B3B]/25 flex items-center justify-center shrink-0 overflow-hidden" aria-hidden="true">
+            <svg viewBox="0 0 64 64" class="w-12 h-12">
+              <!-- Big gear -->
+              <g class="maint-gear-cw" stroke="#244B3B" stroke-width="2" fill="#FFFFFF">
+                <circle cx="24" cy="36" r="10"/>
+                <path d="M24 22v4M24 46v4M10 36h4M34 36h4M14 26l3 3M31 43l3 3M34 26l-3 3M17 43l-3 3" stroke-linecap="round"/>
+                <circle cx="24" cy="36" r="4" fill="#12B896" stroke="none"/>
+              </g>
+              <!-- Small gold gear -->
+              <g class="maint-gear-ccw" stroke="#B69A69" stroke-width="2" fill="#FFFDF8">
+                <circle cx="43" cy="22" r="7"/>
+                <path d="M43 12v3M43 29v3M33 22h3M50 22h3" stroke-linecap="round"/>
+                <circle cx="43" cy="22" r="2.5" fill="#B69A69" stroke="none"/>
+              </g>
+              <!-- Working wrench + brush sparkle -->
+              <g class="maint-wrench" fill="none" stroke="#282824" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M35 45 L49 31"/>
+                <path d="M47 26 a5 5 0 0 0 6 6 l-2 3 a7 7 0 0 1 -7 -7 z" fill="#244B3B" stroke="#244B3B" stroke-width="1.2"/>
+              </g>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div data-i18n="maint_team_tag" class="text-[12px] font-bold uppercase tracking-[0.12em] text-[#244B3B]">Echipa tehnică &amp; Meșterii Kamelia lucrează acum</div>
+            <div class="h-1.5 w-full rounded-full bg-[#E8E0D4]/65 overflow-hidden mt-2">
+              <div class="h-full w-2/3 rounded-full bg-gradient-to-r from-[#244B3B] via-[#12B896] to-[#B69A69] animate-pulse"></div>
+            </div>
+          </div>
+        </div>
+        <ul class="space-y-1.5 text-[12px] text-[#5A5952]">
+          <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#12B896] shrink-0"></span><span data-i18n="maint_step_1">Programatorii optimizează sistemul de programări și notificări</span></li>
+          <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#B69A69] shrink-0"></span><span data-i18n="maint_step_2">Meșterii actualizează portofoliul și disponibilitatea din calendar</span></li>
+          <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#244B3B] shrink-0"></span><span data-i18n="maint_step_3">Verificăm stabilitatea finală înainte de redeschiderea publică</span></li>
+        </ul>
+      </div>
+
       <div class="space-y-3">
         <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-bold uppercase tracking-[0.16em]">
           <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
@@ -122,7 +171,7 @@
     &copy; <span id="maintYear">2026</span> Kamelia Nail Studio · Chișinău
   </footer>
 
-  <script src="/assets/i18n.js?v=9"></script>
+  <script src="/assets/i18n.js?v=10"></script>
   <script src="/assets/utils.js?v=7"></script>
   <script src="/assets/snowflakes.js?v=2" defer></script>
   <script>

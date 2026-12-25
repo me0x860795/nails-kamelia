@@ -1,3 +1,5 @@
+import { isAuthenticatedOwner } from "./api/utils/auth.js";
+
 const CANONICAL_HOST = "nails.kamelia.md";
 
 function isMaintenanceBypassPath(pathname) {
@@ -40,6 +42,12 @@ export async function onRequest(context) {
           "SELECT value FROM settings WHERE key = 'maintenance_mode' LIMIT 1"
         ).first();
         if (row && String(row.value) === "1") {
+          const ownerBypass =
+            url.searchParams.get("preview_maint") !== "1" &&
+            (await isAuthenticatedOwner(env, request));
+          if (ownerBypass) {
+            return context.next();
+          }
           const assetRes = await env.ASSETS.fetch(new URL("/mentenanta.html", url.origin));
           if (assetRes && assetRes.ok) {
             return new Response(request.method === "HEAD" ? null : assetRes.body, {

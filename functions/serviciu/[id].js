@@ -301,7 +301,7 @@ export async function onRequestGet({ request, params, env }) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/style.css?v=8">
   <script type="application/ld+json">${schemaLd}</script>
   <style>
     body { background-color: #F7F4EE; color: #282824; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
@@ -311,8 +311,13 @@ export async function onRequestGet({ request, params, env }) {
 <body class="antialiased min-h-screen flex flex-col">
   <header class="sticky top-0 z-40 bg-[#12B896]/20 backdrop-blur-md border-b border-[#12B896]/30">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <a href="/?lang=${lang}" class="flex items-center gap-2.5 min-w-0">
-        <img src="/assets/brand-mark.svg" alt="Kamelia" class="w-8 h-8 shrink-0">
+      <a href="/?lang=${lang}" class="flex items-center gap-2.5 min-w-0 group">
+        <span class="kamelia-logo-3d-wrap w-9 h-9 shrink-0">
+          <span class="kamelia-logo-3d-coin">
+            <img src="/assets/logo-kamelia-3d.png?v=1" alt="Kamelia 3D Crest" class="kamelia-logo-face">
+            <span class="kamelia-logo-face kamelia-logo-back" aria-hidden="true">K</span>
+          </span>
+        </span>
         <div class="truncate">
           <span class="font-serif text-xl font-semibold tracking-tight text-[#282824]">Kamelia</span>
           <span class="hidden sm:inline text-[11px] uppercase tracking-[0.2em] text-[#5A5952] ml-1.5">Nail Studio</span>
@@ -391,7 +396,8 @@ export async function onRequestGet({ request, params, env }) {
     </div>
   </footer>
 
-  <script src="/assets/utils.js?v=5"></script>
+  <script src="/assets/utils.js?v=7"></script>
+  <script src="/assets/snowflakes.js?v=2" defer></script>
   <script>
     if (window.KameliaUtils && window.KameliaUtils.initChisinauClock) {
       window.KameliaUtils.initChisinauClock(document.getElementById('chisinauClock'), '${lang}');

@@ -1,6 +1,8 @@
 import { logAudit } from "./utils/audit.js";
 import { requireAdminAccess } from "./utils/auth.js";
 import { ensureBookingInspirationColumns } from "./utils/booking-schema.js";
+import { parseAndValidatePhone, buildGoogleCalendarTemplateUrl } from "./utils/calendar.js";
+import { cancelBookingInCalCom, syncBookingToCalCom } from "./utils/cal-sync.js";
 import {
   addDaysToDateStr,
   addMinutesUtcIso,
@@ -10,7 +12,7 @@ import {
   isValidTimeStr,
   utcIsoToChisinauParts,
 } from "./utils/chisinau.js";
-import { sendBookingConfirmationEmail } from "./utils/email.js";
+import { loadSettingsMap, sendBookingCancellationEmail, sendBookingConfirmationEmail } from "./utils/email.js";
 import { deleteImagesFromGitHub, uploadSingleImageToGitHub } from "./utils/github.js";
 import {
   NO_STORE_HEADERS,
@@ -26,12 +28,11 @@ import {
   validateImageFile,
 } from "./utils/http.js";
 import { computeDayAvailability, isSlotFreeForStaff } from "./utils/scheduling.js";
-import { notifyTelegramBooking } from "./utils/telegram.js";
+import { notifyTelegramBooking, updateTelegramBookingMessage } from "./utils/telegram.js";
 
 const VALID_STATUSES = new Set(["pending", "confirmed", "completed", "cancelled", "no_show"]);
 const VALID_PAYMENT_STATUSES = new Set(["unpaid", "paid", "partial"]);
 const VALID_INSPO_TYPES = new Set(["", "work", "review", "custom", "canvas"]);
-const PHONE_RE = /^\+?[\d\s\-().]{7,20}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i;
 
 function sanitizeBookingInspirationUrl(rawUrl) {
@@ -41,24 +42,31 @@ function sanitizeBookingInspirationUrl(rawUrl) {
   return "";
 }
 
-function serializeBookingRow(row) {
+function serializeBookingRow(row, settings = null) {
   if (!row) return null;
   const parts = utcIsoToChisinauParts(row.booking_time);
-  return {
+  const localDate = row.local_date || parts?.date || "";
+  const localTime = parts?.time || "";
+  const enriched = {
     ...row,
-    local_date: row.local_date || parts?.date || "",
-    local_time: parts?.time || "",
+    local_date: localDate,
+    local_time: localTime,
     timezone: "Europe/Chisinau",
   };
+  enriched.google_calendar_url = buildGoogleCalendarTemplateUrl(enriched, null, settings);
+  return enriched;
 }
 
-async function dispatchBookingNotifications(env, booking, staff) {
+async function dispatchBookingNotifications(env, booking, staff, opts = {}) {
   const result = {
     telegram: env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID ? "pending" : "not_configured",
     email: env.ZOHO_API_TOKEN && booking.client_email ? "pending" : "not_configured",
+    calcom: env.CAL_API_KEY ? "pending" : "not_configured",
   };
 
-  if (result.telegram === "pending") {
+  if (opts.skipTelegram) {
+    result.telegram = booking.telegram_message_id ? "updated" : result.telegram;
+  } else if (result.telegram === "pending") {
     try {
       const msgId = await notifyTelegramBooking(env, booking, staff);
       if (msgId) {
@@ -77,29 +85,55 @@ async function dispatchBookingNotifications(env, booking, staff) {
   let notifStatus = "not_configured";
   let notifError = "";
 
-  if (booking.status === "confirmed" && booking.client_email) {
-    if (!env.ZOHO_API_TOKEN) {
-      result.email = "not_configured";
-      notifStatus = "not_configured";
+  if (booking.status === "confirmed") {
+    // Sync booking into Cal.com when CAL_API_KEY is configured
+    const calRes = await syncBookingToCalCom(env, booking, staff);
+    if (calRes.ok) {
+      result.calcom = "synced";
+      booking.cal_external_id = calRes.calExternalId || booking.cal_external_id;
+      booking.cal_sync_status = "synced";
+      booking.cal_sync_error = "";
+    } else if (calRes.notConfigured) {
+      result.calcom = "not_configured";
+      booking.cal_sync_status = "not_configured";
+      booking.cal_sync_error = "";
     } else {
-      const mailRes = await sendBookingConfirmationEmail(env, booking, staff);
-      if (mailRes.ok) {
-        await env.DB.prepare(
-          "UPDATE bookings SET email_sent = 1, notification_status = 'sent', notification_error = '' WHERE id = ?1"
-        )
-          .bind(booking.id)
-          .run();
-        result.email = "sent";
-        notifStatus = "sent";
+      result.calcom = "failed";
+      booking.cal_sync_status = "failed";
+      booking.cal_sync_error = String(calRes.error || "").slice(0, 200);
+      await env.DB.prepare(
+        "UPDATE bookings SET cal_sync_status = 'failed', cal_sync_error = ?1 WHERE id = ?2"
+      )
+        .bind(booking.cal_sync_error, booking.id)
+        .run()
+        .catch(() => {});
+    }
+
+    if (booking.client_email) {
+      if (!env.ZOHO_API_TOKEN) {
+        result.email = "not_configured";
+        notifStatus = "not_configured";
       } else {
-        result.email = "failed";
-        notifStatus = "failed";
-        notifError = String(mailRes.error || "").slice(0, 240);
-        await env.DB.prepare(
-          "UPDATE bookings SET notification_status = 'failed', notification_error = ?1 WHERE id = ?2"
-        )
-          .bind(notifError, booking.id)
-          .run();
+        const mailRes = await sendBookingConfirmationEmail(env, booking, staff);
+        if (mailRes.ok) {
+          await env.DB.prepare(
+            "UPDATE bookings SET email_sent = 1, notification_status = 'sent', notification_error = '' WHERE id = ?1"
+          )
+            .bind(booking.id)
+            .run();
+          booking.email_sent = 1;
+          result.email = "sent";
+          notifStatus = "sent";
+        } else {
+          result.email = "failed";
+          notifStatus = "failed";
+          notifError = String(mailRes.error || "").slice(0, 240);
+          await env.DB.prepare(
+            "UPDATE bookings SET notification_status = 'failed', notification_error = ?1 WHERE id = ?2"
+          )
+            .bind(notifError, booking.id)
+            .run();
+        }
       }
     }
   } else if (result.telegram === "sent") {
@@ -183,11 +217,12 @@ export async function onRequestGet(context) {
 
     const stmt = bindings.length > 0 ? env.DB.prepare(sql).bind(...bindings) : env.DB.prepare(sql);
     const { results } = await stmt.all();
+    const settingsMap = await loadSettingsMap(env.DB).catch(() => ({}));
 
     return jsonOk(
       {
         timezone: "Europe/Chisinau",
-        bookings: (results || []).map(serializeBookingRow),
+        bookings: (results || []).map((row) => serializeBookingRow(row, settingsMap)),
       },
       200,
       NO_STORE_HEADERS
@@ -233,7 +268,7 @@ export async function onRequestPost(context) {
   const explicitStaffId = !anyStaffRequested ? readPositiveInt(rawStaffId) : null;
 
   const clientName = sanitizeText(b.client_name || "", 120);
-  const clientPhone = sanitizeText(b.client_phone || "", 64);
+  const phoneCheck = parseAndValidatePhone(b.client_phone);
   const clientEmail = sanitizeText(b.client_email || "", 160).toLowerCase();
   const clientLang = normalizeLang(b.client_lang || "ro");
   const notes = isAdminMode ? sanitizeText(b.notes || "", 500, { multiline: true }) : "";
@@ -250,8 +285,12 @@ export async function onRequestPost(context) {
   if (!clientName || clientName.length < 2) {
     return jsonErr("Introduceți numele complet (minim 2 caractere).", 400, NO_STORE_HEADERS);
   }
-  if (!PHONE_RE.test(clientPhone)) {
-    return jsonErr("Introduceți un număr de telefon valid.", 400, NO_STORE_HEADERS);
+  if (!phoneCheck.ok) {
+    return jsonErr(phoneCheck.error, 400, NO_STORE_HEADERS);
+  }
+  const clientPhone = phoneCheck.phone;
+  if (!isAdminMode && !clientEmail) {
+    return jsonErr("Adresa de email este obligatorie pentru confirmarea programării.", 400, NO_STORE_HEADERS);
   }
   if (clientEmail && !EMAIL_RE.test(clientEmail)) {
     return jsonErr("Adresa de email introdusă nu este validă.", 400, NO_STORE_HEADERS);
@@ -339,7 +378,7 @@ export async function onRequestPost(context) {
     // Atomic non-overlapping insertion loop across candidate staff (race-safe in SQLite D1)
     for (const candidateId of candidateStaffIds) {
       const staffRow = await env.DB.prepare(
-        "SELECT id, name, email, role, telegram_user_id FROM staff WHERE id = ?1 AND is_active = 1"
+        "SELECT id, name, email, role, telegram_user_id, cal_link FROM staff WHERE id = ?1 AND is_active = 1"
       )
         .bind(candidateId)
         .first();
@@ -447,9 +486,10 @@ export async function onRequestPost(context) {
       });
     }
 
+    const settingsMap = await loadSettingsMap(env.DB).catch(() => ({}));
     return jsonOk(
       {
-        booking: serializeBookingRow(insertedBooking),
+        booking: serializeBookingRow(insertedBooking, settingsMap),
         notifications: notifInfo.notifications,
       },
       201,
@@ -552,8 +592,18 @@ async function handleBookingUpdate(context) {
     }
 
     const nextClientName = b.client_name !== undefined ? sanitizeText(b.client_name, 120) : existing.client_name;
-    const nextClientPhone = b.client_phone !== undefined ? sanitizeText(b.client_phone, 64) : existing.client_phone;
+    let nextClientPhone = existing.client_phone;
+    if (b.client_phone !== undefined) {
+      const phoneCheck = parseAndValidatePhone(b.client_phone);
+      if (!phoneCheck.ok) {
+        return jsonErr(phoneCheck.error, 400, NO_STORE_HEADERS);
+      }
+      nextClientPhone = phoneCheck.phone;
+    }
     const nextClientEmail = b.client_email !== undefined ? sanitizeText(b.client_email, 160).toLowerCase() : existing.client_email;
+    if (nextClientEmail && !EMAIL_RE.test(nextClientEmail)) {
+      return jsonErr("Adresa de email introdusă nu este validă.", 400, NO_STORE_HEADERS);
+    }
     const nextNotes = b.notes !== undefined ? sanitizeText(b.notes, 500, { multiline: true }) : existing.notes;
 
     const startUtc = chisinauLocalToUtcIso(nextDate, nextTime);
@@ -577,7 +627,7 @@ async function handleBookingUpdate(context) {
     }
 
     const nextStaffRow = await env.DB.prepare(
-      "SELECT id, name, email, role, telegram_user_id FROM staff WHERE id = ?1"
+      "SELECT id, name, email, role, telegram_user_id, cal_link FROM staff WHERE id = ?1"
     )
       .bind(nextStaffId)
       .first();
@@ -641,11 +691,90 @@ async function handleBookingUpdate(context) {
       .bind(id)
       .first();
 
-    let notifInfo = { notifications: { email: updated.email_sent ? "sent" : "not_configured" } };
-    if (nextStatus === "confirmed" && existing.status !== "confirmed" && updated.client_email) {
-      notifInfo = await dispatchBookingNotifications(env, updated, nextStaffRow);
+    const wasConfirmed = existing.status === "confirmed";
+    const wasCancelled = existing.status === "cancelled";
+    const rescheduled =
+      startUtc !== existing.booking_time ||
+      nextStaffId !== existing.staff_id ||
+      nextServiceId !== existing.service_id;
+
+    let notifInfo = {
+      notifications: {
+        email: updated.email_sent ? "sent" : env.ZOHO_API_TOKEN ? "skipped" : "not_configured",
+        calcom: updated.cal_external_id ? "synced" : env.CAL_API_KEY ? "skipped" : "not_configured",
+        telegram: existing.telegram_message_id ? "existing" : env.TELEGRAM_BOT_TOKEN ? "skipped" : "not_configured",
+      },
+      notification_status: updated.notification_status || "not_configured",
+      notification_error: updated.notification_error || "",
+    };
+
+    if (nextStatus === "confirmed" && (!wasConfirmed || rescheduled)) {
+      if (rescheduled && existing.cal_external_id) {
+        await cancelBookingInCalCom(env, existing).catch(() => {});
+        await env.DB.prepare(
+          "UPDATE bookings SET cal_external_id = '', cal_sync_status = 'pending', cal_sync_error = '' WHERE id = ?1"
+        )
+          .bind(id)
+          .run()
+          .catch(() => {});
+        updated.cal_external_id = "";
+      }
+
+      notifInfo = await dispatchBookingNotifications(env, updated, nextStaffRow, {
+        skipTelegram: Boolean(existing.telegram_message_id),
+      });
       updated.notification_status = notifInfo.notification_status;
       updated.notification_error = notifInfo.notification_error;
+    } else if (nextStatus === "cancelled" && !wasCancelled) {
+      let calRes = { ok: false, skipped: true };
+      if (existing.cal_external_id) {
+        calRes = await cancelBookingInCalCom(env, existing).catch(() => ({ ok: false }));
+        if (calRes.ok) updated.cal_sync_status = "cancelled";
+      }
+
+      let emailState = "not_configured";
+      if (updated.client_email && env.ZOHO_API_TOKEN) {
+        const cancelMail = await sendBookingCancellationEmail(env, updated, nextStaffRow, nextNotes);
+        if (cancelMail.ok) {
+          emailState = "sent";
+          updated.notification_status = "cancel_sent";
+          updated.notification_error = "";
+          await env.DB.prepare(
+            "UPDATE bookings SET notification_status = 'cancel_sent', notification_error = '' WHERE id = ?1"
+          )
+            .bind(id)
+            .run()
+            .catch(() => {});
+        } else {
+          emailState = "failed";
+          updated.notification_status = "failed";
+          updated.notification_error = String(cancelMail.error || "").slice(0, 240);
+          await env.DB.prepare(
+            "UPDATE bookings SET notification_status = 'failed', notification_error = ?1 WHERE id = ?2"
+          )
+            .bind(updated.notification_error, id)
+            .run()
+            .catch(() => {});
+        }
+      }
+      notifInfo.notifications.email = emailState;
+      notifInfo.notifications.calcom = calRes.ok ? "cancelled" : (env.CAL_API_KEY ? "skipped" : "not_configured");
+    }
+
+    if (
+      existing.telegram_message_id &&
+      env.TELEGRAM_CHAT_ID &&
+      env.TELEGRAM_BOT_TOKEN &&
+      (nextStatus !== existing.status || rescheduled)
+    ) {
+      const tgUpd = await updateTelegramBookingMessage(
+        env,
+        env.TELEGRAM_CHAT_ID,
+        existing.telegram_message_id,
+        updated,
+        nextStaffRow
+      ).catch(() => ({ ok: false }));
+      if (tgUpd?.ok) notifInfo.notifications.telegram = "updated";
     }
 
     await logAudit(env.DB, auth.staff, {
@@ -666,9 +795,10 @@ async function handleBookingUpdate(context) {
       },
     });
 
+    const settingsMap = await loadSettingsMap(env.DB).catch(() => ({}));
     return jsonOk(
       {
-        booking: serializeBookingRow(updated),
+        booking: serializeBookingRow(updated, settingsMap),
         notifications: notifInfo.notifications,
       },
       200,

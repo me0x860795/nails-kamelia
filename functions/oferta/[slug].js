@@ -247,6 +247,7 @@ export async function onRequestGet({ request, env, params }) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/assets/style.css?v=8">
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <style>
     body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #F7F4EE; color: #282824; }
@@ -261,8 +262,13 @@ export async function onRequestGet({ request, env, params }) {
           <span>&larr;</span>
           <span data-lbl="back">${escapeHtml(t.back)}</span>
         </a>
-        <a href="/" class="hidden sm:inline-flex items-center gap-2.5">
-          <img src="/assets/brand-mark.svg" alt="Kamelia" class="w-8 h-8 rounded-lg">
+        <a href="/" class="hidden sm:inline-flex items-center gap-2.5 group">
+          <span class="kamelia-logo-3d-wrap w-9 h-9 shrink-0">
+            <span class="kamelia-logo-3d-coin">
+              <img src="/assets/logo-kamelia-3d.png?v=1" alt="Kamelia 3D Crest" class="kamelia-logo-face">
+              <span class="kamelia-logo-face kamelia-logo-back" aria-hidden="true">K</span>
+            </span>
+          </span>
           <span class="font-editorial text-[21px] font-bold tracking-[0.08em] text-[#282824]">KAMELIA</span>
         </a>
       </div>
@@ -363,7 +369,8 @@ export async function onRequestGet({ request, env, params }) {
     </div>
   </main>
 
-  <script src="/assets/utils.js?v=5"></script>
+  <script src="/assets/utils.js?v=7"></script>
+  <script src="/assets/snowflakes.js?v=2" defer></script>
   <script>
     (function () {
       var DATA = ${jsonForScript};

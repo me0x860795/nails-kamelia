@@ -1,4 +1,5 @@
-import { sendBookingConfirmationEmail } from "./utils/email.js";
+import { cancelBookingInCalCom, syncBookingToCalCom } from "./utils/cal-sync.js";
+import { sendBookingCancellationEmail, sendBookingConfirmationEmail } from "./utils/email.js";
 import {
   NO_STORE_HEADERS,
   escapeHtml,
@@ -17,7 +18,7 @@ async function loadBookingWithStaff(db, bookingId) {
   return db
     .prepare(
       `SELECT b.*, s.id AS s_id, s.name AS s_name, s.email AS s_email,
-              s.role AS s_role, s.telegram_user_id AS s_tg
+              s.role AS s_role, s.telegram_user_id AS s_tg, s.cal_link AS s_cal_link
        FROM bookings b
        JOIN staff s ON s.id = b.staff_id
        WHERE b.id = ?1`
@@ -33,6 +34,7 @@ function splitBookingStaff(row) {
     email: row.s_email,
     role: row.s_role,
     telegram_user_id: row.s_tg,
+    cal_link: row.s_cal_link,
   };
 }
 
@@ -206,6 +208,33 @@ export async function onRequestPost(context) {
       if (chatId && messageId) {
         await updateTelegramBookingMessage(env, chatId, messageId, freshRow, freshStaff).catch(
           () => {}
+        );
+      }
+
+      if (action === "ca" && typeof context.waitUntil === "function") {
+        context.waitUntil(
+          (async () => {
+            if (freshRow.cal_external_id) {
+              await cancelBookingInCalCom(env, freshRow).catch(() => {});
+            }
+            if (freshRow.client_email && env.ZOHO_API_TOKEN) {
+              const cancelMail = await sendBookingCancellationEmail(env, freshRow, freshStaff, freshRow.notes || "");
+              if (cancelMail.ok) {
+                await env.DB.prepare(
+                  "UPDATE bookings SET notification_status = 'cancel_sent', notification_error = '' WHERE id = ?1"
+                )
+                  .bind(bookingId)
+                  .run()
+                  .catch(() => {});
+              }
+            }
+          })()
+        );
+      }
+
+      if (freshRow.status === "confirmed" && !freshRow.cal_external_id && typeof context.waitUntil === "function") {
+        context.waitUntil(
+          syncBookingToCalCom(env, freshRow, freshStaff).catch(() => {})
         );
       }
 

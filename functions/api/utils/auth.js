@@ -408,4 +408,45 @@ export async function requireAdminAccess(context) {
   }
 }
 
+export async function isAuthenticatedOwner(env, request) {
+  if (!env?.DB || !request) return false;
+  try {
+    const sess = await verifyOwnerSessionCookie(env.DB, request);
+    if (sess) return true;
+  } catch {}
+
+  const headerEmail = (request.headers.get("Cf-Access-Authenticated-User-Email") || "")
+    .trim()
+    .toLowerCase();
+  let verifiedEmail = "";
+
+  if (env.ACCESS_TEAM_DOMAIN && env.ACCESS_AUD) {
+    const assertion =
+      request.headers.get("Cf-Access-Jwt-Assertion") || getCookie(request, "CF_Authorization") || "";
+    if (assertion) {
+      try {
+        const payload = await verifyAccessJwt(assertion, env.ACCESS_TEAM_DOMAIN, env.ACCESS_AUD);
+        const jwtEmail = typeof payload?.email === "string" ? payload.email.trim().toLowerCase() : "";
+        if (jwtEmail && (!headerEmail || (await safeEqual(headerEmail, jwtEmail)))) {
+          verifiedEmail = jwtEmail;
+        }
+      } catch {}
+    }
+  } else {
+    verifiedEmail = headerEmail;
+  }
+
+  if (!verifiedEmail) return false;
+  try {
+    const staff = await env.DB.prepare(
+      `SELECT id FROM staff WHERE LOWER(email) = ?1 AND is_active = 1 AND role = 'owner' LIMIT 1`
+    )
+      .bind(verifiedEmail)
+      .first();
+    return Boolean(staff?.id);
+  } catch {
+    return false;
+  }
+}
+
 export { SESSION_COOKIE_NAME };

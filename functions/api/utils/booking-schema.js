@@ -1,4 +1,4 @@
-let _bookingInspoMigrated = false;
+let _bookingSchemaMigrated = false;
 
 async function safeAddColumn(db, table, colDef) {
   try {
@@ -10,13 +10,16 @@ async function safeAddColumn(db, table, colDef) {
 }
 
 /**
- * Ensures booking client style-preference / inspiration columns exist in D1.
+ * Ensures booking client style-preference and Cal.com external sync columns exist in D1.
  */
 export async function ensureBookingInspirationColumns(db) {
-  if (_bookingInspoMigrated || !db) return;
+  if (_bookingSchemaMigrated || !db) return;
   await safeAddColumn(db, "bookings", "inspiration_type TEXT NOT NULL DEFAULT ''");
   await safeAddColumn(db, "bookings", "inspiration_id INTEGER");
   await safeAddColumn(db, "bookings", "inspiration_image_url TEXT NOT NULL DEFAULT ''");
   await safeAddColumn(db, "bookings", "inspiration_note TEXT NOT NULL DEFAULT ''");
-  _bookingInspoMigrated = true;
+  await safeAddColumn(db, "bookings", "cal_external_id TEXT NOT NULL DEFAULT ''");
+  await safeAddColumn(db, "bookings", "cal_sync_status TEXT NOT NULL DEFAULT ''");
+  await safeAddColumn(db, "bookings", "cal_sync_error TEXT NOT NULL DEFAULT ''");
+  _bookingSchemaMigrated = true;
 }

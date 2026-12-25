@@ -765,7 +765,10 @@
               </div>
               <div id="bookingSuccessDetails" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-[13px]"></div>
               <div id="bookingNotifNote" class="text-[12px] text-[#282824]/70 bg-[#FCFBF8] border border-[#E8E0D4]/60 rounded-xl px-4 py-2.5"></div>
-              <div class="pt-1">
+              <div class="pt-1 flex flex-wrap items-center gap-3">
+                <a id="bookingSuccessGcalBtn" href="#" target="_blank" rel="noopener noreferrer" data-i18n="booking_gcal_btn" class="hidden px-5 py-2.5 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[13px] font-semibold transition shadow-sm">
+                  📅 Adaugă în Google Calendar
+                </a>
                 <button id="bookingAnotherBtn" type="button" data-i18n="booking_another_btn" class="px-6 py-2.5 rounded-full bg-[#282824] hover:bg-[#244B3B] text-white text-[13px] font-semibold transition">
                   Fă o altă programare
                 </button>
@@ -809,13 +812,13 @@
                     </div>
                     <div>
                       <label for="bkClientPhone" data-i18n="booking_phone_label" class="block text-[12px] font-semibold text-[#282824] mb-1">Telefon *</label>
-                      <input id="bkClientPhone" type="tel" required minlength="7" maxlength="25" data-i18n-placeholder="booking_phone_ph" placeholder="ex: +373 60 000 000" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]/70 text-[13px] focus:outline-none focus:bg-white focus:border-[#244B3B]">
+                      <input id="bkClientPhone" type="tel" required minlength="8" maxlength="25" data-i18n-placeholder="booking_phone_ph" placeholder="ex: +37360000000, 060000000 sau 60000000" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]/70 text-[13px] focus:outline-none focus:bg-white focus:border-[#244B3B]">
                     </div>
                   </div>
 
                   <div>
-                    <label for="bkClientEmail" data-i18n="booking_email_label" class="block text-[12px] font-semibold text-[#282824] mb-1">Email (opțional, pentru confirmare)</label>
-                    <input id="bkClientEmail" type="email" maxlength="140" data-i18n-placeholder="booking_email_ph" placeholder="elena@exemplu.md" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]/70 text-[13px] focus:outline-none focus:bg-white focus:border-[#244B3B]">
+                    <label for="bkClientEmail" data-i18n="booking_email_label" class="block text-[12px] font-semibold text-[#282824] mb-1">Email (obligatoriu, pentru confirmare) *</label>
+                    <input id="bkClientEmail" type="email" required maxlength="140" data-i18n-placeholder="booking_email_ph" placeholder="elena@exemplu.md" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]/70 text-[13px] focus:outline-none focus:bg-white focus:border-[#244B3B]">
                   </div>
 
                   <div id="bkStylePreferenceBox" class="rounded-2xl bg-[#FCFBF8] border border-[#E8E0D4]/75 p-3.5 space-y-3">
@@ -852,8 +855,16 @@
                       <div id="bkNailDesignerMount"></div>
                     </div>
 
-                    <div>
-                      <label for="bkInspoNote" data-i18n="booking_style_note_label" class="block text-[11px] font-semibold text-[#282824] mb-1">Preferințe formă, lungime sau culori</label>
+                    <div class="space-y-1.5">
+                      <label for="bkInspoNote" data-i18n="booking_style_note_label" class="block text-[11px] font-semibold text-[#282824]">Preferințe formă, lungime sau culori</label>
+                      <div id="bkQuickStyleTags" class="flex flex-wrap gap-1.5">
+                        <button type="button" data-style-tag="French Classic" class="px-2.5 py-1 rounded-full bg-white border border-[#E8E0D4] hover:border-[#244B3B] text-[11px] font-medium text-[#282824] transition">French Classic</button>
+                        <button type="button" data-style-tag="Baby Boomer" class="px-2.5 py-1 rounded-full bg-white border border-[#E8E0D4] hover:border-[#244B3B] text-[11px] font-medium text-[#282824] transition">Baby Boomer</button>
+                        <button type="button" data-style-tag="Nude Milk" class="px-2.5 py-1 rounded-full bg-white border border-[#E8E0D4] hover:border-[#244B3B] text-[11px] font-medium text-[#282824] transition">Nude Milk</button>
+                        <button type="button" data-style-tag="Roșu Bordeaux" class="px-2.5 py-1 rounded-full bg-white border border-[#E8E0D4] hover:border-[#244B3B] text-[11px] font-medium text-[#282824] transition">Roșu Bordeaux</button>
+                        <button type="button" data-style-tag="Unghii scurte" class="px-2.5 py-1 rounded-full bg-white border border-[#E8E0D4] hover:border-[#244B3B] text-[11px] font-medium text-[#282824] transition">Unghii scurte</button>
+                        <button type="button" data-style-tag="Migdală" class="px-2.5 py-1 rounded-full bg-white border border-[#E8E0D4] hover:border-[#244B3B] text-[11px] font-medium text-[#282824] transition">Migdală</button>
+                      </div>
                       <input id="bkInspoNote" type="text" maxlength="200" data-i18n-placeholder="booking_style_note_ph" placeholder="ex: migdală scurtă, fără sclipici, nuanță caldă" class="w-full px-3 py-2 rounded-xl bg-white border border-[#E8E0D4]/75 text-[12px] focus:outline-none focus:border-[#244B3B]">
                     </div>
                   </div>
@@ -1108,7 +1119,7 @@
     <button id="lbNext" type="button" aria-label="Next" class="flex items-center justify-center absolute right-3 sm:right-5 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/15 text-white text-xl hover:bg-white/25 transition">&rsaquo;</button>
   </div>
 
-  <script src="/assets/i18n.js?v=9"></script>
+  <script src="/assets/i18n.js?v=10"></script>
   <script src="/assets/utils.js?v=7"></script>
   <script src="/assets/nail-designer.js?v=3"></script>
   <script src="/assets/snowflakes.js?v=2" defer></script>
@@ -2485,6 +2496,39 @@
 
       document.getElementById("bkClearInspoBtn")?.addEventListener("click", clearBookingInspiration);
 
+      document.getElementById("bkQuickStyleTags")?.addEventListener("click", function (ev) {
+        var btn = ev.target.closest("[data-style-tag]");
+        if (!btn) return;
+        var tag = btn.getAttribute("data-style-tag") || "";
+        var input = document.getElementById("bkInspoNote");
+        if (!input || !tag) return;
+        var parts = input.value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+        var idx = parts.indexOf(tag);
+        if (idx >= 0) {
+          parts.splice(idx, 1);
+          btn.classList.remove("bg-[#244B3B]", "text-white", "border-[#244B3B]");
+          btn.classList.add("bg-white", "text-[#282824]", "border-[#E8E0D4]");
+        } else {
+          parts.push(tag);
+          btn.classList.remove("bg-white", "text-[#282824]", "border-[#E8E0D4]");
+          btn.classList.add("bg-[#244B3B]", "text-white", "border-[#244B3B]");
+        }
+        input.value = parts.join(", ").slice(0, 200);
+      });
+
+      function normalizeClientPhoneFrontend(raw) {
+        var val = String(raw || "").trim();
+        if (!val || /[a-zA-Z]/.test(val)) return "";
+        var compact = val.replace(/[\s\-().]/g, "");
+        if (/^00373[23567]\d{7}$/.test(compact)) return "+373" + compact.slice(5);
+        if (/^\+373[23567]\d{7}$/.test(compact)) return compact;
+        if (/^373[23567]\d{7}$/.test(compact)) return "+" + compact;
+        if (/^0[23567]\d{7}$/.test(compact)) return "+373" + compact.slice(1);
+        if (/^[23567]\d{7}$/.test(compact)) return "+373" + compact;
+        if (/^\+[1-9]\d{7,14}$/.test(compact)) return compact;
+        return "";
+      }
+
       document.getElementById("bkCustomPhotoInput")?.addEventListener("change", async function () {
         var file = this.files && this.files[0];
         if (!file) return;
@@ -2563,6 +2607,23 @@
           return;
         }
 
+        var rawPhone = document.getElementById("bkClientPhone").value.trim();
+        var normPhone = normalizeClientPhoneFrontend(rawPhone);
+        if (!normPhone) {
+          errEl.textContent = I18n.t("booking_phone_invalid");
+          errEl.classList.remove("hidden");
+          document.getElementById("bkClientPhone").focus();
+          return;
+        }
+
+        var clientEmailVal = document.getElementById("bkClientEmail").value.trim();
+        if (!clientEmailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(clientEmailVal)) {
+          errEl.textContent = I18n.t("booking_email_label").replace(/\s*\*$/, "");
+          errEl.classList.remove("hidden");
+          document.getElementById("bkClientEmail").focus();
+          return;
+        }
+
         btn.disabled = true;
         btnSpan.textContent = I18n.t("booking_submitting");
 
@@ -2583,8 +2644,8 @@
             fd.append("date", state.bookingSelectedDate);
             fd.append("time", state.bookingSelectedTime);
             fd.append("client_name", document.getElementById("bkClientName").value.trim());
-            fd.append("client_phone", document.getElementById("bkClientPhone").value.trim());
-            fd.append("client_email", document.getElementById("bkClientEmail").value.trim());
+            fd.append("client_phone", normPhone);
+            fd.append("client_email", clientEmailVal);
             fd.append("client_lang", I18n.getLang());
             fd.append("website", document.getElementById("bkWebsiteHp").value);
             fd.append("source", "web");
@@ -2601,8 +2662,8 @@
                 date: state.bookingSelectedDate,
                 time: state.bookingSelectedTime,
                 client_name: document.getElementById("bkClientName").value.trim(),
-                client_phone: document.getElementById("bkClientPhone").value.trim(),
-                client_email: document.getElementById("bkClientEmail").value.trim(),
+                client_phone: normPhone,
+                client_email: clientEmailVal,
                 client_lang: I18n.getLang(),
                 website: document.getElementById("bkWebsiteHp").value,
                 source: "web",
@@ -2640,14 +2701,28 @@
             })
             .join("");
 
+          var gcalBtn = document.getElementById("bookingSuccessGcalBtn");
+          if (gcalBtn) {
+            if (bk.google_calendar_url) {
+              gcalBtn.href = bk.google_calendar_url;
+              gcalBtn.classList.remove("hidden");
+            } else {
+              gcalBtn.classList.add("hidden");
+            }
+          }
+
           var noteEl = document.getElementById("bookingNotifNote");
           if (notifs.email === "sent") {
             noteEl.textContent = "Email de confirmare trimis către " + (bk.client_email || "") + ".";
           } else {
-            noteEl.textContent = "Status programare: În așteptare confirmare din partea studioului.";
+            noteEl.textContent = I18n.t("booking_pending_email_note");
           }
 
           this.reset();
+          document.querySelectorAll("#bkQuickStyleTags [data-style-tag]").forEach(function (tBtn) {
+            tBtn.classList.remove("bg-[#244B3B]", "text-white", "border-[#244B3B]");
+            tBtn.classList.add("bg-white", "text-[#282824]", "border-[#E8E0D4]");
+          });
           clearBookingInspiration();
         } catch (err) {
           errEl.textContent = err.status === 409 ? I18n.t("booking_conflict_err") : (err.message || I18n.t("booking_conflict_err"));

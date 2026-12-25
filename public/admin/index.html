@@ -146,7 +146,7 @@
             <span data-clock-date class="text-[10px] text-[#5A5952]"></span>
           </div>
           <span id="ownerBadgeText" class="hidden md:inline-block px-3 py-1 rounded-full bg-[#FCFBF8] border border-[#E8E0D4] text-[11px] font-semibold text-[#282824]">OWNER</span>
-          <a href="/" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full border border-[#E8E0D4] hover:border-[#244B3B] text-[12px] font-semibold text-[#282824] bg-white">Site ↗</a>
+          <a href="/" target="_blank" rel="noopener noreferrer" title="Deschide site-ul public (vizibil pentru tine și când modul Mentenanță este activ)" class="px-3.5 py-1.5 rounded-full border border-[#E8E0D4] hover:border-[#244B3B] text-[12px] font-semibold text-[#282824] bg-white">Site ↗</a>
           <button id="adminLogoutBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-[#282824] hover:bg-rose-700 text-white text-[12px] font-semibold transition">Ieșire</button>
         </div>
       </div>
@@ -304,6 +304,26 @@
               <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-700"></span>Finalizată</span>
               <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>Anulată</span>
               <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-stone-400"></span>Neprezentare</span>
+            </div>
+
+            <!-- Calendar Sync & Notification Integration Bar -->
+            <div id="bkIntegrationBar" class="pt-3 border-t border-[#E8E0D4]/55 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+                  <span id="bkIntGcalBadge" class="px-2.5 py-1 rounded-full bg-[#ECF2EF] text-[#244B3B] border border-[#244B3B]/25">Google Calendar Feed: Activ</span>
+                  <span id="bkIntEmailBadge" class="px-2.5 py-1 rounded-full bg-[#FCFBF8] text-[#5A5952] border border-[#E8E0D4]">Email Zoho: se verifică...</span>
+                  <span id="bkIntCalBadge" class="px-2.5 py-1 rounded-full bg-[#FCFBF8] text-[#5A5952] border border-[#E8E0D4]">Cal.com API: se verifică...</span>
+                  <span id="bkIntTgBadge" class="px-2.5 py-1 rounded-full bg-[#FCFBF8] text-[#5A5952] border border-[#E8E0D4]">Telegram: se verifică...</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <a id="bkGcalSubLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[11px] font-semibold transition">📅 Sincronizează Google Calendar</a>
+                  <button id="bkCalCopyBtn" type="button" class="px-3 py-1.5 rounded-full border border-[#E8E0D4] hover:border-[#244B3B] bg-white text-[11px] font-semibold text-[#282824]">📋 Copiază link .ics</button>
+                  <button id="bkCalRotateBtn" type="button" title="Regenerează link secret calendar" class="px-2.5 py-1.5 rounded-full border border-[#E8E0D4] hover:border-rose-300 bg-white text-[11px] font-semibold text-[#5A5952]">↻ Link nou</button>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <input id="bkCalFeedUrl" type="text" readonly value="" aria-label="Link secret abonament Google Calendar / Apple Calendar" class="adm-input !py-1.5 !text-[11px] !bg-[#FCFBF8] font-mono text-[#5A5952]">
+              </div>
             </div>
           </div>
 
@@ -881,10 +901,18 @@
           <div id="ebInspoNote" class="text-[#282824] font-medium break-words"></div>
         </div>
       </div>
-      <div id="ebNotifStatus" class="text-[11px] text-[#282824]/70 bg-[#FCFBF8] px-3.5 py-2 rounded-xl border border-[#E8E0D4]/55"></div>
-      <div class="flex justify-end gap-2">
-        <button type="button" data-close-modal="modalBookingEdit" class="px-4 py-2 rounded-full border border-[#E8E0D4] text-[12px] font-semibold">Închide</button>
-        <button id="ebSubmitBtn" type="submit" class="px-6 py-2 rounded-full bg-[#244B3B] text-white text-[12px] font-semibold">Salvează modificările</button>
+      <div id="ebNotifStatus" class="text-[11px] text-[#282824]/80 bg-[#FCFBF8] px-3.5 py-2.5 rounded-xl border border-[#E8E0D4]/65 space-y-1"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#E8E0D4]/55">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="ebQuickConfirmBtn" type="button" class="px-3.5 py-2 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[11px] font-semibold transition">✓ Confirmă &amp; Email</button>
+          <button id="ebQuickCancelBtn" type="button" class="px-3.5 py-2 rounded-full border border-rose-300 text-rose-700 hover:bg-rose-50 text-[11px] font-semibold transition">✕ Respinge</button>
+          <a id="ebGcalLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-full border border-[#E8E0D4] hover:border-[#244B3B] bg-[#FCFBF8] text-[11px] font-semibold text-[#282824] transition">📅 Google Calendar</a>
+          <button id="ebIcsBtn" type="button" class="px-3 py-2 rounded-full border border-[#E8E0D4] hover:border-[#244B3B] bg-white text-[11px] font-semibold text-[#282824] transition">📥 .ics</button>
+        </div>
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" data-close-modal="modalBookingEdit" class="px-4 py-2 rounded-full border border-[#E8E0D4] text-[12px] font-semibold">Închide</button>
+          <button id="ebSubmitBtn" type="submit" class="px-5 py-2 rounded-full bg-[#282824] hover:bg-[#244B3B] text-white text-[12px] font-semibold">Salvează</button>
+        </div>
       </div>
     </form>
   </div>
@@ -921,6 +949,6 @@
 
   <script src="/assets/qrcode.js?v=1"></script>
   <script src="/assets/utils.js?v=7"></script>
-  <script src="/assets/admin.js?v=10"></script>
+  <script src="/assets/admin.js?v=11"></script>
 </body>
 </html>

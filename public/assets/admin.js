@@ -759,9 +759,68 @@
     return { from: "", to: "" };
   }
 
+  var calIntegrationsLoaded = false;
+
+  async function loadCalendarIntegrations(rotate) {
+    try {
+      var res = await U.apiFetch("/api/calendar-ics" + (rotate ? "?rotate=1" : ""), { method: "POST" });
+      calIntegrationsLoaded = true;
+      var urlInput = document.getElementById("bkCalFeedUrl");
+      var subLink = document.getElementById("bkGcalSubLink");
+      if (urlInput) urlInput.value = res.feed_url || "";
+      if (subLink) subLink.href = res.google_subscribe_url || "#";
+
+      var integ = res.integrations || {};
+      var emailEl = document.getElementById("bkIntEmailBadge");
+      if (emailEl) {
+        emailEl.textContent = integ.zoho_configured ? "Email Zoho: Activ ✓" : "Email Zoho: Neconfigurat (ZOHO_API_TOKEN)";
+        emailEl.className = "px-2.5 py-1 rounded-full border text-[11px] font-semibold " +
+          (integ.zoho_configured ? "bg-[#ECF2EF] text-[#244B3B] border-[#244B3B]/25" : "bg-amber-50 text-amber-800 border-amber-200");
+      }
+      var calEl = document.getElementById("bkIntCalBadge");
+      if (calEl) {
+        calEl.textContent = integ.cal_api_configured ? "Cal.com API: Sincronizare automată ✓" : "Cal.com API: Neconfigurat (CAL_API_KEY)";
+        calEl.className = "px-2.5 py-1 rounded-full border text-[11px] font-semibold " +
+          (integ.cal_api_configured ? "bg-[#ECF2EF] text-[#244B3B] border-[#244B3B]/25" : "bg-amber-50 text-amber-800 border-amber-200");
+      }
+      var tgEl = document.getElementById("bkIntTgBadge");
+      if (tgEl) {
+        tgEl.textContent = integ.telegram_configured ? "Telegram: Activ ✓" : "Telegram: Neconfigurat";
+        tgEl.className = "px-2.5 py-1 rounded-full border text-[11px] font-semibold " +
+          (integ.telegram_configured ? "bg-[#ECF2EF] text-[#244B3B] border-[#244B3B]/25" : "bg-stone-100 text-stone-700 border-stone-200");
+      }
+      if (rotate) showToast("Link secret Google Calendar regenerat!");
+    } catch (_) {
+      // ignore background badge failure
+    }
+  }
+
+  document.getElementById("bkCalCopyBtn")?.addEventListener("click", async function () {
+    var val = document.getElementById("bkCalFeedUrl")?.value || "";
+    if (!val) {
+      await loadCalendarIntegrations(false);
+      val = document.getElementById("bkCalFeedUrl")?.value || "";
+    }
+    if (!val) return;
+    try {
+      await navigator.clipboard.writeText(val);
+      showToast("Linkul .ics a fost copiat! Adaugă-l în Google Calendar → Other calendars → From URL.");
+    } catch (_) {
+      showToast("Copiază linkul din câmpul de mai jos.");
+    }
+  });
+
+  document.getElementById("bkCalRotateBtn")?.addEventListener("click", function () {
+    if (!window.confirm("Regenerezi linkul secret de calendar? Linkul vechi va înceta să funcționeze.")) return;
+    loadCalendarIntegrations(true);
+  });
+
   async function loadBookings() {
     var box = document.getElementById("bookingsViewContainer");
     if (!box) return;
+    if (!calIntegrationsLoaded) {
+      loadCalendarIntegrations(false);
+    }
     var win = computeCalendarWindow();
     var qs = new URLSearchParams();
     if (win.from) qs.set("from", win.from);
@@ -1011,6 +1070,47 @@
     }
   });
 
+  function formatIcsUtcClient(isoStr) {
+    var d = new Date(isoStr);
+    if (isNaN(d.getTime())) return "";
+    var p = function (n) { return String(n).padStart(2, "0"); };
+    return d.getUTCFullYear() + p(d.getUTCMonth() + 1) + p(d.getUTCDate()) + "T" + p(d.getUTCHours()) + p(d.getUTCMinutes()) + p(d.getUTCSeconds()) + "Z";
+  }
+
+  function downloadSingleBookingIcs(bk) {
+    if (!bk || !bk.booking_time) return;
+    var startIcs = formatIcsUtcClient(bk.booking_time);
+    var dur = Number(bk.duration_min || 60);
+    var endUtc = bk.end_time || new Date(new Date(bk.booking_time).getTime() + dur * 60000).toISOString();
+    var endIcs = formatIcsUtcClient(endUtc);
+    var esc = function (s) { return String(s || "").replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/;/g, "\\;").replace(/,/g, "\\,"); };
+    var ics = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Kamelia Nail Studio//RO",
+      "BEGIN:VEVENT",
+      "UID:kamelia-bk-" + bk.id + "@nails.kamelia.md",
+      "DTSTAMP:" + formatIcsUtcClient(new Date().toISOString()),
+      "DTSTART:" + startIcs,
+      "DTEND:" + endIcs,
+      "SUMMARY:" + esc("💅 Kamelia: " + (bk.service || "") + " — " + (bk.client_name || "")),
+      "DESCRIPTION:" + esc("Clientă: " + (bk.client_name || "") + " | Tel: " + (bk.client_phone || "-") + " | Email: " + (bk.client_email || "-")),
+      "LOCATION:Chișinău\\, Kamelia Nail Studio",
+      "STATUS:" + (bk.status === "cancelled" ? "CANCELLED" : "CONFIRMED"),
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ].join("\r\n");
+    var blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "kamelia-programare-" + bk.id + ".ics";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
   function openEditBookingModal(id) {
     var bk = state.bookings.find(function (b) { return Number(b.id) === Number(id); });
     if (!bk) return;
@@ -1053,18 +1153,48 @@
         inspoBox.classList.add("hidden");
       }
     }
-    document.getElementById("ebNotifStatus").textContent =
-      "Status notificare: " + (bk.notification_status || "not_configured") +
-      (bk.notification_error ? " (" + bk.notification_error + ")" : "");
+
+    var emailLbl = bk.notification_status === "sent"
+      ? "✉️ Email confirmare trimis clientei"
+      : bk.notification_status === "cancel_sent"
+        ? "✉️ Email anulare trimis clientei"
+        : bk.notification_status === "failed"
+          ? "⚠️ Eroare email: " + (bk.notification_error || "Zoho")
+          : "ℹ️ Email automat: Zoho neconfigurat (lipsește ZOHO_API_TOKEN)";
+    var calLbl = bk.cal_external_id
+      ? "📆 Cal.com sincronizat (#" + bk.cal_external_id + ")"
+      : bk.cal_sync_status === "failed"
+        ? "⚠️ Cal.com eroare: " + (bk.cal_sync_error || "")
+        : "ℹ️ Cal.com API nesincronizat (folosește butonul Google Calendar sau .ics)";
+    document.getElementById("ebNotifStatus").innerHTML =
+      "<div>" + U.escapeHtml(emailLbl) + "</div><div>" + U.escapeHtml(calLbl) + "</div>";
+
+    var gcalLink = document.getElementById("ebGcalLink");
+    if (gcalLink) {
+      gcalLink.href = bk.google_calendar_url || "#";
+    }
+    var icsBtn = document.getElementById("ebIcsBtn");
+    if (icsBtn) {
+      icsBtn.onclick = function () { downloadSingleBookingIcs(bk); };
+    }
+
     document.getElementById("modalBookingEdit").classList.remove("hidden");
   }
 
-  document.getElementById("editBookingForm")?.addEventListener("submit", async function (ev) {
-    ev.preventDefault();
+  async function saveBookingEdit(statusOverride) {
     var btn = document.getElementById("ebSubmitBtn");
-    btn.disabled = true;
+    var qConf = document.getElementById("ebQuickConfirmBtn");
+    var qCanc = document.getElementById("ebQuickCancelBtn");
+    if (btn) btn.disabled = true;
+    if (qConf) qConf.disabled = true;
+    if (qCanc) qCanc.disabled = true;
+
     try {
+      if (statusOverride) {
+        document.getElementById("ebStatus").value = statusOverride;
+      }
       var paidRaw = document.getElementById("ebPaidAmt").value.trim();
+      var chosenStatus = document.getElementById("ebStatus").value;
       var payload = {
         id: Number(document.getElementById("ebId").value),
         staff_id: Number(document.getElementById("ebStaffId").value),
@@ -1073,7 +1203,7 @@
         client_name: document.getElementById("ebClientName").value.trim(),
         client_phone: document.getElementById("ebClientPhone").value.trim(),
         client_email: document.getElementById("ebClientEmail").value.trim(),
-        status: document.getElementById("ebStatus").value,
+        status: chosenStatus,
         payment_status: document.getElementById("ebPayStatus").value,
         paid_amount_mdl: paidRaw === "" ? null : Number(paidRaw),
         notes: document.getElementById("ebNotes").value.trim(),
@@ -1081,16 +1211,48 @@
       var sid = document.getElementById("ebServiceId").value;
       if (sid) payload.service_id = Number(sid);
 
-      await U.apiFetch("/api/bookings", { method: "PUT", json: payload });
-      showToast("Programare actualizată.");
+      var res = await U.apiFetch("/api/bookings", { method: "PUT", json: payload });
+      var n = res.notifications || {};
+      var msg = chosenStatus === "confirmed"
+        ? "Programare confirmată!"
+        : chosenStatus === "cancelled"
+          ? "Programare respinsă / anulată."
+          : "Programare actualizată.";
+      if (chosenStatus === "confirmed" || chosenStatus === "cancelled") {
+        if (n.email === "sent") {
+          msg += " Email trimis clientei ✓.";
+        } else if (n.email === "not_configured") {
+          msg += " ⚠️ Email netrimis (adaugă ZOHO_API_TOKEN).";
+        } else if (n.email === "failed") {
+          msg += " ⚠️ Eroare la trimitere email.";
+        }
+        if (n.calcom === "synced") msg += " Cal.com ✓.";
+      }
+      showToast(msg, n.email === "failed");
       document.getElementById("modalBookingEdit").classList.add("hidden");
       loadBookings();
       loadDashboard();
     } catch (err) {
       showToast(err.message || "Eroare la actualizare.", true);
     } finally {
-      btn.disabled = false;
+      if (btn) btn.disabled = false;
+      if (qConf) qConf.disabled = false;
+      if (qCanc) qCanc.disabled = false;
     }
+  }
+
+  document.getElementById("editBookingForm")?.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    saveBookingEdit("");
+  });
+
+  document.getElementById("ebQuickConfirmBtn")?.addEventListener("click", function () {
+    saveBookingEdit("confirmed");
+  });
+
+  document.getElementById("ebQuickCancelBtn")?.addEventListener("click", function () {
+    if (!window.confirm("Sigur dorești să respingi / anulezi această programare?")) return;
+    saveBookingEdit("cancelled");
   });
 
   // ======================== 3. ANGAJAȚI + CROPPER + PROGRAM + ABSENȚE ========================
