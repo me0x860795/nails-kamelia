@@ -1,5 +1,6 @@
 import { loadSettingsMap } from "../api/utils/email.js";
 import { escapeHtml, normalizeLang, sanitizeText } from "../api/utils/http.js";
+import { ensureWorksActiveColumn } from "../api/utils/schema-compat.js";
 
 const UI_COPY = {
   ro: {
@@ -119,13 +120,14 @@ export async function onRequestGet({ request, params, env }) {
   }
 
   const settings = await loadSettingsMap(env.DB);
+  await ensureWorksActiveColumn(env.DB);
   const address = settings[`address_${lang}`] || settings.address_ro || "";
   const phone = settings.phone || "";
   const phoneHref = phone ? `tel:${phone.replace(/[^\d+]/g, "")}` : "#";
 
   if (!service) {
     return new Response(
-      `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(copy.notFoundTitle)} — Kamelia Nail Studio</title><link rel="stylesheet" href="/assets/style.css"><script src="https://cdn.tailwindcss.com"></script></head><body style="background:#F5F1EB;color:#34383D" class="min-h-screen flex items-center justify-center p-6"><div class="max-w-md w-full bg-white rounded-3xl p-8 text-center border border-[#E6DCD1] shadow-sm"><h1 class="font-serif text-3xl mb-2">${escapeHtml(copy.notFoundTitle)}</h1><p class="text-sm text-[#6B7178] mb-6">${escapeHtml(copy.notFoundDesc)}</p><a href="/" class="inline-flex items-center px-6 py-3 rounded-full bg-[#12B896] text-white font-medium text-sm">${escapeHtml(copy.backHome)}</a></div></body></html>`,
+      `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(copy.notFoundTitle)} — Kamelia Nail Studio</title><link rel="stylesheet" href="/assets/style.css"><script src="https://cdn.tailwindcss.com"></script></head><body style="background:#F7F4EE;color:#282824" class="min-h-screen flex items-center justify-center p-6"><div class="max-w-md w-full bg-white rounded-3xl p-8 text-center border border-[#E8E0D4] shadow-sm"><h1 class="font-serif text-3xl mb-2">${escapeHtml(copy.notFoundTitle)}</h1><p class="text-sm text-[#5A5952] mb-6">${escapeHtml(copy.notFoundDesc)}</p><a href="/" class="inline-flex items-center px-6 py-3 rounded-full bg-[#244B3B] text-white font-medium text-sm">${escapeHtml(copy.backHome)}</a></div></body></html>`,
       { status: 404, headers: { "Content-Type": "text/html; charset=utf-8" } }
     );
   }
@@ -150,7 +152,7 @@ export async function onRequestGet({ request, params, env }) {
     env.DB.prepare(
       `SELECT id, title, image_url, width, height
        FROM works
-       WHERE category = ?1
+       WHERE category = ?1 AND COALESCE(is_active, 1) = 1
        ORDER BY sort_order ASC, created_at DESC, id DESC
        LIMIT 6`
     )
@@ -170,8 +172,23 @@ export async function onRequestGet({ request, params, env }) {
   const specialists = specRes.results || [];
   const works = worksRes.results || [];
   const otherServices = otherRes.results || [];
-  const rawHero = service.image_url || works[0]?.image_url || "/assets/brand-mark.svg";
+  const rawHero = service.image_url || works[0]?.image_url || "/assets/hero-luxury.jpg";
   const heroImageUrl = rawHero.startsWith("http") ? rawHero : `${origin}${rawHero}`;
+  const now = new Date();
+  const initialClockTime = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Chisinau",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  }).format(now);
+  const dateLoc = lang === "ru" ? "ru-RU" : lang === "en" ? "en-GB" : "ro-RO";
+  const initialClockDate = new Intl.DateTimeFormat(dateLoc, {
+    timeZone: "Europe/Chisinau",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(now);
 
   const schemaLd = JSON.stringify({
     "@context": "https://schema.org",
@@ -207,36 +224,36 @@ export async function onRequestGet({ request, params, env }) {
             const fullName = [sp.first_name, sp.last_name].filter(Boolean).join(" ").trim() || sp.name;
             const specText = sp[`specialty_${lang}`] || sp.specialty_ro || categoryLabel;
             const avatar = sp.photo_url
-              ? `<img src="${escapeHtml(sp.photo_url)}" alt="${escapeHtml(fullName)}" class="w-14 h-14 rounded-2xl object-cover shrink-0 border border-[#E6DCD1]">`
-              : `<div class="w-14 h-14 rounded-2xl bg-[#E8F8F4] text-[#0E9C7F] flex items-center justify-center font-serif text-xl font-semibold shrink-0">${escapeHtml((fullName || "K").charAt(0).toUpperCase())}</div>`;
+              ? `<img src="${escapeHtml(sp.photo_url)}" alt="${escapeHtml(fullName)}" class="w-14 h-14 rounded-2xl object-cover shrink-0 border border-[#E8E0D4]">`
+              : `<div class="w-14 h-14 rounded-2xl bg-[#ECF2EF] text-[#244B3B] flex items-center justify-center font-serif text-xl font-semibold shrink-0">${escapeHtml((fullName || "K").charAt(0).toUpperCase())}</div>`;
             return `
-              <div class="bg-white rounded-2xl p-4 border border-[#E8DFD5] shadow-sm flex items-center justify-between gap-4">
+              <div class="bg-white rounded-2xl p-4 border border-[#E8E0D4] shadow-sm flex items-center justify-between gap-4">
                 <div class="flex items-center gap-3.5 min-w-0">
                   ${avatar}
                   <div class="min-w-0">
-                    <h3 class="font-semibold text-[#34383D] truncate">${escapeHtml(fullName)}</h3>
-                    <p class="text-xs text-[#6B7178] truncate">${escapeHtml(specText)}${
+                    <h3 class="font-semibold text-[#282824] truncate">${escapeHtml(fullName)}</h3>
+                    <p class="text-xs text-[#5A5952] truncate">${escapeHtml(specText)}${
               sp.experience_years > 0 ? ` • ${sp.experience_years} ${escapeHtml(copy.experience)}` : ""
             }</p>
                   </div>
                 </div>
-                <a href="/?service_id=${service.id}&staff_id=${sp.id}#booking" class="shrink-0 px-3.5 py-2 rounded-full bg-[#F5F1EB] hover:bg-[#12B896] text-[#34383D] hover:text-white text-xs font-medium transition-colors">${escapeHtml(
+                <a href="/?service_id=${service.id}&staff_id=${sp.id}#booking" class="shrink-0 px-3.5 py-2 rounded-full bg-[#F7F4EE] hover:bg-[#244B3B] text-[#282824] hover:text-white text-xs font-medium transition-colors">${escapeHtml(
               copy.bookNow
             )}</a>
               </div>`;
           })
           .join("")
-      : `<p class="text-sm text-[#6B7178]">${escapeHtml(copy.noSpecialists)}</p>`;
+      : `<p class="text-sm text-[#5A5952]">${escapeHtml(copy.noSpecialists)}</p>`;
 
   const worksHtml =
     works.length > 0
       ? `<section class="mt-14">
-          <h2 class="font-serif text-2xl sm:text-3xl text-[#34383D] mb-6">${escapeHtml(copy.relatedWorksTitle)}</h2>
+          <h2 class="font-serif text-2xl sm:text-3xl text-[#282824] mb-6">${escapeHtml(copy.relatedWorksTitle)}</h2>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
             ${works
               .map(
                 (w) => `
-              <div class="aspect-square rounded-2xl overflow-hidden bg-white border border-[#E8DFD5] shadow-sm">
+              <div class="aspect-square rounded-2xl overflow-hidden bg-white border border-[#E8E0D4] shadow-sm">
                 <img src="${escapeHtml(w.image_url)}" alt="${escapeHtml(w.title || name)}" loading="lazy" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
               </div>`
               )
@@ -248,18 +265,18 @@ export async function onRequestGet({ request, params, env }) {
   const otherHtml =
     otherServices.length > 0
       ? `<section class="mt-14">
-          <h2 class="font-serif text-2xl sm:text-3xl text-[#34383D] mb-6">${escapeHtml(copy.otherServicesTitle)}</h2>
+          <h2 class="font-serif text-2xl sm:text-3xl text-[#282824] mb-6">${escapeHtml(copy.otherServicesTitle)}</h2>
           <div class="grid sm:grid-cols-2 gap-4">
             ${otherServices
               .map((o) => {
                 const oName = o[`name_${lang}`] || o.name_ro;
                 const oUrl = `/serviciu/${encodeURIComponent(o.slug || String(o.id))}?lang=${lang}`;
-                return `<a href="${oUrl}" class="bg-white rounded-2xl p-5 border border-[#E8DFD5] hover:border-[#12B896] transition-all flex items-center justify-between gap-4 shadow-sm">
+                return `<a href="${oUrl}" class="bg-white rounded-2xl p-5 border border-[#E8E0D4] hover:border-[#244B3B] transition-all flex items-center justify-between gap-4 shadow-sm">
                   <div class="min-w-0">
-                    <h3 class="font-medium text-[#34383D] truncate">${escapeHtml(oName)}</h3>
-                    <p class="text-xs text-[#6B7178] mt-1">${o.duration_min} ${escapeHtml(copy.minutes)}</p>
+                    <h3 class="font-medium text-[#282824] truncate">${escapeHtml(oName)}</h3>
+                    <p class="text-xs text-[#5A5952] mt-1">${o.duration_min} ${escapeHtml(copy.minutes)}</p>
                   </div>
-                  <span class="shrink-0 font-semibold text-[#12B896] text-sm">${o.price_mdl} ${escapeHtml(copy.mdl)}</span>
+                  <span class="shrink-0 font-semibold text-[#244B3B] text-sm">${o.price_mdl} ${escapeHtml(copy.mdl)}</span>
                 </a>`;
               })
               .join("")}
@@ -287,79 +304,79 @@ export async function onRequestGet({ request, params, env }) {
   <link rel="stylesheet" href="/assets/style.css">
   <script type="application/ld+json">${schemaLd}</script>
   <style>
-    body { background-color: #F5F1EB; color: #34383D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    body { background-color: #F7F4EE; color: #282824; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
     .font-serif { font-family: 'Cormorant Garamond', Georgia, serif; }
   </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
-  <header class="sticky top-0 z-40 bg-[#F5F1EB]/95 backdrop-blur border-b border-[#E6DCD1]">
+  <header class="sticky top-0 z-40 bg-[#F7F4EE]/95 backdrop-blur border-b border-[#E8E0D4]">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <a href="/?lang=${lang}" class="flex items-center gap-2.5 min-w-0">
         <img src="/assets/brand-mark.svg" alt="Kamelia" class="w-8 h-8 shrink-0">
         <div class="truncate">
-          <span class="font-serif text-xl font-semibold tracking-tight text-[#23262A]">Kamelia</span>
-          <span class="hidden sm:inline text-[11px] uppercase tracking-[0.2em] text-[#6B7178] ml-1.5">Nail Studio</span>
+          <span class="font-serif text-xl font-semibold tracking-tight text-[#282824]">Kamelia</span>
+          <span class="hidden sm:inline text-[11px] uppercase tracking-[0.2em] text-[#5A5952] ml-1.5">Nail Studio</span>
         </div>
       </a>
       <div class="flex items-center gap-2.5">
-        <div id="chisinauClock" class="hidden md:flex flex-col items-end leading-tight text-right pr-2 border-r border-[#E0D5C7]" aria-label="Ora locală Chișinău">
-          <span data-clock-city class="text-[9px] uppercase tracking-[0.2em] text-[#8E7B68] font-semibold">${escapeHtml(copy.clockLabel)}</span>
-          <span class="text-xs font-semibold tabular-nums text-[#23262A]" data-clock-time>--:--:--</span>
-          <span class="text-[10px] text-[#6B7178]" data-clock-date></span>
+        <div id="chisinauClock" class="hidden md:flex flex-col items-end leading-tight text-right pr-2 border-r border-[#E8E0D4]" aria-label="Ora locală Chișinău">
+          <span data-clock-city class="text-[9px] uppercase tracking-[0.2em] text-[#B69A69] font-semibold">${escapeHtml(copy.clockLabel)}</span>
+          <span class="text-xs font-semibold tabular-nums text-[#282824]" data-clock-time>${escapeHtml(initialClockTime)}</span>
+          <span class="text-[10px] text-[#5A5952]" data-clock-date>${escapeHtml(initialClockDate)}</span>
         </div>
-        <div class="flex items-center rounded-full border border-[#D8C5B5] bg-white px-1 py-0.5 text-xs font-medium">
-          <a href="${escapeHtml(canonicalPath)}?lang=ro" class="px-2 py-1 rounded-full ${lang === "ro" ? "bg-[#12B896] text-white" : "text-[#34383D]"}">RO</a>
-          <a href="${escapeHtml(canonicalPath)}?lang=ru" class="px-2 py-1 rounded-full ${lang === "ru" ? "bg-[#12B896] text-white" : "text-[#34383D]"}">RU</a>
-          <a href="${escapeHtml(canonicalPath)}?lang=en" class="px-2 py-1 rounded-full ${lang === "en" ? "bg-[#12B896] text-white" : "text-[#34383D]"}">EN</a>
+        <div class="flex items-center rounded-full border border-[#E8E0D4] bg-white px-1 py-0.5 text-xs font-medium">
+          <a href="${escapeHtml(canonicalPath)}?lang=ro" class="px-2 py-1 rounded-full ${lang === "ro" ? "bg-[#244B3B] text-white" : "text-[#282824]"}">RO</a>
+          <a href="${escapeHtml(canonicalPath)}?lang=ru" class="px-2 py-1 rounded-full ${lang === "ru" ? "bg-[#244B3B] text-white" : "text-[#282824]"}">RU</a>
+          <a href="${escapeHtml(canonicalPath)}?lang=en" class="px-2 py-1 rounded-full ${lang === "en" ? "bg-[#244B3B] text-white" : "text-[#282824]"}">EN</a>
         </div>
-        <a href="/?service_id=${service.id}#booking" class="px-4 py-2 rounded-full bg-[#12B896] hover:bg-[#0E9C7F] text-white text-xs sm:text-sm font-medium transition-colors shadow-sm">${escapeHtml(copy.bookNow)}</a>
+        <a href="/?service_id=${service.id}#booking" class="px-4 py-2 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-xs sm:text-sm font-medium transition-colors shadow-sm">${escapeHtml(copy.bookNow)}</a>
       </div>
     </div>
   </header>
 
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
-    <a href="/#services" class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-[#6B7178] hover:text-[#12B896] transition-colors mb-6">
+    <a href="/#services" class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-[#5A5952] hover:text-[#244B3B] transition-colors mb-6">
       <span>←</span><span>${escapeHtml(copy.backHome)}</span>
     </a>
 
-    <div class="bg-white rounded-[28px] border border-[#E8DFD5] shadow-sm overflow-hidden grid lg:grid-cols-12">
-      <div class="lg:col-span-5 aspect-[4/3] lg:aspect-auto bg-[#EFE8DF]">
+    <div class="bg-white rounded-[28px] border border-[#E8E0D4] shadow-sm overflow-hidden grid lg:grid-cols-12">
+      <div class="lg:col-span-5 aspect-[4/3] lg:aspect-auto bg-[#E8E0D4]">
         <img src="${escapeHtml(heroImageUrl)}" alt="${escapeHtml(name)}" class="w-full h-full object-cover">
       </div>
       <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between gap-6">
         <div>
-          <span class="inline-block px-3 py-1 rounded-full text-[11px] uppercase tracking-[0.18em] font-semibold bg-[#E8F8F4] text-[#0E9C7F] mb-3">${escapeHtml(categoryLabel)}</span>
-          <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl text-[#23262A] leading-tight">${escapeHtml(name)}</h1>
-          ${description ? `<p class="mt-4 text-[#5A6068] leading-relaxed">${escapeHtml(description)}</p>` : ""}
+          <span class="inline-block px-3 py-1 rounded-full text-[11px] uppercase tracking-[0.18em] font-semibold bg-[#ECF2EF] text-[#244B3B] mb-3">${escapeHtml(categoryLabel)}</span>
+          <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl text-[#282824] leading-tight">${escapeHtml(name)}</h1>
+          ${description ? `<p class="mt-4 text-[#5A5952] leading-relaxed">${escapeHtml(description)}</p>` : ""}
 
           <div class="mt-6 grid grid-cols-2 gap-3">
-            <div class="rounded-2xl bg-[#F5F1EB] p-4">
-              <div class="text-[11px] uppercase tracking-[0.16em] text-[#8E7B68]">${escapeHtml(copy.price)}</div>
-              <div class="font-serif text-2xl sm:text-3xl font-semibold text-[#12B896] mt-0.5">${service.price_mdl} ${escapeHtml(copy.mdl)}</div>
+            <div class="rounded-2xl bg-[#F7F4EE] p-4">
+              <div class="text-[11px] uppercase tracking-[0.16em] text-[#7B6B54]">${escapeHtml(copy.price)}</div>
+              <div class="font-serif text-2xl sm:text-3xl font-semibold text-[#244B3B] mt-0.5">${service.price_mdl} ${escapeHtml(copy.mdl)}</div>
             </div>
-            <div class="rounded-2xl bg-[#F5F1EB] p-4">
-              <div class="text-[11px] uppercase tracking-[0.16em] text-[#8E7B68]">${escapeHtml(copy.duration)}</div>
-              <div class="font-serif text-2xl sm:text-3xl font-semibold text-[#23262A] mt-0.5">${service.duration_min} ${escapeHtml(copy.minutes)}</div>
+            <div class="rounded-2xl bg-[#F7F4EE] p-4">
+              <div class="text-[11px] uppercase tracking-[0.16em] text-[#7B6B54]">${escapeHtml(copy.duration)}</div>
+              <div class="font-serif text-2xl sm:text-3xl font-semibold text-[#282824] mt-0.5">${service.duration_min} ${escapeHtml(copy.minutes)}</div>
             </div>
           </div>
 
-          <div class="mt-6 rounded-2xl border border-[#EFE6DA] bg-[#FCFBF8] p-4">
-            <div class="text-xs font-semibold text-[#23262A] flex items-center gap-2">
-              <span class="text-[#C6A468]">✦</span>${escapeHtml(copy.hygieneTitle)}
+          <div class="mt-6 rounded-2xl border border-[#E8E0D4] bg-[#FCFBF8] p-4">
+            <div class="text-xs font-semibold text-[#282824] flex items-center gap-2">
+              <span class="text-[#B69A69]">✦</span>${escapeHtml(copy.hygieneTitle)}
             </div>
-            <p class="text-xs text-[#6B7178] mt-1 leading-relaxed">${escapeHtml(copy.hygieneDesc)}</p>
+            <p class="text-xs text-[#5A5952] mt-1 leading-relaxed">${escapeHtml(copy.hygieneDesc)}</p>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-3 pt-2">
-          <a href="/?service_id=${service.id}#booking" class="flex-1 sm:flex-none inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-[#12B896] hover:bg-[#0E9C7F] text-white font-medium text-sm transition-all shadow-sm">${escapeHtml(copy.bookNow)}</a>
-          ${phone ? `<a href="${escapeHtml(phoneHref)}" class="inline-flex items-center justify-center px-5 py-3.5 rounded-full border border-[#D8C5B5] hover:border-[#12B896] text-[#34383D] font-medium text-sm transition-colors">${escapeHtml(copy.callUs)}</a>` : ""}
+          <a href="/?service_id=${service.id}#booking" class="flex-1 sm:flex-none inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white font-medium text-sm transition-all shadow-sm">${escapeHtml(copy.bookNow)}</a>
+          ${phone ? `<a href="${escapeHtml(phoneHref)}" class="inline-flex items-center justify-center px-5 py-3.5 rounded-full border border-[#E8E0D4] hover:border-[#244B3B] text-[#282824] font-medium text-sm transition-colors">${escapeHtml(copy.callUs)}</a>` : ""}
         </div>
       </div>
     </div>
 
     <section class="mt-12">
-      <h2 class="font-serif text-2xl sm:text-3xl text-[#34383D] mb-4">${escapeHtml(copy.specialistsTitle)}</h2>
+      <h2 class="font-serif text-2xl sm:text-3xl text-[#282824] mb-4">${escapeHtml(copy.specialistsTitle)}</h2>
       <div class="grid sm:grid-cols-2 gap-3.5">${specialistsHtml}</div>
     </section>
 
@@ -367,14 +384,14 @@ export async function onRequestGet({ request, params, env }) {
     ${otherHtml}
   </main>
 
-  <footer class="border-t border-[#E6DCD1] bg-white/60 py-6 mt-12">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6B7178]">
+  <footer class="border-t border-[#E8E0D4] bg-white/60 py-6 mt-12">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#5A5952]">
       <span>© Kamelia Nail Studio • ${escapeHtml(address)}</span>
       <span>${escapeHtml(phone)}</span>
     </div>
   </footer>
 
-  <script src="/assets/utils.js"></script>
+  <script src="/assets/utils.js?v=5"></script>
   <script>
     if (window.KameliaUtils && window.KameliaUtils.initChisinauClock) {
       window.KameliaUtils.initChisinauClock(document.getElementById('chisinauClock'), '${lang}');

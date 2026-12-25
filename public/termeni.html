@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Termeni și Condiții — Kamelia Nail Studio</title>
+  <meta name="description" content="Termeni și condiții de programare și utilizare a serviciilor Kamelia Nail Studio Chișinău.">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-[#244B3B]/15">
+
+  <header class="sticky top-0 z-40 bg-[#F7F4EE]/95 backdrop-blur-md border-b border-[#E8E0D4]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="/" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-[#E8E0D4] text-[12px] sm:text-[13px] font-semibold text-[#282824] hover:border-[#244B3B] hover:text-[#244B3B] transition shrink-0">
+          <span>&larr;</span>
+          <span data-i18n="review_back">Înapoi</span>
+        </a>
+        <a href="/" class="hidden sm:inline-flex items-center gap-2.5 truncate">
+          <img src="/assets/brand-mark.svg" alt="Kamelia" class="w-8 h-8 rounded-lg">
+          <span class="font-editorial text-[22px] font-bold tracking-[0.1em] text-[#282824]">KAMELIA</span>
+        </a>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div id="chisinauClock" class="flex items-center sm:flex-col sm:items-end gap-1 sm:gap-0 leading-tight text-right px-2.5 py-1 sm:py-0 sm:px-0 sm:pr-3 rounded-full sm:rounded-none bg-white sm:bg-transparent border sm:border-0 sm:border-r border-[#E8E0D4]" aria-label="Ora locală Chișinău">
+          <span data-clock-city class="hidden sm:block text-[9px] font-bold uppercase tracking-[0.18em] text-[#B69A69]">CHIȘINĂU</span>
+          <span data-clock-time class="text-[11px] sm:text-[13px] font-bold tabular-nums text-[#282824]"></span>
+          <span data-clock-date class="hidden md:block text-[10px] text-[#5A5952]"></span>
+        </div>
+
+        <div class="relative">
+          <button type="button" data-lang-trigger="termsLangMenu" aria-haspopup="listbox" aria-expanded="false" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-white border border-[#E8E0D4] text-[12px] font-semibold text-[#282824] hover:border-[#244B3B] transition">
+            <span data-lang-flag class="flag-dot"></span>
+            <span data-lang-code>RO</span>
+          </button>
+          <div id="termsLangMenu" role="listbox" class="hidden absolute right-0 mt-2 w-40 bg-white border border-[#E8E0D4] rounded-2xl shadow-lg py-1.5 z-50">
+            <button type="button" role="option" data-lang-option="ro" class="w-full text-left px-3.5 py-2 text-[13px] hover:bg-[#F7F4EE] flex items-center justify-between gap-2">
+              <span class="flex items-center gap-2"><span data-flag-icon="ro" class="flag-dot"></span><span>Română</span></span><span class="text-[11px] font-bold text-[#5A5952]">RO</span>
+            </button>
+            <button type="button" role="option" data-lang-option="ru" class="w-full text-left px-3.5 py-2 text-[13px] hover:bg-[#F7F4EE] flex items-center justify-between gap-2">
+              <span class="flex items-center gap-2"><span data-flag-icon="ru" class="flag-dot"></span><span>Русский</span></span><span class="text-[11px] font-bold text-[#5A5952]">RU</span>
+            </button>
+            <button type="button" role="option" data-lang-option="en" class="w-full text-left px-3.5 py-2 text-[13px] hover:bg-[#F7F4EE] flex items-center justify-between gap-2">
+              <span class="flex items-center gap-2"><span data-flag-icon="en" class="flag-dot"></span><span>English</span></span><span class="text-[11px] font-bold text-[#5A5952]">EN</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-16">
+    <article class="bg-white border border-[#E8E0D4] rounded-[24px] p-6 sm:p-12 shadow-[0_18px_48px_-22px_rgba(40,40,36,0.14)] space-y-6">
+      <div class="inline-flex items-center gap-2">
+        <span class="w-7 h-[1px] bg-[#B69A69]"></span>
+        <span class="text-[11px] font-bold uppercase tracking-[0.22em] text-[#244B3B]">Kamelia Nail Studio</span>
+      </div>
+      <h1 id="pageTitle" class="font-editorial text-[34px] sm:text-[46px] font-semibold text-[#282824] leading-tight">Termeni și Condiții</h1>
+      <div id="pageBody" class="text-[14px] sm:text-[15px] text-[#282824]/85 leading-[1.85] whitespace-pre-line"></div>
+
+      <div class="pt-6 border-t border-[#E8E0D4] flex flex-wrap items-center justify-between gap-4 text-[13px]">
+        <a href="/confidentialitate" data-i18n="footer_privacy" class="font-semibold text-[#244B3B] hover:underline">Politica de confidențialitate</a>
+        <a href="/#booking" data-i18n="cta_book" class="px-6 py-2.5 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white font-semibold transition">Programează-te</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="border-t border-[#E8E0D4] bg-white/70 py-6">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#5A5952]">
+      <span id="legalFooterAddr">© Kamelia Nail Studio</span>
+      <span id="legalFooterPhone"></span>
+    </div>
+  </footer>
+
+  <script src="/assets/i18n.js?v=5"></script>
+  <script src="/assets/utils.js?v=5"></script>
+  <script>
+    (function () {
+      var I18n = window.KameliaI18n;
+      var U = window.KameliaUtils;
+      var settingsMap = {};
+
+      function renderLegal() {
+        var lang = I18n.getLang();
+        document.getElementById("pageTitle").textContent = I18n.t("terms_title", lang);
+        document.getElementById("pageBody").textContent = I18n.t("terms_body", lang);
+        var addr = settingsMap["address_" + lang] || settingsMap.address_ro || "Chișinău";
+        document.getElementById("legalFooterAddr").textContent = "© " + new Date().getFullYear() + " Kamelia Nail Studio · " + addr;
+        document.getElementById("legalFooterPhone").textContent = settingsMap.phone || "";
+      }
+
+      I18n.initSwitcher();
+      U.initChisinauClock(document.getElementById("chisinauClock"));
+      renderLegal();
+
+      Promise.allSettled([
+        I18n.loadDynamicTranslations(),
+        U.apiFetch("/api/settings"),
+      ]).then(function (res) {
+        if (res[1].status === "fulfilled" && res[1].value?.settings) {
+          settingsMap = res[1].value.settings;
+        }
+        renderLegal();
+      });
+
+      window.addEventListener("kamelia:langchange", renderLegal);
+      window.addEventListener("kamelia:translationsloaded", renderLegal);
+    })();
+  </script>
+</body>
+</html>

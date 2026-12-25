@@ -258,6 +258,17 @@
     };
   }
 
+  var FLAG_SVGS = {
+    ro: '<svg viewBox="0 0 24 24" class="w-full h-full block" aria-hidden="true"><rect width="8" height="24" x="0" y="0" fill="#002B7F"/><rect width="8" height="24" x="8" y="0" fill="#FCD116"/><rect width="8" height="24" x="16" y="0" fill="#CE1126"/></svg>',
+    ru: '<svg viewBox="0 0 24 24" class="w-full h-full block" aria-hidden="true"><rect width="24" height="8" x="0" y="0" fill="#FFFFFF"/><rect width="24" height="8" x="0" y="8" fill="#0039A6"/><rect width="24" height="8" x="0" y="16" fill="#D52B1E"/></svg>',
+    en: '<svg viewBox="0 0 24 24" class="w-full h-full block" aria-hidden="true"><rect width="24" height="24" fill="#012169"/><path d="M0 0L24 24M24 0L0 24" stroke="#FFFFFF" stroke-width="4.2"/><path d="M0 0L24 24M24 0L0 24" stroke="#C8102E" stroke-width="2.1"/><path d="M12 0V24M0 12H24" stroke="#FFFFFF" stroke-width="6"/><path d="M12 0V24M0 12H24" stroke="#C8102E" stroke-width="3.6"/></svg>',
+  };
+
+  function getFlagSvg(lang) {
+    var l = String(lang || "ro").toLowerCase().slice(0, 2);
+    return FLAG_SVGS[l] || FLAG_SVGS.ro;
+  }
+
   window.KameliaUtils = {
     escapeHtml: escapeHtml,
     sanitizeUrl: sanitizeUrl,
@@ -266,5 +277,6 @@
     formatBytes: formatBytes,
     mountTurnstile: mountTurnstile,
     initChisinauClock: initChisinauClock,
+    getFlagSvg: getFlagSvg,
   };
 })(window);

@@ -201,13 +201,19 @@
       faq_eyebrow: "Întrebări frecvente",
       faq_title: "Tot ce trebuie să știi înainte de vizită",
       faq_subtitle: "Răspunsuri clare despre programări, locație și procedurile Kamelia Nail Studio.",
+      footer_terms: "Termeni și condiții",
+      footer_privacy: "Politica de confidențialitate",
+      terms_title: "Termeni și Condiții",
+      terms_body: "1. Programări și confirmări\nProgramările online sunt înregistrate în fusul orar Europe/Chisinau.\n\n2. Reprogramări și anulări\nVă rugăm să ne anunțați telefonic sau pe WhatsApp cât mai devreme dacă doriți modificarea orei.\n\n3. Tarife și igienă\nToate procedurile respectă protocolul complet de sterilizare la autoclav medical.",
+      privacy_title: "Politica de Confidențialitate",
+      privacy_body: "Colectăm datele de contact exclusiv pentru organizarea programărilor la Kamelia Nail Studio. Datele nu sunt vândute către terți.",
     },
     ru: {
       page_title_home: "Kamelia Nail Studio — Маникюр, наращивание и педикюр в Кишинёве",
       page_title_review: "Оставить отзыв — Kamelia Nail Studio",
       nav_about: "О нас",
       nav_services: "Услуги",
-      nav_gallery: "Работы",
+      nav_gallery: "Портфолио",
       nav_team: "Команда",
       nav_booking: "Запись",
       nav_reviews: "Отзывы",
@@ -398,6 +404,12 @@
       faq_eyebrow: "Частые вопросы",
       faq_title: "Полезная информация перед визитом",
       faq_subtitle: "Ответы на частые вопросы о записи, адресе и процедурах Kamelia Nail Studio.",
+      footer_terms: "Условия использования",
+      footer_privacy: "Политика конфиденциальности",
+      terms_title: "Условия использования",
+      terms_body: "1. Онлайн-запись ведётся по времени Кишинёва (Europe/Chisinau).\n\n2. При изменении планов просим заранее сообщить по телефону или в WhatsApp.\n\n3. Все инструменты стерилизуются в медицинском автоклаве класса B.",
+      privacy_title: "Политика конфиденциальности",
+      privacy_body: "Мы используем указанные контактные данные исключительно для записи в студию Kamelia Nail Studio и не передаём их третьим лицам.",
     },
     en: {
       page_title_home: "Kamelia Nail Studio — Manicure, Extensions & Pedicure in Chișinău",
@@ -595,7 +607,19 @@
       faq_eyebrow: "Frequently Asked",
       faq_title: "Everything to know before your visit",
       faq_subtitle: "Clear answers regarding booking, location, and treatments at Kamelia Nail Studio.",
+      footer_terms: "Terms & Conditions",
+      footer_privacy: "Privacy Policy",
+      terms_title: "Terms & Conditions",
+      terms_body: "1. Online bookings operate in Europe/Chisinau time.\n\n2. Please inform us by phone or WhatsApp ahead of time if you need to reschedule.\n\n3. All treatments follow strict medical Class B autoclave sterilization.",
+      privacy_title: "Privacy Policy",
+      privacy_body: "We collect contact information strictly to manage appointments at Kamelia Nail Studio and never sell guest data to third parties.",
     },
+  };
+
+  var INLINE_FLAGS = {
+    ro: '<svg viewBox="0 0 24 24" class="w-full h-full block" aria-hidden="true"><rect width="8" height="24" x="0" y="0" fill="#002B7F"/><rect width="8" height="24" x="8" y="0" fill="#FCD116"/><rect width="8" height="24" x="16" y="0" fill="#CE1126"/></svg>',
+    ru: '<svg viewBox="0 0 24 24" class="w-full h-full block" aria-hidden="true"><rect width="24" height="8" x="0" y="0" fill="#FFFFFF"/><rect width="24" height="8" x="0" y="8" fill="#0039A6"/><rect width="24" height="8" x="0" y="16" fill="#D52B1E"/></svg>',
+    en: '<svg viewBox="0 0 24 24" class="w-full h-full block" aria-hidden="true"><rect width="24" height="24" fill="#012169"/><path d="M0 0L24 24M24 0L0 24" stroke="#FFFFFF" stroke-width="4.2"/><path d="M0 0L24 24M24 0L0 24" stroke="#C8102E" stroke-width="2.1"/><path d="M12 0V24M0 12H24" stroke="#FFFFFF" stroke-width="6"/><path d="M12 0V24M0 12H24" stroke="#C8102E" stroke-width="3.6"/></svg>',
   };
 
   var LANG_COLORS = {
@@ -661,6 +685,15 @@
       el.textContent = active.toUpperCase();
     });
 
+    document.querySelectorAll("[data-lang-flag]").forEach(function (el) {
+      el.innerHTML = (window.KameliaUtils && window.KameliaUtils.getFlagSvg) ? window.KameliaUtils.getFlagSvg(active) : (INLINE_FLAGS[active] || INLINE_FLAGS.ro);
+    });
+
+    document.querySelectorAll("[data-flag-icon]").forEach(function (el) {
+      var code = el.getAttribute("data-flag-icon") || "ro";
+      el.innerHTML = (window.KameliaUtils && window.KameliaUtils.getFlagSvg) ? window.KameliaUtils.getFlagSvg(code) : (INLINE_FLAGS[code] || INLINE_FLAGS.ro);
+    });
+
     document.querySelectorAll("[data-lang-pill]").forEach(function (el) {
       el.style.backgroundColor = LANG_COLORS[active] || LANG_COLORS.ro;
     });
@@ -669,9 +702,9 @@
       var opt = btn.getAttribute("data-lang-option");
       var isCurrent = opt === active;
       btn.setAttribute("aria-selected", isCurrent ? "true" : "false");
-      btn.classList.toggle("bg-[#F5F1EB]", isCurrent);
+      btn.classList.toggle("bg-[#F7F4EE]", isCurrent);
       btn.classList.toggle("font-semibold", isCurrent);
-      btn.classList.toggle("text-[#12B896]", isCurrent);
+      btn.classList.toggle("text-[#244B3B]", isCurrent);
     });
   }
 

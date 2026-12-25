@@ -10,29 +10,29 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/style.css?v=5">
   <style>
     .adm-card {
       background: #FFFFFF;
-      border: 1px solid rgba(216, 197, 181, 0.7);
+      border: 1px solid #E8E0D4;
       border-radius: 20px;
-      box-shadow: 0 10px 30px -18px rgba(35, 38, 42, 0.16);
+      box-shadow: 0 10px 30px -18px rgba(40, 40, 36, 0.14);
     }
     .adm-input {
       width: 100%;
       padding: 0.625rem 0.875rem;
       border-radius: 12px;
-      background-color: #FAF8F4;
-      border: 1px solid rgba(216, 197, 181, 0.75);
+      background-color: #FCFBF8;
+      border: 1px solid #E8E0D4;
       font-size: 13px;
-      color: #23262A;
+      color: #282824;
       transition: all 0.15s ease;
     }
     .adm-input:focus {
       outline: none;
       background-color: #FFFFFF;
-      border-color: #12B896;
-      box-shadow: 0 0 0 3px rgba(18, 184, 150, 0.12);
+      border-color: #244B3B;
+      box-shadow: 0 0 0 3px rgba(36, 75, 59, 0.12);
     }
     .adm-label {
       display: block;
@@ -40,12 +40,12 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.12em;
-      color: rgba(52, 56, 61, 0.68);
+      color: #5A5952;
       margin-bottom: 0.35rem;
     }
   </style>
 </head>
-<body class="min-h-screen bg-[#F5F1EB] text-[#34383D] antialiased">
+<body class="min-h-screen bg-[#F7F4EE] text-[#282824] antialiased">
 
   <!-- Toast Banner -->
   <div id="toast" class="hidden fixed bottom-5 right-5 z-[90] max-w-sm px-4 py-3 rounded-2xl text-[13px] font-semibold shadow-xl text-white"></div>
@@ -54,21 +54,21 @@
   <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
     <div class="w-full max-w-md adm-card p-7 sm:p-9 space-y-6">
       <div class="text-center space-y-2">
-        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#FAF8F4] border border-[#D8C5B5]">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#FCFBF8] border border-[#E8E0D4]">
           <img src="/assets/brand-mark.svg" alt="Kamelia" class="w-9 h-9">
         </div>
-        <h1 class="font-editorial text-[32px] font-bold text-[#23262A] leading-tight">Kamelia Admin</h1>
-        <p class="text-[13px] text-[#34383D]/75">Acces securizat exclusiv proprietar (OWNER)</p>
-        <p id="authOwnerHint" class="hidden text-[11px] font-semibold text-[#0D967A] bg-[#E8F8F4] inline-block px-3 py-1 rounded-full"></p>
+        <h1 class="font-editorial text-[32px] font-bold text-[#282824] leading-tight">Kamelia Admin</h1>
+        <p class="text-[13px] text-[#282824]/75">Acces securizat exclusiv proprietar (OWNER)</p>
+        <p id="authOwnerHint" class="hidden text-[11px] font-semibold text-[#244B3B] bg-[#ECF2EF] inline-block px-3 py-1 rounded-full"></p>
       </div>
 
       <!-- Alert for initial setup / Zero Trust account switch -->
-      <div id="authZeroTrustNotice" class="hidden rounded-2xl bg-[#FAF8F4] border border-[#D8C5B5] p-4 text-[12px] text-[#34383D]/85 space-y-2.5">
-        <p class="font-semibold text-[#23262A]">Autentificare rapidă prin Cloudflare Zero Trust Access</p>
+      <div id="authZeroTrustNotice" class="hidden rounded-2xl bg-[#FCFBF8] border border-[#E8E0D4] p-4 text-[12px] text-[#282824]/85 space-y-2.5">
+        <p class="font-semibold text-[#282824]">Autentificare rapidă prin Cloudflare Zero Trust Access</p>
         <p id="authZtDesc">Autentifică-te prin Cloudflare Zero Trust cu contul OWNER pentru acces imediat sau pentru configurarea parolei locale.</p>
         <div class="flex flex-wrap gap-2 pt-0.5">
-          <a href="/admin/" class="inline-block px-4 py-2 rounded-full bg-[#23262A] text-white text-[12px] font-semibold">Reîncarcă sesiunea</a>
-          <a id="zeroTrustSwitchBtn" href="#" class="hidden inline-block px-4 py-2 rounded-full border border-[#D8C5B5] bg-white text-[#34383D] text-[12px] font-semibold hover:border-[#12B896]">Schimbă contul Zero Trust</a>
+          <a href="/admin/" class="inline-block px-4 py-2 rounded-full bg-[#282824] text-white text-[12px] font-semibold">Reîncarcă sesiunea</a>
+          <a id="zeroTrustSwitchBtn" href="#" class="hidden inline-block px-4 py-2 rounded-full border border-[#E8E0D4] bg-white text-[#282824] text-[12px] font-semibold hover:border-[#244B3B]">Schimbă contul Zero Trust</a>
         </div>
       </div>
 
@@ -87,36 +87,36 @@
           <input id="loginTotp" type="text" inputmode="numeric" maxlength="8" placeholder="000000" class="adm-input tabular-nums tracking-widest">
         </div>
         <p id="loginError" class="hidden text-[12px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2"></p>
-        <button id="loginSubmitBtn" type="submit" class="w-full py-3 rounded-full bg-[#12B896] hover:bg-[#0D967A] text-white text-[14px] font-semibold transition shadow-sm">
+        <button id="loginSubmitBtn" type="submit" class="w-full py-3 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[14px] font-semibold transition shadow-sm">
           Intră în panou
         </button>
         <div class="flex items-center justify-between text-[12px] pt-1">
-          <a href="/" class="text-[#34383D]/65 hover:text-[#0D967A]">&larr; Înapoi la site</a>
-          <button id="showResetRequestBtn" type="button" class="text-[#0D967A] font-semibold hover:underline">Am uitat parola</button>
+          <a href="/" class="text-[#282824]/65 hover:text-[#244B3B]">&larr; Înapoi la site</a>
+          <button id="showResetRequestBtn" type="button" class="text-[#244B3B] font-semibold hover:underline">Am uitat parola</button>
         </div>
       </form>
 
       <!-- Request Reset Form -->
       <form id="resetRequestForm" class="hidden space-y-4">
-        <p class="text-[12px] text-[#34383D]/75">Introdu adresa email OWNER pentru trimiterea linkului de resetare.</p>
+        <p class="text-[12px] text-[#282824]/75">Introdu adresa email OWNER pentru trimiterea linkului de resetare.</p>
         <div>
           <label for="resetReqEmail" class="adm-label">Email OWNER</label>
           <input id="resetReqEmail" type="email" required placeholder="email@exemplu.md" class="adm-input">
         </div>
         <p id="resetReqStatus" class="hidden text-[12px] font-semibold rounded-xl px-3.5 py-2"></p>
-        <button id="resetReqBtn" type="submit" class="w-full py-3 rounded-full bg-[#23262A] text-white text-[13px] font-semibold">Trimite link de resetare</button>
-        <button id="backToLoginBtn" type="button" class="w-full text-[12px] font-semibold text-[#34383D]/70 hover:text-[#23262A]">Înapoi la autentificare</button>
+        <button id="resetReqBtn" type="submit" class="w-full py-3 rounded-full bg-[#282824] text-white text-[13px] font-semibold">Trimite link de resetare</button>
+        <button id="backToLoginBtn" type="button" class="w-full text-[12px] font-semibold text-[#282824]/70 hover:text-[#282824]">Înapoi la autentificare</button>
       </form>
 
       <!-- Confirm Reset Token Form -->
       <form id="resetConfirmForm" class="hidden space-y-4">
-        <p class="text-[12px] font-semibold text-[#0D967A]">Setează o parolă nouă pentru contul OWNER</p>
+        <p class="text-[12px] font-semibold text-[#244B3B]">Setează o parolă nouă pentru contul OWNER</p>
         <div>
           <label for="resetNewPwd" class="adm-label">Parolă nouă (min. 8 caractere)</label>
           <input id="resetNewPwd" type="password" required minlength="8" class="adm-input">
         </div>
         <p id="resetConfirmStatus" class="hidden text-[12px] font-semibold rounded-xl px-3.5 py-2"></p>
-        <button id="resetConfirmBtn" type="submit" class="w-full py-3 rounded-full bg-[#12B896] text-white text-[13px] font-semibold">Salvează parola nouă</button>
+        <button id="resetConfirmBtn" type="submit" class="w-full py-3 rounded-full bg-[#244B3B] text-white text-[13px] font-semibold">Salvează parola nouă</button>
       </form>
     </div>
   </div>
@@ -124,30 +124,30 @@
   <!-- AUTHENTICATED OWNER CONSOLE -->
   <div id="adminShell" class="hidden min-h-screen flex flex-col">
     <!-- Top Sticky Bar -->
-    <header class="sticky top-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#D8C5B5]/65">
+    <header class="sticky top-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#E8E0D4]/65">
       <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <button id="mobileSidebarBtn" type="button" aria-label="Meniu Admin" class="lg:hidden w-9 h-9 rounded-full border border-[#D8C5B5] flex items-center justify-center text-[#23262A]">
+          <button id="mobileSidebarBtn" type="button" aria-label="Meniu Admin" class="lg:hidden w-9 h-9 rounded-full border border-[#E8E0D4] flex items-center justify-center text-[#282824]">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
           </button>
           <a href="/" class="flex items-center gap-2.5 min-w-0">
             <img src="/assets/brand-mark.svg" alt="Kamelia" class="w-8 h-8 rounded-lg shrink-0">
             <div class="truncate">
-              <div class="font-editorial text-[21px] font-bold tracking-[0.06em] text-[#23262A] leading-none">KAMELIA</div>
-              <div class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#0D967A]">OWNER Management</div>
+              <div class="font-editorial text-[21px] font-bold tracking-[0.06em] text-[#282824] leading-none">KAMELIA</div>
+              <div class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#244B3B]">OWNER Management</div>
             </div>
           </a>
         </div>
 
         <div class="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
-          <div id="adminChisinauClock" class="hidden sm:flex flex-col items-end leading-tight text-right pr-3 border-r border-[#D8C5B5]/70" aria-label="Ora Chișinău">
-            <span data-clock-city class="text-[9px] font-bold uppercase tracking-[0.18em] text-[#8E7B68]">CHIȘINĂU</span>
-            <span data-clock-time class="text-[13px] font-bold tabular-nums text-[#23262A]">--:--:--</span>
-            <span data-clock-date class="text-[10px] text-[#34383D]/65"></span>
+          <div id="adminChisinauClock" class="hidden sm:flex flex-col items-end leading-tight text-right pr-3 border-r border-[#E8E0D4]" aria-label="Ora Chișinău">
+            <span data-clock-city class="text-[9px] font-bold uppercase tracking-[0.18em] text-[#B69A69]">CHIȘINĂU</span>
+            <span data-clock-time class="text-[13px] font-bold tabular-nums text-[#282824]"></span>
+            <span data-clock-date class="text-[10px] text-[#5A5952]"></span>
           </div>
-          <span id="ownerBadgeText" class="hidden md:inline-block px-3 py-1 rounded-full bg-[#FAF8F4] border border-[#D8C5B5]/70 text-[11px] font-semibold text-[#23262A]">OWNER</span>
-          <a href="/" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full border border-[#D8C5B5] hover:border-[#12B896] text-[12px] font-semibold text-[#34383D] bg-white">Site ↗</a>
-          <button id="adminLogoutBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-[#23262A] hover:bg-rose-700 text-white text-[12px] font-semibold transition">Ieșire</button>
+          <span id="ownerBadgeText" class="hidden md:inline-block px-3 py-1 rounded-full bg-[#FCFBF8] border border-[#E8E0D4] text-[11px] font-semibold text-[#282824]">OWNER</span>
+          <a href="/" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full border border-[#E8E0D4] hover:border-[#244B3B] text-[12px] font-semibold text-[#282824] bg-white">Site ↗</a>
+          <button id="adminLogoutBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-[#282824] hover:bg-rose-700 text-white text-[12px] font-semibold transition">Ieșire</button>
         </div>
       </div>
     </header>
@@ -155,20 +155,25 @@
     <!-- Main 2-Column App Frame -->
     <div class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-5 lg:py-7 grid lg:grid-cols-12 gap-6 items-start">
 
-      <!-- Sidebar Navigation (11 Modules) -->
+      <!-- Sidebar Navigation (12 Modules + Quick SaaS Actions) -->
       <aside id="adminSidebar" class="hidden lg:block lg:col-span-3 xl:col-span-2 sticky top-20 z-30">
         <nav class="adm-card p-2.5 space-y-1" aria-label="Module administrare">
           <button type="button" data-tab="dashboard" class="admin-nav w-full text-left px-3.5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between transition"><span>1. Dashboard</span></button>
           <button type="button" data-tab="bookings" class="admin-nav w-full text-left px-3.5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between transition"><span>2. Programări</span><span id="badgePendingBk" class="hidden px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">0</span></button>
-          <button type="button" data-tab="staff" class="admin-nav w-full text-left px-3.5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between transition"><span>3. Angajați</span></button>
-          <button type="button" data-tab="services" class="admin-nav w-full text-left px-3.5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between transition"><span>4. Servicii</span></button>
-          <button type="button" data-tab="works" class="admin-nav w-full text-left px-3.5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between transition"><span>5. Lucrări / Galerie</span></button>
-          <button type="button" data-tab="reviews" class="admin-nav w-full text-left px-3.5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between transition"><span>6. Recenzii</span><span id="badgePendingRev" class="hidden px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">0</span></button>
-          <button type="button" data-tab="promos" class="admin-nav w-full text-left px-3.5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between transition"><span>7. Promoții</span></button>
-          <button type="button" data-tab="translations" class="admin-nav w-full text-left px-3.5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between transition"><span>8. Traduceri &amp; FAQ</span></button>
-          <button type="button" data-tab="settings" class="admin-nav w-full text-left px-3.5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between transition"><span>9. Setări salon</span></button>
-          <button type="button" data-tab="security" class="admin-nav w-full text-left px-3.5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between transition"><span>10. Securitate OWNER</span></button>
-          <button type="button" data-tab="audit" class="admin-nav w-full text-left px-3.5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between transition"><span>11. Istoric modificări</span></button>
+          <button type="button" data-tab="clients" class="admin-nav w-full text-left px-3.5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between transition"><span>3. Clienți</span></button>
+          <button type="button" data-tab="staff" class="admin-nav w-full text-left px-3.5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between transition"><span>4. Angajați</span></button>
+          <button type="button" data-tab="services" class="admin-nav w-full text-left px-3.5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between transition"><span>5. Servicii</span></button>
+          <button type="button" data-tab="works" class="admin-nav w-full text-left px-3.5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between transition"><span>6. Lucrări / Galerie</span></button>
+          <button type="button" data-tab="reviews" class="admin-nav w-full text-left px-3.5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between transition"><span>7. Recenzii</span><span id="badgePendingRev" class="hidden px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">0</span></button>
+          <button type="button" data-tab="promos" class="admin-nav w-full text-left px-3.5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between transition"><span>8. Promoții</span></button>
+          <button type="button" data-tab="translations" class="admin-nav w-full text-left px-3.5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between transition"><span>9. Traduceri &amp; Pagini</span></button>
+          <button type="button" data-tab="settings" class="admin-nav w-full text-left px-3.5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between transition"><span>10. Setări salon</span></button>
+          <button type="button" data-tab="security" class="admin-nav w-full text-left px-3.5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between transition"><span>11. Securitate OWNER</span></button>
+          <button type="button" data-tab="audit" class="admin-nav w-full text-left px-3.5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between transition"><span>12. Istoric modificări</span></button>
+          <div class="pt-3 mt-2 border-t border-[#E8E0D4] space-y-2 px-1 pb-1">
+            <button id="sidebarQuickBookingBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-[#244B3B] hover:bg-[#19372B] text-white text-[12px] font-semibold transition text-center">+ Programare nouă</button>
+            <button id="sidebarQuickStaffBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-[#282824] hover:opacity-90 text-white text-[12px] font-semibold transition text-center">+ Adaugă specialist</button>
+          </div>
         </nav>
       </aside>
 
@@ -182,36 +187,69 @@
         <section id="panel-dashboard" class="tab-panel space-y-5">
           <div class="adm-card p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 class="font-editorial text-[28px] font-bold text-[#23262A]">Dashboard Salon</h2>
-              <p class="text-[12px] text-[#34383D]/70">Statistici reale calculate exclusiv în fusul orar Europe/Chisinau</p>
+              <h2 class="font-editorial text-[28px] font-bold text-[#282824]">Dashboard Salon</h2>
+              <p class="text-[12px] text-[#5A5952]">Statistici reale calculate exclusiv în fusul orar Europe/Chisinau</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" data-dash-period="today" class="dash-period-btn px-3.5 py-1.5 rounded-full text-[12px] font-semibold border border-[#D8C5B5] bg-white">Astăzi</button>
-              <button type="button" data-dash-period="week" class="dash-period-btn px-3.5 py-1.5 rounded-full text-[12px] font-semibold border border-[#D8C5B5] bg-white">Săptămâna</button>
-              <button type="button" data-dash-period="month" class="dash-period-btn px-3.5 py-1.5 rounded-full text-[12px] font-semibold bg-[#23262A] text-white">Luna curentă</button>
-              <button type="button" data-dash-period="all" class="dash-period-btn px-3.5 py-1.5 rounded-full text-[12px] font-semibold border border-[#D8C5B5] bg-white">Tot istoricul</button>
+              <button type="button" data-dash-period="today" class="dash-period-btn px-3.5 py-1.5 rounded-full text-[12px] font-semibold border border-[#E8E0D4] bg-white">Astăzi</button>
+              <button type="button" data-dash-period="week" class="dash-period-btn px-3.5 py-1.5 rounded-full text-[12px] font-semibold border border-[#E8E0D4] bg-white">Săptămâna</button>
+              <button type="button" data-dash-period="month" class="dash-period-btn px-3.5 py-1.5 rounded-full text-[12px] font-semibold bg-[#244B3B] text-white">Luna curentă</button>
+              <button type="button" data-dash-period="all" class="dash-period-btn px-3.5 py-1.5 rounded-full text-[12px] font-semibold border border-[#E8E0D4] bg-white">Tot istoricul</button>
               <input id="dashFrom" type="date" class="adm-input !w-auto !py-1.5 !text-[12px]">
               <input id="dashTo" type="date" class="adm-input !w-auto !py-1.5 !text-[12px]">
-              <button id="dashCustomApplyBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-[#12B896] text-white text-[12px] font-semibold">Aplică</button>
+              <button id="dashCustomApplyBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-[#244B3B] text-white text-[12px] font-semibold">Aplică</button>
             </div>
           </div>
 
-          <div id="dashKpis" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3.5"></div>
+          <div id="dashHeroCards" class="grid grid-cols-2 xl:grid-cols-4 gap-3.5"></div>
+          <div id="dashKpis" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3"></div>
 
-          <div class="grid lg:grid-cols-12 gap-5">
-            <div class="lg:col-span-6 adm-card p-5 space-y-3">
-              <h3 class="font-editorial text-[22px] font-bold text-[#23262A]">Servicii solicitate</h3>
-              <div id="dashTopServices" class="space-y-2 text-[13px]"></div>
-            </div>
-            <div class="lg:col-span-6 adm-card p-5 space-y-3">
-              <h3 class="font-editorial text-[22px] font-bold text-[#23262A]">Activitate specialiști</h3>
-              <div id="dashStaffActivity" class="space-y-2 text-[13px]"></div>
-            </div>
-          </div>
+          <!-- SaaS Layout: Day Schedule + Top Analytics on Left | Upcoming + Mini Calendar on Right -->
+          <div class="grid lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-8 space-y-5 min-w-0">
+              <!-- Visual Day Schedule Timeline by Specialist -->
+              <div class="adm-card p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 class="font-editorial text-[22px] font-bold text-[#282824]">Program pe Specialiști</h3>
+                    <p class="text-[11px] text-[#5A5952]">Vizualizare zilnică Europe/Chisinau · Click pe o programare pentru editare</p>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button id="dashSchedPrev" type="button" class="px-2.5 py-1 rounded-lg border border-[#E8E0D4] bg-white text-xs font-bold">&lsaquo;</button>
+                    <button id="dashSchedToday" type="button" class="px-3 py-1 rounded-lg bg-[#FCFBF8] border border-[#E8E0D4] text-[11px] font-bold text-[#244B3B]">Azi</button>
+                    <span id="dashSchedDateLabel" class="px-2 text-[12px] font-bold text-[#282824] tabular-nums"></span>
+                    <button id="dashSchedNext" type="button" class="px-2.5 py-1 rounded-lg border border-[#E8E0D4] bg-white text-xs font-bold">&rsaquo;</button>
+                  </div>
+                </div>
+                <div id="dashDayScheduleGrid" class="overflow-x-auto"></div>
+              </div>
 
-          <div class="adm-card p-5 space-y-3">
-            <h3 class="font-editorial text-[22px] font-bold text-[#23262A]">Statistici financiare reale</h3>
-            <div id="dashFinancials" class="text-[13px]"></div>
+              <div class="grid md:grid-cols-2 gap-5">
+                <div class="adm-card p-5 space-y-3">
+                  <h3 class="font-editorial text-[22px] font-bold text-[#282824]">Servicii solicitate</h3>
+                  <div id="dashTopServices" class="space-y-2 text-[13px]"></div>
+                </div>
+                <div class="adm-card p-5 space-y-3">
+                  <h3 class="font-editorial text-[22px] font-bold text-[#282824]">Activitate specialiști</h3>
+                  <div id="dashStaffActivity" class="space-y-2 text-[13px]"></div>
+                </div>
+              </div>
+
+              <div class="adm-card p-5 space-y-3">
+                <h3 class="font-editorial text-[22px] font-bold text-[#282824]">Statistici financiare reale</h3>
+                <div id="dashFinancials" class="text-[13px]"></div>
+              </div>
+            </div>
+
+            <!-- Right Rail: Upcoming Appointments + Clickable 7-day Strip -->
+            <div class="lg:col-span-4 adm-card p-5 space-y-4 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-editorial text-[22px] font-bold text-[#282824]">Programări viitoare</h3>
+                <button id="dashQuickAddBkBtn" type="button" class="px-3 py-1 rounded-full bg-[#244B3B] text-white text-[11px] font-semibold">+ Adaugă</button>
+              </div>
+              <div id="dashMiniCal" class="grid grid-cols-7 gap-1 pb-2 border-b border-[#E8E0D4]"></div>
+              <div id="dashUpcomingList" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-0.5"></div>
+            </div>
           </div>
         </section>
 
@@ -220,25 +258,25 @@
           <div class="adm-card p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 class="font-editorial text-[28px] font-bold text-[#23262A]">Programări &amp; Calendar</h2>
-                <p class="text-[12px] text-[#34383D]/70">Fus orar Europe/Chisinau • Verificare automată suprapuneri</p>
+                <h2 class="font-editorial text-[28px] font-bold text-[#282824]">Programări &amp; Calendar</h2>
+                <p class="text-[12px] text-[#282824]/70">Fus orar Europe/Chisinau • Verificare automată suprapuneri</p>
               </div>
-              <button id="openManualBookingBtn" type="button" class="px-5 py-2.5 rounded-full bg-[#12B896] hover:bg-[#0D967A] text-white text-[13px] font-semibold shadow-sm">+ Programare manuală</button>
+              <button id="openManualBookingBtn" type="button" class="px-5 py-2.5 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[13px] font-semibold shadow-sm">+ Programare manuală</button>
             </div>
 
             <!-- View Modes & Filters -->
-            <div class="grid sm:grid-cols-2 lg:grid-cols-12 gap-2.5 pt-2 border-t border-[#D8C5B5]/45 items-center">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-12 gap-2.5 pt-2 border-t border-[#E8E0D4]/45 items-center">
               <div class="lg:col-span-4 flex flex-wrap gap-1.5">
-                <button type="button" data-bk-view="day" class="bk-view-btn px-3 py-1.5 rounded-full text-[12px] font-semibold bg-[#23262A] text-white">Zilnic</button>
-                <button type="button" data-bk-view="week" class="bk-view-btn px-3 py-1.5 rounded-full text-[12px] font-semibold bg-[#FAF8F4] border border-[#D8C5B5]">Săptămânal</button>
-                <button type="button" data-bk-view="month" class="bk-view-btn px-3 py-1.5 rounded-full text-[12px] font-semibold bg-[#FAF8F4] border border-[#D8C5B5]">Lunar</button>
-                <button type="button" data-bk-view="list" class="bk-view-btn px-3 py-1.5 rounded-full text-[12px] font-semibold bg-[#FAF8F4] border border-[#D8C5B5]">Listă</button>
+                <button type="button" data-bk-view="day" class="bk-view-btn px-3 py-1.5 rounded-full text-[12px] font-semibold bg-[#282824] text-white">Zilnic</button>
+                <button type="button" data-bk-view="week" class="bk-view-btn px-3 py-1.5 rounded-full text-[12px] font-semibold bg-[#FCFBF8] border border-[#E8E0D4]">Săptămânal</button>
+                <button type="button" data-bk-view="month" class="bk-view-btn px-3 py-1.5 rounded-full text-[12px] font-semibold bg-[#FCFBF8] border border-[#E8E0D4]">Lunar</button>
+                <button type="button" data-bk-view="list" class="bk-view-btn px-3 py-1.5 rounded-full text-[12px] font-semibold bg-[#FCFBF8] border border-[#E8E0D4]">Listă</button>
               </div>
 
               <div class="lg:col-span-3 flex items-center gap-1.5">
-                <button id="bkCalPrev" type="button" class="px-2.5 py-1.5 rounded-xl border border-[#D8C5B5] bg-white font-bold text-sm">&lsaquo;</button>
+                <button id="bkCalPrev" type="button" class="px-2.5 py-1.5 rounded-xl border border-[#E8E0D4] bg-white font-bold text-sm">&lsaquo;</button>
                 <input id="bkAnchorDate" type="date" class="adm-input !py-1.5">
-                <button id="bkCalNext" type="button" class="px-2.5 py-1.5 rounded-xl border border-[#D8C5B5] bg-white font-bold text-sm">&rsaquo;</button>
+                <button id="bkCalNext" type="button" class="px-2.5 py-1.5 rounded-xl border border-[#E8E0D4] bg-white font-bold text-sm">&rsaquo;</button>
               </div>
 
               <div class="lg:col-span-5 grid grid-cols-3 gap-2">
@@ -258,7 +296,7 @@
             <!-- Status Legend -->
             <div class="flex flex-wrap gap-3 text-[11px] font-semibold pt-1">
               <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>În așteptare</span>
-              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#12B896]"></span>Confirmată</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#244B3B]"></span>Confirmată</span>
               <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-700"></span>Finalizată</span>
               <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>Anulată</span>
               <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-stone-400"></span>Neprezentare</span>
@@ -268,38 +306,60 @@
           <div id="bookingsViewContainer" class="adm-card p-4 sm:p-6 min-h-[360px]"></div>
         </section>
 
+        <!-- 3. CLIENȚI & ISTORIC VIZITE -->
+        <section id="panel-clients" class="tab-panel hidden space-y-5">
+          <div class="adm-card p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="font-editorial text-[28px] font-bold text-[#282824]">Bază de Date Clienți</h2>
+              <p class="text-[12px] text-[#5A5952]">Date reale de contact, număr de vizite și istoric complet al programărilor</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <input id="clientsSearchQ" type="search" placeholder="Caută după nume, telefon sau email..." class="adm-input !w-64 sm:!w-72">
+              <span id="clientsCountPill" class="px-3.5 py-2 rounded-full bg-[#ECF2EF] text-[#244B3B] text-[12px] font-bold tabular-nums">0 clienți</span>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-12 gap-5 items-start">
+            <div id="clientsList" class="lg:col-span-7 space-y-2.5 min-w-0"></div>
+            <div id="clientHistoryBox" class="lg:col-span-5 adm-card p-5 space-y-3 min-w-0">
+              <h3 class="font-editorial text-[22px] font-bold text-[#282824]">Istoric clientă</h3>
+              <p class="text-[13px] text-[#5A5952]">Selectează o clientă din listă pentru a vedea toate programările și plățile reale.</p>
+            </div>
+          </div>
+        </section>
+
         <!-- 3. ANGAJAȚI (MANAGEMENT COMPLET) -->
         <section id="panel-staff" class="tab-panel hidden space-y-6">
           <div class="adm-card p-5 sm:p-6 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="font-editorial text-[28px] font-bold text-[#23262A]">Echipa &amp; Management Angajați</h2>
-              <p class="text-[12px] text-[#34383D]/70">Profile, fotografii decupate WebP, servicii atribuite, program pe zile, pauze și concedii (fără conturi admin pentru angajați).</p>
+              <h2 class="font-editorial text-[28px] font-bold text-[#282824]">Echipa &amp; Management Angajați</h2>
+              <p class="text-[12px] text-[#282824]/70">Profile, fotografii decupate WebP, servicii atribuite, program pe zile, pauze și concedii (fără conturi admin pentru angajați).</p>
             </div>
-            <button id="staffNewBtn" type="button" class="px-5 py-2.5 rounded-full bg-[#12B896] text-white text-[13px] font-semibold">+ Adaugă specialist</button>
+            <button id="staffNewBtn" type="button" class="px-5 py-2.5 rounded-full bg-[#244B3B] text-white text-[13px] font-semibold">+ Adaugă specialist</button>
           </div>
 
           <!-- Staff Editor Card -->
           <form id="staffForm" class="adm-card p-5 sm:p-6 space-y-6">
-            <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#D8C5B5]/50">
-              <h3 id="staffFormTitle" class="font-editorial text-[24px] font-bold text-[#23262A]">Adaugă specialist nou</h3>
-              <button id="staffResetBtn" type="button" class="text-[12px] font-semibold text-[#34383D]/70 hover:text-[#23262A]">Anulează / Resetează</button>
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#E8E0D4]/50">
+              <h3 id="staffFormTitle" class="font-editorial text-[24px] font-bold text-[#282824]">Adaugă specialist nou</h3>
+              <button id="staffResetBtn" type="button" class="text-[12px] font-semibold text-[#282824]/70 hover:text-[#282824]">Anulează / Resetează</button>
             </div>
             <input type="hidden" id="stId">
 
             <div class="grid md:grid-cols-12 gap-6 items-start">
               <!-- Portrait + Interactive Crop Trigger -->
-              <div class="md:col-span-4 space-y-3 bg-[#FAF8F4] rounded-2xl p-4 border border-[#D8C5B5]/60 text-center">
-                <div class="w-28 h-28 mx-auto rounded-full overflow-hidden border-2 border-[#D8C5B5] bg-white flex items-center justify-center">
+              <div class="md:col-span-4 space-y-3 bg-[#FCFBF8] rounded-2xl p-4 border border-[#E8E0D4]/60 text-center">
+                <div class="w-28 h-28 mx-auto rounded-full overflow-hidden border-2 border-[#E8E0D4] bg-white flex items-center justify-center">
                   <img id="stPhotoPreview" src="/assets/brand-mark.svg" alt="Preview" class="w-full h-full object-cover">
                 </div>
                 <div class="flex flex-wrap justify-center gap-2">
-                  <label class="cursor-pointer px-3.5 py-2 rounded-full bg-[#23262A] text-white text-[12px] font-semibold">
+                  <label class="cursor-pointer px-3.5 py-2 rounded-full bg-[#282824] text-white text-[12px] font-semibold">
                     Încarcă &amp; decupează
                     <input id="stPhotoFileInput" type="file" accept="image/*" class="hidden">
                   </label>
                   <button id="stRemovePhotoBtn" type="button" class="hidden px-3.5 py-2 rounded-full border border-rose-300 text-rose-700 text-[12px] font-semibold">Șterge poza</button>
                 </div>
-                <p id="stPhotoMeta" class="text-[11px] text-[#34383D]/60">Imagine optimizată automat WebP</p>
+                <p id="stPhotoMeta" class="text-[11px] text-[#282824]/60">Imagine optimizată automat WebP</p>
               </div>
 
               <!-- Identity Fields -->
@@ -320,8 +380,8 @@
                 </div>
                 <div><label class="adm-label">Ani experiență</label><input id="stExpYears" type="number" min="0" max="60" value="0" class="adm-input"></div>
                 <div class="sm:col-span-2 flex items-center gap-2.5 pt-1">
-                  <input id="stShowOnSite" type="checkbox" checked class="w-4 h-4 accent-[#12B896]">
-                  <label for="stShowOnSite" class="text-[13px] font-semibold text-[#23262A]">Vizibil pe site-ul public (Echipă &amp; Programări)</label>
+                  <input id="stShowOnSite" type="checkbox" checked class="w-4 h-4 accent-[#244B3B]">
+                  <label for="stShowOnSite" class="text-[13px] font-semibold text-[#282824]">Vizibil pe site-ul public (Echipă &amp; Programări)</label>
                 </div>
               </div>
             </div>
@@ -349,21 +409,21 @@
             </div>
 
             <!-- Absences / Days Off (visible when editing existing staff) -->
-            <div id="stAbsencesSection" class="hidden pt-4 border-t border-[#D8C5B5]/50 space-y-3">
+            <div id="stAbsencesSection" class="hidden pt-4 border-t border-[#E8E0D4]/50 space-y-3">
               <label class="adm-label">Zile libere, concedii &amp; indisponibilități</label>
               <div id="stAbsencesList" class="space-y-2"></div>
-              <div class="grid sm:grid-cols-12 gap-2 items-end bg-[#FAF8F4] p-3.5 rounded-2xl border border-[#D8C5B5]/60">
+              <div class="grid sm:grid-cols-12 gap-2 items-end bg-[#FCFBF8] p-3.5 rounded-2xl border border-[#E8E0D4]/60">
                 <div class="sm:col-span-2"><label class="adm-label">Tip</label><select id="absType" class="adm-input"><option value="day_off">Zi liberă</option><option value="vacation">Concediu</option><option value="temporary">Blocaj orar</option></select></div>
                 <div class="sm:col-span-2"><label class="adm-label">De la data</label><input id="absStartDate" type="date" class="adm-input"></div>
                 <div class="sm:col-span-2"><label class="adm-label">Până la</label><input id="absEndDate" type="date" class="adm-input"></div>
                 <div class="sm:col-span-2"><label class="adm-label">Oră start</label><input id="absStartTime" type="time" class="adm-input"></div>
                 <div class="sm:col-span-2"><label class="adm-label">Oră sfârșit</label><input id="absEndTime" type="time" class="adm-input"></div>
-                <div class="sm:col-span-2"><button id="absAddBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#23262A] text-white text-[12px] font-semibold">+ Blochează</button></div>
+                <div class="sm:col-span-2"><button id="absAddBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#282824] text-white text-[12px] font-semibold">+ Blochează</button></div>
               </div>
             </div>
 
             <div class="flex justify-end gap-3 pt-2">
-              <button id="staffSaveBtn" type="submit" class="px-7 py-3 rounded-full bg-[#12B896] hover:bg-[#0D967A] text-white text-[13px] font-semibold shadow-sm">Salvează specialistul</button>
+              <button id="staffSaveBtn" type="submit" class="px-7 py-3 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[13px] font-semibold shadow-sm">Salvează specialistul</button>
             </div>
           </form>
 
@@ -375,8 +435,8 @@
         <section id="panel-services" class="tab-panel hidden space-y-6">
           <form id="serviceForm" class="adm-card p-5 sm:p-6 space-y-4">
             <div class="flex items-center justify-between">
-              <h2 id="svcFormTitle" class="font-editorial text-[26px] font-bold text-[#23262A]">Adaugă / Editează Serviciu</h2>
-              <button id="svcResetBtn" type="button" class="text-[12px] font-semibold text-[#34383D]/70">Resetează</button>
+              <h2 id="svcFormTitle" class="font-editorial text-[26px] font-bold text-[#282824]">Adaugă / Editează Serviciu</h2>
+              <button id="svcResetBtn" type="button" class="text-[12px] font-semibold text-[#282824]/70">Resetează</button>
             </div>
             <input type="hidden" id="svcId">
             <div class="grid sm:grid-cols-4 gap-3">
@@ -399,15 +459,15 @@
                 <div id="svcStaffChecklist" class="flex flex-wrap gap-2"></div>
               </div>
               <div class="sm:col-span-4 flex items-center gap-3">
-                <img id="svcImgPreview" src="/assets/hero-manicure.svg" alt="Img" class="w-14 h-14 rounded-xl object-cover border border-[#D8C5B5] shrink-0">
+                <img id="svcImgPreview" src="/assets/hero-manicure.svg" alt="Img" class="w-14 h-14 rounded-xl object-cover border border-[#E8E0D4] shrink-0">
                 <div class="space-y-1">
-                  <label class="cursor-pointer inline-block px-3 py-1.5 rounded-full bg-[#23262A] text-white text-[11px] font-semibold">Încarcă poză<input id="svcImgInput" type="file" accept="image/*" class="hidden"></label>
+                  <label class="cursor-pointer inline-block px-3 py-1.5 rounded-full bg-[#282824] text-white text-[11px] font-semibold">Încarcă poză<input id="svcImgInput" type="file" accept="image/*" class="hidden"></label>
                   <button id="svcRemoveImgBtn" type="button" class="hidden block text-[11px] font-semibold text-rose-700">Șterge poza</button>
                 </div>
               </div>
-              <div class="sm:col-span-2 flex items-center gap-2"><input id="svcActive" type="checkbox" checked class="w-4 h-4 accent-[#12B896]"><label for="svcActive" class="text-[13px] font-semibold">Activ</label></div>
+              <div class="sm:col-span-2 flex items-center gap-2"><input id="svcActive" type="checkbox" checked class="w-4 h-4 accent-[#244B3B]"><label for="svcActive" class="text-[13px] font-semibold">Activ</label></div>
             </div>
-            <div class="flex justify-end"><button id="svcSaveBtn" type="submit" class="px-6 py-2.5 rounded-full bg-[#12B896] text-white text-[13px] font-semibold">Salvează serviciul</button></div>
+            <div class="flex justify-end"><button id="svcSaveBtn" type="submit" class="px-6 py-2.5 rounded-full bg-[#244B3B] text-white text-[13px] font-semibold">Salvează serviciul</button></div>
           </form>
 
           <div id="servicesList" class="grid md:grid-cols-2 gap-3.5"></div>
@@ -416,7 +476,7 @@
         <!-- 5. LUCRĂRI / GALERIE -->
         <section id="panel-works" class="tab-panel hidden space-y-6">
           <form id="workUploadForm" class="adm-card p-5 sm:p-6 space-y-4">
-            <h2 class="font-editorial text-[26px] font-bold text-[#23262A]">Publică lucrări noi în galerie</h2>
+            <h2 class="font-editorial text-[26px] font-bold text-[#282824]">Publică lucrări noi în galerie</h2>
             <div class="grid sm:grid-cols-4 gap-3">
               <div><label class="adm-label">Categorie</label><select id="workCat" class="adm-input"><option value="manichiura">Manichiură</option><option value="alungire">Alungire</option><option value="pedichiura">Pedichiură</option><option value="design">Design</option></select></div>
               <div><label class="adm-label">Titlu lucrare</label><input id="workTitle" class="adm-input" placeholder="ex: French milky"></div>
@@ -425,18 +485,18 @@
             </div>
             <div><label class="adm-label">Descriere scurtă</label><input id="workDesc" class="adm-input" placeholder="Detalii arhitectură / materiale..."></div>
             <div class="flex flex-wrap items-center justify-between gap-3">
-              <label class="cursor-pointer px-4 py-2.5 rounded-full bg-[#FAF8F4] border border-[#D8C5B5] text-[13px] font-semibold text-[#23262A]">
+              <label class="cursor-pointer px-4 py-2.5 rounded-full bg-[#FCFBF8] border border-[#E8E0D4] text-[13px] font-semibold text-[#282824]">
                 Selectează 1–10 fotografii (compresie automată WebP)
                 <input id="workFilesInput" type="file" multiple accept="image/*" class="hidden">
               </label>
-              <button id="workUploadBtn" type="submit" class="px-6 py-2.5 rounded-full bg-[#12B896] text-white text-[13px] font-semibold">Publică lucrările</button>
+              <button id="workUploadBtn" type="submit" class="px-6 py-2.5 rounded-full bg-[#244B3B] text-white text-[13px] font-semibold">Publică lucrările</button>
             </div>
             <div id="workPreviewStrip" class="flex flex-wrap gap-2"></div>
           </form>
 
           <div class="adm-card p-5 space-y-4">
             <div class="flex items-center justify-between gap-3">
-              <h3 class="font-editorial text-[22px] font-bold text-[#23262A]">Portofoliu existent</h3>
+              <h3 class="font-editorial text-[22px] font-bold text-[#282824]">Portofoliu existent</h3>
               <select id="adminWorksFilter" class="adm-input !w-auto">
                 <option value="all">Toate categoriile</option>
                 <option value="manichiura">Manichiură</option>
@@ -446,7 +506,7 @@
               </select>
             </div>
             <div id="adminWorksGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5"></div>
-            <div class="text-center"><button id="adminWorksMoreBtn" type="button" class="hidden px-5 py-2 rounded-full border border-[#D8C5B5] text-[12px] font-semibold">Încarcă mai multe</button></div>
+            <div class="text-center"><button id="adminWorksMoreBtn" type="button" class="hidden px-5 py-2 rounded-full border border-[#E8E0D4] text-[12px] font-semibold">Încarcă mai multe</button></div>
           </div>
         </section>
 
@@ -454,8 +514,8 @@
         <section id="panel-reviews" class="tab-panel hidden space-y-5">
           <div class="adm-card p-5 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="font-editorial text-[26px] font-bold text-[#23262A]">Moderare Recenzii Reale</h2>
-              <p class="text-[12px] text-[#34383D]/70">Recenziile nu sunt modificate automat; controlezi aprobarea sau ascunderea lor.</p>
+              <h2 class="font-editorial text-[26px] font-bold text-[#282824]">Moderare Recenzii Reale</h2>
+              <p class="text-[12px] text-[#282824]/70">Recenziile nu sunt modificate automat; controlezi aprobarea sau ascunderea lor.</p>
             </div>
             <select id="reviewsFilter" class="adm-input !w-auto">
               <option value="">Toate</option>
@@ -470,13 +530,17 @@
         <!-- 7. PROMOȚII -->
         <section id="panel-promos" class="tab-panel hidden space-y-6">
           <form id="promoForm" class="adm-card p-5 sm:p-6 space-y-4">
-            <div class="flex items-center justify-between"><h2 class="font-editorial text-[26px] font-bold text-[#23262A]">Promoții &amp; Concursuri</h2><button id="promoResetBtn" type="button" class="text-[12px] font-semibold text-[#34383D]/70">Resetează</button></div>
+            <div class="flex items-center justify-between"><h2 class="font-editorial text-[26px] font-bold text-[#282824]">Promoții &amp; Concursuri</h2><button id="promoResetBtn" type="button" class="text-[12px] font-semibold text-[#282824]/70">Resetează</button></div>
             <input type="hidden" id="pId">
             <div class="grid sm:grid-cols-4 gap-3">
               <div><label class="adm-label">Tip</label><select id="pType" class="adm-input"><option value="offer">Ofertă / Reducere</option><option value="contest">Concurs</option></select></div>
               <div><label class="adm-label">Slug URL *</label><input id="pSlug" required class="adm-input" placeholder="oferta-primavara"></div>
               <div><label class="adm-label">Text reducere</label><input id="pDiscount" class="adm-input" placeholder="-20%"></div>
               <div><label class="adm-label">Cod promo</label><input id="pCode" class="adm-input" placeholder="KAMELIA20"></div>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div><label class="adm-label">Preț inițial (MDL, opțional)</label><input id="pOrigPrice" type="number" min="0" class="adm-input" placeholder="ex: 450"></div>
+              <div><label class="adm-label">Preț promoțional (MDL, opțional)</label><input id="pPromoPrice" type="number" min="0" class="adm-input" placeholder="ex: 360"></div>
             </div>
             <div class="grid sm:grid-cols-3 gap-3">
               <div><label class="adm-label">Titlu (RO) *</label><input id="pTitleRo" required class="adm-input"></div>
@@ -491,20 +555,20 @@
               <div><label class="adm-label">Sfârșit *</label><input id="pEnds" type="datetime-local" required class="adm-input"></div>
               <div><label class="adm-label">Imagine banner</label><input id="pImgFile" type="file" accept="image/*" class="adm-input !py-1.5"></div>
               <div class="flex flex-col gap-1.5 text-[12px] font-semibold">
-                <label class="flex items-center gap-2"><input id="pShowHome" type="checkbox" checked class="accent-[#12B896]"> Afișează pe Prima Pagină</label>
-                <label class="flex items-center gap-2"><input id="pIsActive" type="checkbox" checked class="accent-[#12B896]"> Activă</label>
+                <label class="flex items-center gap-2"><input id="pShowHome" type="checkbox" checked class="accent-[#244B3B]"> Afișează pe Prima Pagină</label>
+                <label class="flex items-center gap-2"><input id="pIsActive" type="checkbox" checked class="accent-[#244B3B]"> Activă</label>
               </div>
             </div>
-            <div class="flex justify-end"><button type="submit" class="px-6 py-2.5 rounded-full bg-[#12B896] text-white text-[13px] font-semibold">Salvează promoția</button></div>
+            <div class="flex justify-end"><button type="submit" class="px-6 py-2.5 rounded-full bg-[#244B3B] text-white text-[13px] font-semibold">Salvează promoția</button></div>
           </form>
 
           <div id="promosList" class="space-y-3"></div>
           <div id="promoEntriesPanel" class="hidden adm-card p-5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="font-editorial text-[22px] font-bold text-[#23262A]">Înscrieri concurs</h3>
+              <h3 class="font-editorial text-[22px] font-bold text-[#282824]">Înscrieri concurs</h3>
               <div class="flex gap-2">
-                <button id="pickWinnerBtn" type="button" class="px-4 py-1.5 rounded-full bg-[#C6A468] text-[#23262A] text-[12px] font-bold">Alege câștigător aleatoriu</button>
-                <button id="exportEntriesCsvBtn" type="button" class="px-4 py-1.5 rounded-full border border-[#D8C5B5] text-[12px] font-semibold">Export CSV</button>
+                <button id="pickWinnerBtn" type="button" class="px-4 py-1.5 rounded-full bg-[#B69A69] text-[#282824] text-[12px] font-bold">Alege câștigător aleatoriu</button>
+                <button id="exportEntriesCsvBtn" type="button" class="px-4 py-1.5 rounded-full border border-[#E8E0D4] text-[12px] font-semibold">Export CSV</button>
                 <button id="closeEntriesBtn" type="button" class="text-[12px] font-semibold px-2">✕</button>
               </div>
             </div>
@@ -512,35 +576,48 @@
           </div>
         </section>
 
-        <!-- 8. TRADUCERI & FAQ -->
+        <!-- 9. TRADUCERI, PAGINI & FAQ -->
         <section id="panel-translations" class="tab-panel hidden space-y-6">
+          <div class="adm-card p-5 space-y-3">
+            <div class="text-[12px] font-bold uppercase tracking-wider text-[#244B3B]">Editare rapidă pagini &amp; secțiuni (RO / RU / EN)</div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-quick-tr-key="about_title" data-quick-tr-cat="page" class="px-3.5 py-1.5 rounded-full bg-[#FCFBF8] border border-[#E8E0D4] hover:border-[#244B3B] text-[12px] font-semibold">Despre noi: Titlu</button>
+              <button type="button" data-quick-tr-key="about_body" data-quick-tr-cat="page" class="px-3.5 py-1.5 rounded-full bg-[#FCFBF8] border border-[#E8E0D4] hover:border-[#244B3B] text-[12px] font-semibold">Despre noi: Conținut</button>
+              <button type="button" data-quick-tr-key="terms_title" data-quick-tr-cat="page" class="px-3.5 py-1.5 rounded-full bg-[#FCFBF8] border border-[#E8E0D4] hover:border-[#244B3B] text-[12px] font-semibold">Termeni &amp; Condiții: Titlu</button>
+              <button type="button" data-quick-tr-key="terms_body" data-quick-tr-cat="page" class="px-3.5 py-1.5 rounded-full bg-[#FCFBF8] border border-[#E8E0D4] hover:border-[#244B3B] text-[12px] font-semibold">Termeni &amp; Condiții: Text</button>
+              <button type="button" data-quick-tr-key="privacy_title" data-quick-tr-cat="page" class="px-3.5 py-1.5 rounded-full bg-[#FCFBF8] border border-[#E8E0D4] hover:border-[#244B3B] text-[12px] font-semibold">Confidențialitate: Titlu</button>
+              <button type="button" data-quick-tr-key="privacy_body" data-quick-tr-cat="page" class="px-3.5 py-1.5 rounded-full bg-[#FCFBF8] border border-[#E8E0D4] hover:border-[#244B3B] text-[12px] font-semibold">Confidențialitate: Text</button>
+              <button type="button" id="quickNewFaqBtn" class="px-3.5 py-1.5 rounded-full bg-[#244B3B] text-white text-[12px] font-semibold">+ Întrebare FAQ nouă</button>
+            </div>
+          </div>
+
           <form id="translationForm" class="adm-card p-5 sm:p-6 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 class="font-editorial text-[26px] font-bold text-[#23262A]">Traduceri Site &amp; Întrebări Frecvente (RO / RU / EN)</h2>
-                <p class="text-[12px] text-[#34383D]/70">Pentru FAQ folosește formatul: <code>Întrebare :: Răspuns</code></p>
+                <h2 class="font-editorial text-[26px] font-bold text-[#282824]">Editor Pagini, Traduceri &amp; FAQ (RO / RU / EN)</h2>
+                <p class="text-[12px] text-[#5A5952]">Pentru FAQ folosește formatul: <code>Întrebare :: Răspuns</code></p>
               </div>
-              <button id="trResetBtn" type="button" class="text-[12px] font-semibold text-[#34383D]/70">Resetează</button>
+              <button id="trResetBtn" type="button" class="text-[12px] font-semibold text-[#5A5952]">Resetează</button>
             </div>
             <div class="grid sm:grid-cols-2 gap-3">
-              <div><label class="adm-label">Cheie unică *</label><input id="trKey" required class="adm-input" placeholder="ex: faq_5 sau hero_headline"></div>
-              <div><label class="adm-label">Categorie</label><select id="trCat" class="adm-input"><option value="faq">Întrebare Frecventă (FAQ)</option><option value="ui">Text Interfață (UI)</option><option value="page">Text Pagină</option></select></div>
+              <div><label class="adm-label">Cheie unică *</label><input id="trKey" required class="adm-input" placeholder="ex: faq_5 sau about_body"></div>
+              <div><label class="adm-label">Categorie</label><select id="trCat" class="adm-input"><option value="faq">Întrebare Frecventă (FAQ)</option><option value="page">Text Pagină (Despre / Termeni / Privacy)</option><option value="ui">Text Interfață (UI)</option></select></div>
             </div>
             <div class="grid md:grid-cols-3 gap-3">
-              <div><label class="adm-label">Română (RO)</label><textarea id="trRo" rows="3" class="adm-input"></textarea></div>
-              <div><label class="adm-label">Русский (RU)</label><textarea id="trRu" rows="3" class="adm-input"></textarea></div>
-              <div><label class="adm-label">English (EN)</label><textarea id="trEn" rows="3" class="adm-input"></textarea></div>
+              <div><label class="adm-label">Română (RO)</label><textarea id="trRo" rows="5" class="adm-input"></textarea></div>
+              <div><label class="adm-label">Русский (RU)</label><textarea id="trRu" rows="5" class="adm-input"></textarea></div>
+              <div><label class="adm-label">English (EN)</label><textarea id="trEn" rows="5" class="adm-input"></textarea></div>
             </div>
-            <div class="flex justify-end"><button type="submit" class="px-6 py-2.5 rounded-full bg-[#12B896] text-white text-[13px] font-semibold">Salvează traducerea</button></div>
+            <div class="flex justify-end"><button type="submit" class="px-6 py-2.5 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[13px] font-semibold">Salvează modificarea</button></div>
           </form>
 
           <div id="translationsList" class="space-y-2.5"></div>
         </section>
 
-        <!-- 9. SETĂRI SALON -->
+        <!-- 10. SETĂRI SALON -->
         <section id="panel-settings" class="tab-panel hidden">
           <form id="settingsForm" class="adm-card p-5 sm:p-6 space-y-5">
-            <h2 class="font-editorial text-[26px] font-bold text-[#23262A]">Setări Salon, Contact &amp; Confidențialitate</h2>
+            <h2 class="font-editorial text-[26px] font-bold text-[#282824]">Setări Salon, Contact, SEO &amp; Confidențialitate</h2>
             <div class="grid md:grid-cols-3 gap-3">
               <div><label class="adm-label">Adresă (RO)</label><input id="set_address_ro" class="adm-input"></div>
               <div><label class="adm-label">Адрес (RU)</label><input id="set_address_ru" class="adm-input"></div>
@@ -555,48 +632,72 @@
               <div><label class="adm-label">Link Google Maps</label><input id="set_maps_url" type="url" class="adm-input"></div>
               <div><label class="adm-label">Instagram URL</label><input id="set_instagram_url" type="url" class="adm-input"></div>
               <div><label class="adm-label">TikTok URL</label><input id="set_tiktok_url" type="url" class="adm-input"></div>
+              <div>
+                <label class="adm-label">Limbă implicită site</label>
+                <select id="set_default_lang" class="adm-input">
+                  <option value="ro">Română (RO)</option>
+                  <option value="ru">Русский (RU)</option>
+                  <option value="en">English (EN)</option>
+                </select>
+              </div>
             </div>
-            <div class="rounded-2xl bg-[#FAF8F4] border border-[#D8C5B5]/70 p-4 flex items-center gap-3">
-              <input id="set_privacy_review_initial_only" type="checkbox" class="w-4 h-4 accent-[#12B896]">
-              <label for="set_privacy_review_initial_only" class="text-[13px] font-semibold text-[#23262A]">
+
+            <div class="pt-4 border-t border-[#E8E0D4] space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-[12px] font-bold uppercase tracking-wider text-[#244B3B]">SEO &amp; Meta Tags (Chișinău)</div>
+                <span class="px-3 py-1 rounded-full bg-[#FCFBF8] border border-[#E8E0D4] text-[11px] font-semibold text-[#5A5952]">Fus orar: Europe/Chisinau</span>
+              </div>
+              <div class="grid md:grid-cols-3 gap-3">
+                <div><label class="adm-label">Titlu SEO (RO)</label><input id="set_seo_title_ro" class="adm-input" placeholder="Kamelia Nail Studio — Manichiură Chișinău"></div>
+                <div><label class="adm-label">SEO Заголовок (RU)</label><input id="set_seo_title_ru" class="adm-input"></div>
+                <div><label class="adm-label">SEO Title (EN)</label><input id="set_seo_title_en" class="adm-input"></div>
+                <div><label class="adm-label">Meta Description (RO)</label><textarea id="set_seo_description_ro" rows="2" class="adm-input"></textarea></div>
+                <div><label class="adm-label">Meta Описание (RU)</label><textarea id="set_seo_description_ru" rows="2" class="adm-input"></textarea></div>
+                <div><label class="adm-label">Meta Description (EN)</label><textarea id="set_seo_description_en" rows="2" class="adm-input"></textarea></div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-[#FCFBF8] border border-[#E8E0D4] p-4 flex items-center gap-3">
+              <input id="set_privacy_review_initial_only" type="checkbox" class="w-4 h-4 accent-[#244B3B]">
+              <label for="set_privacy_review_initial_only" class="text-[13px] font-semibold text-[#282824]">
                 Afișează public doar prenumele + inițiala numelui în recenzii (ex: „Maria R.” în loc de numele complet)
               </label>
             </div>
-            <div class="flex justify-end"><button type="submit" class="px-7 py-3 rounded-full bg-[#12B896] text-white text-[13px] font-semibold">Salvează setările</button></div>
+            <div class="flex justify-end"><button type="submit" class="px-7 py-3 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[13px] font-semibold">Salvează setările</button></div>
           </form>
         </section>
 
         <!-- 10. SECURITATE & SESIUNI OWNER -->
         <section id="panel-security" class="tab-panel hidden space-y-6">
-          <div class="adm-card p-5 sm:p-6 space-y-2 border-l-4 border-l-[#12B896]">
-            <h2 class="font-editorial text-[26px] font-bold text-[#23262A]">Utilizatori &amp; Securitate Exclusivă OWNER</h2>
-            <p class="text-[13px] text-[#34383D]/80">Accesul administrativ este blocat server-side exclusiv pentru proprietarul verificat. Angajații există doar ca profiluri de execuție și nu primesc conturi administrative.</p>
+          <div class="adm-card p-5 sm:p-6 space-y-2 border-l-4 border-l-[#244B3B]">
+            <h2 class="font-editorial text-[26px] font-bold text-[#282824]">Utilizatori &amp; Securitate Exclusivă OWNER</h2>
+            <p class="text-[13px] text-[#282824]/80">Accesul administrativ este blocat server-side exclusiv pentru proprietarul verificat. Angajații există doar ca profiluri de execuție și nu primesc conturi administrative.</p>
             <div id="secStatusPills" class="flex flex-wrap gap-2 pt-2"></div>
           </div>
 
           <div class="grid md:grid-cols-2 gap-6">
             <!-- Password Management -->
             <form id="ownerPwdForm" class="adm-card p-5 space-y-4">
-              <h3 class="font-editorial text-[22px] font-bold text-[#23262A]">Parolă OWNER</h3>
+              <h3 class="font-editorial text-[22px] font-bold text-[#282824]">Parolă OWNER</h3>
               <div id="secCurPwdWrap"><label class="adm-label">Parola curentă</label><input id="secCurPwd" type="password" class="adm-input"></div>
               <div><label class="adm-label">Parolă nouă (min. 8 caractere)</label><input id="secNewPwd" type="password" required minlength="8" class="adm-input"></div>
-              <button type="submit" class="px-5 py-2.5 rounded-full bg-[#23262A] text-white text-[13px] font-semibold">Actualizează parola</button>
+              <button type="submit" class="px-5 py-2.5 rounded-full bg-[#282824] text-white text-[13px] font-semibold">Actualizează parola</button>
             </form>
 
             <!-- TOTP 2FA Management -->
             <div class="adm-card p-5 space-y-4">
-              <h3 class="font-editorial text-[22px] font-bold text-[#23262A]">Autentificare în 2 pași (TOTP 2FA)</h3>
-              <p id="totpStateText" class="text-[13px] text-[#34383D]/75"></p>
+              <h3 class="font-editorial text-[22px] font-bold text-[#282824]">Autentificare în 2 pași (TOTP 2FA)</h3>
+              <p id="totpStateText" class="text-[13px] text-[#282824]/75"></p>
               <div class="flex flex-wrap gap-2">
-                <button id="totpSetupBtn" type="button" class="px-4 py-2 rounded-full bg-[#12B896] text-white text-[12px] font-semibold">Configurează 2FA nou</button>
+                <button id="totpSetupBtn" type="button" class="px-4 py-2 rounded-full bg-[#244B3B] text-white text-[12px] font-semibold">Configurează 2FA nou</button>
                 <button id="totpDisableBtn" type="button" class="hidden px-4 py-2 rounded-full border border-rose-300 text-rose-700 text-[12px] font-semibold">Dezactivează 2FA</button>
               </div>
-              <div id="totpSetupBox" class="hidden rounded-2xl bg-[#FAF8F4] border border-[#D8C5B5] p-4 space-y-3">
+              <div id="totpSetupBox" class="hidden rounded-2xl bg-[#FCFBF8] border border-[#E8E0D4] p-4 space-y-3">
                 <div class="text-[12px] font-semibold">Copiază cheia secretă în Google Authenticator / Apple Passwords / Authy:</div>
                 <code id="totpSecretCode" class="block p-2.5 rounded-xl bg-white border text-[13px] font-bold tracking-widest select-all"></code>
                 <div class="flex gap-2">
                   <input id="totpVerifyInput" maxlength="8" inputmode="numeric" placeholder="Cod 6 cifre" class="adm-input">
-                  <button id="totpVerifyBtn" type="button" class="shrink-0 px-4 py-2 rounded-xl bg-[#23262A] text-white text-[12px] font-semibold">Activează</button>
+                  <button id="totpVerifyBtn" type="button" class="shrink-0 px-4 py-2 rounded-xl bg-[#282824] text-white text-[12px] font-semibold">Activează</button>
                 </div>
               </div>
             </div>
@@ -605,7 +706,7 @@
           <!-- Active Sessions -->
           <div class="adm-card p-5 space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <h3 class="font-editorial text-[22px] font-bold text-[#23262A]">Sesiuni active OWNER</h3>
+              <h3 class="font-editorial text-[22px] font-bold text-[#282824]">Sesiuni active OWNER</h3>
               <button id="revokeSessionsBtn" type="button" class="px-4 py-1.5 rounded-full border border-rose-300 text-rose-700 text-[12px] font-semibold">Deconectează alte dispozitive</button>
             </div>
             <div id="sessionsList" class="space-y-2 text-[12px]"></div>
@@ -616,8 +717,8 @@
         <section id="panel-audit" class="tab-panel hidden space-y-5">
           <div class="adm-card p-5 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="font-editorial text-[26px] font-bold text-[#23262A]">Jurnal Activitate &amp; Modificări</h2>
-              <p class="text-[12px] text-[#34383D]/70">Toate acțiunile critice salvate cu timestamp și diferențe (fără parole/secrete).</p>
+              <h2 class="font-editorial text-[26px] font-bold text-[#282824]">Jurnal Activitate &amp; Modificări</h2>
+              <p class="text-[12px] text-[#282824]/70">Toate acțiunile critice salvate cu timestamp și diferențe (fără parole/secrete).</p>
             </div>
             <div class="flex gap-2">
               <select id="auditEntityFilter" class="adm-input !w-auto">
@@ -632,7 +733,7 @@
                 <option value="settings">Setări</option>
                 <option value="security">Securitate</option>
               </select>
-              <button id="auditRefreshBtn" type="button" class="px-4 py-2 rounded-full bg-[#23262A] text-white text-[12px] font-semibold">Reîncarcă</button>
+              <button id="auditRefreshBtn" type="button" class="px-4 py-2 rounded-full bg-[#282824] text-white text-[12px] font-semibold">Reîncarcă</button>
             </div>
           </div>
           <div id="auditLogList" class="space-y-2.5"></div>
@@ -642,27 +743,27 @@
   </div>
 
   <!-- MODAL: PHOTO CROP & RESIZE (Canvas HTML5) -->
-  <div id="modalCropper" class="hidden fixed inset-0 z-[80] bg-[#23262A]/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-[#D8C5B5]">
-      <h3 class="font-editorial text-[24px] font-bold text-[#23262A]">Decupare &amp; Optimizare Fotografie</h3>
-      <div class="relative w-72 h-72 mx-auto rounded-2xl overflow-hidden border-2 border-[#12B896] bg-[#FAF8F4] cursor-move touch-none">
+  <div id="modalCropper" class="hidden fixed inset-0 z-[80] bg-[#282824]/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-[#E8E0D4]">
+      <h3 class="font-editorial text-[24px] font-bold text-[#282824]">Decupare &amp; Optimizare Fotografie</h3>
+      <div class="relative w-72 h-72 mx-auto rounded-2xl overflow-hidden border-2 border-[#244B3B] bg-[#FCFBF8] cursor-move touch-none">
         <canvas id="cropCanvas" width="320" height="320" class="w-full h-full"></canvas>
       </div>
       <div class="space-y-1">
         <label class="adm-label">Zoom (<span id="cropZoomLabel">100%</span>)</label>
-        <input id="cropZoomSlider" type="range" min="1" max="3" step="0.05" value="1" class="w-full accent-[#12B896]">
+        <input id="cropZoomSlider" type="range" min="1" max="3" step="0.05" value="1" class="w-full accent-[#244B3B]">
       </div>
       <div class="flex justify-end gap-2.5">
-        <button id="cropCancelBtn" type="button" class="px-4 py-2 rounded-full border border-[#D8C5B5] text-[12px] font-semibold">Anulează</button>
-        <button id="cropConfirmBtn" type="button" class="px-5 py-2 rounded-full bg-[#12B896] text-white text-[12px] font-semibold">Aplică WebP</button>
+        <button id="cropCancelBtn" type="button" class="px-4 py-2 rounded-full border border-[#E8E0D4] text-[12px] font-semibold">Anulează</button>
+        <button id="cropConfirmBtn" type="button" class="px-5 py-2 rounded-full bg-[#244B3B] text-white text-[12px] font-semibold">Aplică WebP</button>
       </div>
     </div>
   </div>
 
   <!-- MODAL: CREATE MANUAL BOOKING -->
-  <div id="modalBookingCreate" class="hidden fixed inset-0 z-[75] bg-[#23262A]/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <form id="manualBookingForm" class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-[#D8C5B5]">
-      <div class="flex items-center justify-between"><h3 class="font-editorial text-[24px] font-bold text-[#23262A]">Programare Manuală</h3><button type="button" data-close-modal="modalBookingCreate" class="text-lg px-2">&times;</button></div>
+  <div id="modalBookingCreate" class="hidden fixed inset-0 z-[75] bg-[#282824]/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <form id="manualBookingForm" class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-[#E8E0D4]">
+      <div class="flex items-center justify-between"><h3 class="font-editorial text-[24px] font-bold text-[#282824]">Programare Manuală</h3><button type="button" data-close-modal="modalBookingCreate" class="text-lg px-2">&times;</button></div>
       <div class="grid sm:grid-cols-2 gap-3">
         <div><label class="adm-label">Serviciu *</label><select id="mbServiceId" required class="adm-input"></select></div>
         <div><label class="adm-label">Specialist</label><select id="mbStaffId" class="adm-input"></select></div>
@@ -671,7 +772,7 @@
           <label class="adm-label">Oră (Chișinău) *</label>
           <div class="flex gap-1.5">
             <input id="mbTime" type="time" required class="adm-input">
-            <button id="mbFetchSlotsBtn" type="button" class="shrink-0 px-2.5 rounded-xl bg-[#FAF8F4] border border-[#D8C5B5] text-[11px] font-semibold">Ore libere</button>
+            <button id="mbFetchSlotsBtn" type="button" class="shrink-0 px-2.5 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4] text-[11px] font-semibold">Ore libere</button>
           </div>
         </div>
       </div>
@@ -683,18 +784,18 @@
         <div><label class="adm-label">Statut inițial</label><select id="mbStatus" class="adm-input"><option value="confirmed">Confirmată</option><option value="pending">În așteptare</option></select></div>
       </div>
       <div><label class="adm-label">Observații interne</label><textarea id="mbNotes" rows="2" class="adm-input"></textarea></div>
-      <label class="flex items-center gap-2 text-[12px] font-semibold"><input id="mbOverride" type="checkbox" class="accent-[#12B896]"> Ignoră orele libere ale specialistului (forțare admin)</label>
+      <label class="flex items-center gap-2 text-[12px] font-semibold"><input id="mbOverride" type="checkbox" class="accent-[#244B3B]"> Ignoră orele libere ale specialistului (forțare admin)</label>
       <div class="flex justify-end gap-2 pt-2">
-        <button type="button" data-close-modal="modalBookingCreate" class="px-4 py-2 rounded-full border border-[#D8C5B5] text-[12px] font-semibold">Anulează</button>
-        <button id="mbSubmitBtn" type="submit" class="px-6 py-2 rounded-full bg-[#12B896] text-white text-[12px] font-semibold">Creează programarea</button>
+        <button type="button" data-close-modal="modalBookingCreate" class="px-4 py-2 rounded-full border border-[#E8E0D4] text-[12px] font-semibold">Anulează</button>
+        <button id="mbSubmitBtn" type="submit" class="px-6 py-2 rounded-full bg-[#244B3B] text-white text-[12px] font-semibold">Creează programarea</button>
       </div>
     </form>
   </div>
 
   <!-- MODAL: EDIT BOOKING -->
-  <div id="modalBookingEdit" class="hidden fixed inset-0 z-[75] bg-[#23262A]/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <form id="editBookingForm" class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-[#D8C5B5]">
-      <div class="flex items-center justify-between"><h3 class="font-editorial text-[24px] font-bold text-[#23262A]">Editare Programare <span id="ebIdBadge" class="text-[#0D967A]"></span></h3><button type="button" data-close-modal="modalBookingEdit" class="text-lg px-2">&times;</button></div>
+  <div id="modalBookingEdit" class="hidden fixed inset-0 z-[75] bg-[#282824]/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <form id="editBookingForm" class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-[#E8E0D4]">
+      <div class="flex items-center justify-between"><h3 class="font-editorial text-[24px] font-bold text-[#282824]">Editare Programare <span id="ebIdBadge" class="text-[#244B3B]"></span></h3><button type="button" data-close-modal="modalBookingEdit" class="text-lg px-2">&times;</button></div>
       <input type="hidden" id="ebId">
       <div class="grid sm:grid-cols-2 gap-3">
         <div><label class="adm-label">Specialist *</label><select id="ebStaffId" required class="adm-input"></select></div>
@@ -725,18 +826,18 @@
         <div><label class="adm-label">Sumă achitată real (MDL)</label><input id="ebPaidAmt" type="number" min="0" class="adm-input" placeholder="ex: 400"></div>
       </div>
       <div><label class="adm-label">Observații interne</label><textarea id="ebNotes" rows="2" class="adm-input"></textarea></div>
-      <div id="ebNotifStatus" class="text-[11px] text-[#34383D]/70 bg-[#FAF8F4] px-3.5 py-2 rounded-xl border border-[#D8C5B5]/55"></div>
+      <div id="ebNotifStatus" class="text-[11px] text-[#282824]/70 bg-[#FCFBF8] px-3.5 py-2 rounded-xl border border-[#E8E0D4]/55"></div>
       <div class="flex justify-end gap-2">
-        <button type="button" data-close-modal="modalBookingEdit" class="px-4 py-2 rounded-full border border-[#D8C5B5] text-[12px] font-semibold">Închide</button>
-        <button id="ebSubmitBtn" type="submit" class="px-6 py-2 rounded-full bg-[#12B896] text-white text-[12px] font-semibold">Salvează modificările</button>
+        <button type="button" data-close-modal="modalBookingEdit" class="px-4 py-2 rounded-full border border-[#E8E0D4] text-[12px] font-semibold">Închide</button>
+        <button id="ebSubmitBtn" type="submit" class="px-6 py-2 rounded-full bg-[#244B3B] text-white text-[12px] font-semibold">Salvează modificările</button>
       </div>
     </form>
   </div>
 
   <!-- MODAL: EDIT GALLERY WORK -->
-  <div id="modalWorkEdit" class="hidden fixed inset-0 z-[75] bg-[#23262A]/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <form id="editWorkForm" class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-[#D8C5B5]">
-      <div class="flex items-center justify-between"><h3 class="font-editorial text-[24px] font-bold text-[#23262A]">Editează Lucrarea</h3><button type="button" data-close-modal="modalWorkEdit" class="text-lg px-2">&times;</button></div>
+  <div id="modalWorkEdit" class="hidden fixed inset-0 z-[75] bg-[#282824]/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="editWorkForm" class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-[#E8E0D4]">
+      <div class="flex items-center justify-between"><h3 class="font-editorial text-[24px] font-bold text-[#282824]">Editează Lucrarea</h3><button type="button" data-close-modal="modalWorkEdit" class="text-lg px-2">&times;</button></div>
       <input type="hidden" id="ewId">
       <div class="grid grid-cols-2 gap-3">
         <div><label class="adm-label">Categorie</label><select id="ewCat" class="adm-input"><option value="manichiura">Manichiură</option><option value="alungire">Alungire</option><option value="pedichiura">Pedichiură</option><option value="design">Design</option></select></div>
@@ -745,15 +846,16 @@
       <div><label class="adm-label">Titlu</label><input id="ewTitle" class="adm-input"></div>
       <div><label class="adm-label">Descriere</label><textarea id="ewDesc" rows="2" class="adm-input"></textarea></div>
       <div><label class="adm-label">Specialist</label><select id="ewStaffId" class="adm-input"></select></div>
+      <label class="flex items-center gap-2 text-[12px] font-semibold text-[#282824]"><input id="ewActive" type="checkbox" checked class="accent-[#244B3B]"> Vizibilă public în galerie</label>
       <div><label class="adm-label">Înlocuiește imaginea (opțional)</label><input id="ewFile" type="file" accept="image/*" class="adm-input !py-1.5"></div>
       <div class="flex justify-end gap-2">
-        <button type="button" data-close-modal="modalWorkEdit" class="px-4 py-2 rounded-full border border-[#D8C5B5] text-[12px] font-semibold">Anulează</button>
-        <button type="submit" class="px-5 py-2 rounded-full bg-[#12B896] text-white text-[12px] font-semibold">Salvează</button>
+        <button type="button" data-close-modal="modalWorkEdit" class="px-4 py-2 rounded-full border border-[#E8E0D4] text-[12px] font-semibold">Anulează</button>
+        <button type="submit" class="px-5 py-2 rounded-full bg-[#244B3B] text-white text-[12px] font-semibold">Salvează</button>
       </div>
     </form>
   </div>
 
-  <script src="/assets/utils.js?v=4"></script>
-  <script src="/assets/admin.js?v=2"></script>
+  <script src="/assets/utils.js?v=5"></script>
+  <script src="/assets/admin.js?v=5"></script>
 </body>
 </html>

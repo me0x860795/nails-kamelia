@@ -12,6 +12,7 @@ import {
   sanitizeText,
   verifyTurnstile,
 } from "./utils/http.js";
+import { ensurePromoPriceColumns } from "./utils/schema-compat.js";
 
 const VALID_TYPES = new Set(["contest", "offer"]);
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,78}[a-z0-9]$/;
@@ -94,6 +95,11 @@ function validatePromotionPayload(fields, existing = null) {
   const promoCode = sanitizeText(fields.promo_code ?? existing?.promo_code ?? "", 40).toUpperCase();
   const discountText = sanitizeText(fields.discount_text ?? existing?.discount_text ?? "", 80);
 
+  const origPriceNum = Number(fields.original_price_mdl ?? existing?.original_price_mdl ?? 0);
+  const promoPriceNum = Number(fields.promo_price_mdl ?? existing?.promo_price_mdl ?? 0);
+  const originalPriceMdl = Number.isInteger(origPriceNum) && origPriceNum >= 0 && origPriceNum <= 100000 ? origPriceNum : 0;
+  const promoPriceMdl = Number.isInteger(promoPriceNum) && promoPriceNum >= 0 && promoPriceNum <= 100000 ? promoPriceNum : 0;
+
   const startsAt = normalizeIsoTimestamp(fields.starts_at ?? existing?.starts_at);
   const endsAt = normalizeIsoTimestamp(fields.ends_at ?? existing?.ends_at);
   if (!startsAt || !endsAt) {
@@ -122,6 +128,8 @@ function validatePromotionPayload(fields, existing = null) {
       description_en: descEn,
       promo_code: promoCode || null,
       discount_text: discountText || null,
+      original_price_mdl: originalPriceMdl,
+      promo_price_mdl: promoPriceMdl,
       starts_at: startsAt,
       ends_at: endsAt,
       show_on_home: showOnHome,
@@ -135,6 +143,7 @@ export async function onRequestGet(context) {
   if (!env.DB) {
     return jsonErr("Configurația bazei de date lipsește.", 500, NO_STORE_HEADERS);
   }
+  await ensurePromoPriceColumns(env.DB);
 
   const url = new URL(request.url);
   const isAdmin = url.searchParams.get("admin") === "1";
@@ -221,7 +230,8 @@ export async function onRequestGet(context) {
       const promo = await env.DB.prepare(
         `SELECT p.id, p.slug, p.type, p.title_ro, p.title_ru, p.title_en,
                 p.description_ro, p.description_ru, p.description_en,
-                p.promo_code, p.discount_text, p.image_url, p.show_on_home,
+                p.promo_code, p.discount_text, p.original_price_mdl, p.promo_price_mdl,
+                p.image_url, p.show_on_home,
                 p.starts_at, p.ends_at, p.is_active,
                 (SELECT COUNT(*) FROM promotion_entries pe WHERE pe.promotion_id = p.id) AS entries_count
          FROM promotions p
@@ -238,7 +248,8 @@ export async function onRequestGet(context) {
     const promo = await env.DB.prepare(
       `SELECT p.id, p.slug, p.type, p.title_ro, p.title_ru, p.title_en,
               p.description_ro, p.description_ru, p.description_en,
-              p.promo_code, p.discount_text, p.image_url, p.show_on_home,
+              p.promo_code, p.discount_text, p.original_price_mdl, p.promo_price_mdl,
+              p.image_url, p.show_on_home,
               p.starts_at, p.ends_at, p.is_active,
               (SELECT COUNT(*) FROM promotion_entries pe WHERE pe.promotion_id = p.id) AS entries_count
        FROM promotions p
@@ -420,13 +431,14 @@ export async function onRequestPost(context) {
 
   const d = check.data;
   try {
+    await ensurePromoPriceColumns(env.DB);
     const res = await env.DB.prepare(
       `INSERT INTO promotions (
          slug, type, title_ro, title_ru, title_en,
          description_ro, description_ru, description_en,
-         promo_code, discount_text, image_key, image_url,
+         promo_code, discount_text, original_price_mdl, promo_price_mdl, image_key, image_url,
          show_on_home, starts_at, ends_at, is_active
-       ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16)`
+       ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18)`
     )
       .bind(
         d.slug,
@@ -439,6 +451,8 @@ export async function onRequestPost(context) {
         d.description_en,
         d.promo_code,
         d.discount_text,
+        d.original_price_mdl,
+        d.promo_price_mdl,
         imageKey,
         imageUrl,
         d.show_on_home,
@@ -525,13 +539,15 @@ async function handlePromoUpdate(context) {
 
     const d = check.data;
     try {
+      await ensurePromoPriceColumns(env.DB);
       await env.DB.prepare(
         `UPDATE promotions
          SET slug = ?1, type = ?2, title_ro = ?3, title_ru = ?4, title_en = ?5,
              description_ro = ?6, description_ru = ?7, description_en = ?8,
-             promo_code = ?9, discount_text = ?10, image_key = ?11, image_url = ?12,
-             show_on_home = ?13, starts_at = ?14, ends_at = ?15, is_active = ?16
-         WHERE id = ?17`
+             promo_code = ?9, discount_text = ?10, original_price_mdl = ?11, promo_price_mdl = ?12,
+             image_key = ?13, image_url = ?14,
+             show_on_home = ?15, starts_at = ?16, ends_at = ?17, is_active = ?18
+         WHERE id = ?19`
       )
         .bind(
           d.slug,
@@ -544,6 +560,8 @@ async function handlePromoUpdate(context) {
           d.description_en,
           d.promo_code,
           d.discount_text,
+          d.original_price_mdl,
+          d.promo_price_mdl,
           imageKey,
           imageUrl,
           d.show_on_home,

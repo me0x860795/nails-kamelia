@@ -1,6 +1,7 @@
 import { logAudit } from "./utils/audit.js";
 import { requireAdminAccess } from "./utils/auth.js";
 import { deleteImagesFromGitHub, uploadImagesToGitHub, uploadSingleImageToGitHub } from "./utils/github.js";
+import { ensureWorksActiveColumn } from "./utils/schema-compat.js";
 import {
   NO_STORE_HEADERS,
   isSameOriginMutation,
@@ -27,6 +28,12 @@ export async function onRequestGet(context) {
   }
 
   const url = new URL(request.url);
+  const isAdmin = url.searchParams.get("admin") === "1";
+  if (isAdmin) {
+    const auth = await requireAdminAccess(context);
+    if (!auth.ok) return auth.response;
+  }
+
   const category = sanitizeText(url.searchParams.get("category") || "", 32).toLowerCase();
   if (category && category !== "all" && !VALID_CATEGORIES.has(category)) {
     return jsonErr("Categorie invalidă.", 400, NO_STORE_HEADERS);
@@ -39,9 +46,13 @@ export async function onRequestGet(context) {
   const staffFilter = readPositiveInt(url.searchParams.get("staff_id"));
 
   try {
+    await ensureWorksActiveColumn(env.DB);
     const conditions = [];
     const bindings = [];
 
+    if (!isAdmin) {
+      conditions.push("COALESCE(w.is_active, 1) = 1");
+    }
     if (category && category !== "all") {
       conditions.push(`w.category = ?${bindings.length + 1}`);
       bindings.push(category);
@@ -58,7 +69,7 @@ export async function onRequestGet(context) {
     const whereSql = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
     const sql = `
       SELECT w.id, w.staff_id, w.title, w.description, w.category, w.image_key, w.image_url,
-             w.width, w.height, w.size_bytes, w.sort_order, w.created_at,
+             w.width, w.height, w.size_bytes, w.sort_order, COALESCE(w.is_active, 1) AS is_active, w.created_at,
              s.name AS staff_name, s.is_active AS staff_is_active
       FROM works w
       LEFT JOIN staff s ON s.id = w.staff_id
@@ -225,6 +236,7 @@ async function handleWorkUpdate(context) {
   if (!id) return jsonErr("ID lucrare invalid.", 400, NO_STORE_HEADERS);
 
   try {
+    await ensureWorksActiveColumn(env.DB);
     const existing = await env.DB.prepare("SELECT * FROM works WHERE id = ?1").bind(id).first();
     if (!existing) return jsonErr("Lucrarea nu a fost găsită.", 404, NO_STORE_HEADERS);
 
@@ -237,6 +249,8 @@ async function handleWorkUpdate(context) {
     const description = sanitizeText(parsed.fields.description ?? existing.description ?? "", 400);
     const sortRaw = parsed.fields.sort_order ?? existing.sort_order ?? 100;
     const sortOrder = Number.isInteger(Number(sortRaw)) ? Number(sortRaw) : 100;
+    const activeRaw = parsed.fields.is_active ?? existing.is_active ?? 1;
+    const isActive = activeRaw === 0 || activeRaw === "0" || activeRaw === false ? 0 : 1;
     const staffId = readPositiveInt(parsed.fields.staff_id) || existing.staff_id;
 
     let imageKey = existing.image_key;
@@ -254,10 +268,10 @@ async function handleWorkUpdate(context) {
     await env.DB.prepare(
       `UPDATE works
        SET staff_id = ?1, title = ?2, description = ?3, category = ?4,
-           image_key = ?5, image_url = ?6, sort_order = ?7
-       WHERE id = ?8`
+           image_key = ?5, image_url = ?6, sort_order = ?7, is_active = ?8
+       WHERE id = ?9`
     )
-      .bind(staffId, title, description, category, imageKey, imageUrl, sortOrder, id)
+      .bind(staffId, title, description, category, imageKey, imageUrl, sortOrder, isActive, id)
       .run();
 
     if (newUploadedKey && existing.image_key && existing.image_key !== newUploadedKey) {
@@ -274,8 +288,8 @@ async function handleWorkUpdate(context) {
       action: "works.update",
       entityType: "work",
       entityId: String(id),
-      before: { title: existing.title, category: existing.category, sort_order: existing.sort_order },
-      after: { title, category, sort_order: sortOrder },
+      before: { title: existing.title, category: existing.category, sort_order: existing.sort_order, is_active: existing.is_active },
+      after: { title, category, sort_order: sortOrder, is_active: isActive },
     });
 
     return jsonOk({ work: updated }, 200, NO_STORE_HEADERS);

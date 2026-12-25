@@ -20,6 +20,14 @@ const TEXT_SETTING_KEYS = new Set([
   "work_hours_ru",
   "work_hours_en",
   "privacy_review_initial_only",
+  "default_lang",
+  "salon_timezone",
+  "seo_title_ro",
+  "seo_title_ru",
+  "seo_title_en",
+  "seo_description_ro",
+  "seo_description_ru",
+  "seo_description_en",
 ]);
 
 const URL_SETTING_KEYS = new Set(["maps_url", "instagram_url", "tiktok_url"]);

@@ -8,6 +8,7 @@ import {
   safeJson,
   sanitizeText,
 } from "./utils/http.js";
+import { ensureDefaultPagesSeeded } from "./utils/schema-compat.js";
 
 const KEY_RE = /^[a-z0-9_.-]{2,80}$/i;
 const VALID_CATEGORIES = new Set(["ui", "page", "faq"]);
@@ -50,6 +51,7 @@ export async function onRequestGet(context) {
   }
 
   try {
+    await ensureDefaultPagesSeeded(env.DB);
     const cat = sanitizeText(url.searchParams.get("category") || "", 16).toLowerCase();
     let stmt;
     if (cat && VALID_CATEGORIES.has(cat)) {
@@ -101,10 +103,11 @@ async function handleUpsert(context) {
     if (!VALID_CATEGORIES.has(category)) {
       return jsonErr(`Categorie invalidă pentru ${key}.`, 400, NO_STORE_HEADERS);
     }
-    const maxLen = category === "ui" ? 300 : 1000;
-    const ro = sanitizeText(item?.ro ?? "", maxLen);
-    const ru = sanitizeText(item?.ru ?? "", maxLen);
-    const en = sanitizeText(item?.en ?? "", maxLen);
+    const isPage = category === "page";
+    const maxLen = category === "ui" ? 300 : isPage ? 4500 : 1200;
+    const ro = sanitizeText(item?.ro ?? "", maxLen, { multiline: isPage });
+    const ru = sanitizeText(item?.ru ?? "", maxLen, { multiline: isPage });
+    const en = sanitizeText(item?.en ?? "", maxLen, { multiline: isPage });
     if (!ro && !ru && !en) {
       return jsonErr(`Completează cel puțin un text pentru cheia ${key}.`, 400, NO_STORE_HEADERS);
     }

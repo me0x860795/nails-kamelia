@@ -1,13 +1,14 @@
 :root {
-  --bg-ivory: #F5F1EB;
-  --surface-warm: #FAF8F4;
+  --bg-ivory: #F7F4EE;
+  --surface-warm: #FCFBF8;
+  --surface-beige: #E8E0D4;
   --surface-white: #FFFFFF;
-  --kamelia: #12B896;
-  --kamelia-dark: #0D967A;
-  --beige: #D8C5B5;
-  --ink: #34383D;
-  --ink-deep: #23262A;
-  --gold: #C6A468;
+  --kamelia: #244B3B;
+  --kamelia-dark: #19372B;
+  --kamelia-soft: #ECF2EF;
+  --gold: #B69A69;
+  --ink: #282824;
+  --ink-muted: #5A5952;
 }
 
 body {
@@ -23,4 +24,46 @@ body {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.flag-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(40, 40, 36, 0.14);
+}
+
+.lux-masonry {
+  column-count: 2;
+  column-gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  .lux-masonry {
+    column-count: 3;
+    column-gap: 1.25rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .lux-masonry {
+    column-count: 4;
+    column-gap: 1.35rem;
+  }
+}
+
+.lux-masonry-item {
+  break-inside: avoid;
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 768px) {
+  .lux-masonry-item {
+    margin-bottom: 1.25rem;
+  }
 }

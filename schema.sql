@@ -111,6 +111,7 @@ CREATE TABLE IF NOT EXISTS works (
   height INTEGER,
   size_bytes INTEGER NOT NULL DEFAULT 0 CHECK (size_bytes >= 0),
   sort_order INTEGER NOT NULL DEFAULT 100,
+  is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -190,6 +191,8 @@ CREATE TABLE IF NOT EXISTS promotions (
   description_en TEXT NOT NULL DEFAULT '',
   promo_code TEXT NOT NULL DEFAULT '',
   discount_text TEXT NOT NULL DEFAULT '',
+  original_price_mdl INTEGER NOT NULL DEFAULT 0 CHECK (original_price_mdl >= 0),
+  promo_price_mdl INTEGER NOT NULL DEFAULT 0 CHECK (promo_price_mdl >= 0),
   image_key TEXT,
   image_url TEXT,
   show_on_home INTEGER NOT NULL DEFAULT 1 CHECK (show_on_home IN (0, 1)),

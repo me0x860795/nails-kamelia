@@ -14,7 +14,7 @@
 
   var STATUS_BADGES = {
     pending: { label: "În așteptare", cls: "bg-amber-100 text-amber-800 border-amber-200" },
-    confirmed: { label: "Confirmată", cls: "bg-[#E8F8F4] text-[#0D967A] border-[#12B896]/40" },
+    confirmed: { label: "Confirmată", cls: "bg-[#ECF2EF] text-[#244B3B] border-[#244B3B]/35" },
     completed: { label: "Finalizată", cls: "bg-emerald-100 text-emerald-900 border-emerald-300" },
     cancelled: { label: "Anulată", cls: "bg-rose-100 text-rose-800 border-rose-200" },
     no_show: { label: "Neprezentare", cls: "bg-stone-200 text-stone-700 border-stone-300" },
@@ -26,9 +26,13 @@
     security: {},
     activeTab: "dashboard",
     dashPeriod: "month",
+    dashScheduleDate: "",
+    dashBookings: [],
     bkView: "day",
     bkAnchorDate: "",
     bookings: [],
+    clients: [],
+    activeClientKey: null,
     staff: [],
     services: [],
     works: [],
@@ -75,7 +79,7 @@
     box.textContent = msg;
     box.className =
       "fixed bottom-5 right-5 z-[95] max-w-sm px-4 py-3 rounded-2xl text-[13px] font-semibold shadow-xl text-white " +
-      (isError ? "bg-rose-700" : "bg-[#23262A]");
+      (isError ? "bg-rose-700" : "bg-[#282824]");
     box.classList.remove("hidden");
     window.clearTimeout(box._timer);
     box._timer = window.setTimeout(function () {
@@ -148,7 +152,7 @@
       var on = btn.getAttribute("data-tab") === tab;
       btn.className =
         "admin-nav w-full text-left px-3.5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between transition " +
-        (on ? "bg-[#23262A] text-white shadow-sm" : "text-[#34383D] hover:bg-[#FAF8F4]");
+        (on ? "bg-[#244B3B] text-white shadow-sm" : "text-[#282824] hover:bg-[#FCFBF8]");
     });
     document.querySelectorAll(".tab-panel").forEach(function (sec) {
       sec.classList.toggle("hidden", sec.id !== "panel-" + tab);
@@ -159,6 +163,7 @@
 
     if (tab === "dashboard") loadDashboard();
     else if (tab === "bookings") loadBookings();
+    else if (tab === "clients") loadClients();
     else if (tab === "staff") { renderStaffChecklist(); renderStaffList(); }
     else if (tab === "services") { renderServiceStaffChecklist(); renderServicesList(); }
     else if (tab === "works") { populateWorkStaffSelect(); loadAdminWorks(true); }
@@ -169,6 +174,30 @@
     else if (tab === "security") loadSecurityPanel();
     else if (tab === "audit") loadAuditLogs();
   }
+
+  document.getElementById("sidebarQuickBookingBtn")?.addEventListener("click", function () {
+    openManualBookingModal(state.dashScheduleDate || getChisinauTodayIso(), "");
+  });
+  document.getElementById("sidebarQuickStaffBtn")?.addEventListener("click", function () {
+    switchTab("staff");
+    document.getElementById("staffResetBtn")?.click();
+    document.getElementById("staffForm")?.scrollIntoView({ behavior: "smooth" });
+  });
+  document.getElementById("dashQuickAddBkBtn")?.addEventListener("click", function () {
+    openManualBookingModal(state.dashScheduleDate || getChisinauTodayIso(), "");
+  });
+  document.getElementById("dashSchedPrev")?.addEventListener("click", function () {
+    state.dashScheduleDate = addDaysIso(state.dashScheduleDate || getChisinauTodayIso(), -1);
+    renderDashScheduleAndUpcoming();
+  });
+  document.getElementById("dashSchedToday")?.addEventListener("click", function () {
+    state.dashScheduleDate = getChisinauTodayIso();
+    renderDashScheduleAndUpcoming();
+  });
+  document.getElementById("dashSchedNext")?.addEventListener("click", function () {
+    state.dashScheduleDate = addDaysIso(state.dashScheduleDate || getChisinauTodayIso(), 1);
+    renderDashScheduleAndUpcoming();
+  });
 
   document.querySelectorAll(".admin-nav").forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -241,12 +270,14 @@
     }
 
     state.bkAnchorDate = getChisinauTodayIso();
+    state.dashScheduleDate = state.bkAnchorDate;
     var anchorInput = document.getElementById("bkAnchorDate");
     if (anchorInput) anchorInput.value = state.bkAnchorDate;
 
     buildScheduleGridInputs();
-    switchTab("dashboard");
-    Promise.allSettled([loadStaff(), loadServices(), loadAdminReviews()]);
+    Promise.allSettled([loadStaff(), loadServices(), loadAdminReviews()]).then(function () {
+      switchTab("dashboard");
+    });
   }
 
   document.getElementById("ownerLoginForm")?.addEventListener("submit", async function (ev) {
@@ -302,7 +333,7 @@
         json: { action: "request_reset", email: document.getElementById("resetReqEmail").value.trim() },
       });
       st.textContent = res.message || "Link trimis.";
-      st.className = "text-[12px] font-semibold text-[#0D967A] bg-[#E8F8F4] rounded-xl px-3.5 py-2";
+      st.className = "text-[12px] font-semibold text-[#244B3B] bg-[#ECF2EF] rounded-xl px-3.5 py-2";
     } catch (err) {
       st.textContent = err.message || "Nu s-a putut trimite linkul.";
       st.className = "text-[12px] font-semibold text-rose-700 bg-rose-50 rounded-xl px-3.5 py-2";
@@ -323,7 +354,7 @@
         },
       });
       st.textContent = res.message || "Parola a fost actualizată.";
-      st.className = "text-[12px] font-semibold text-[#0D967A] bg-[#E8F8F4] rounded-xl px-3.5 py-2";
+      st.className = "text-[12px] font-semibold text-[#244B3B] bg-[#ECF2EF] rounded-xl px-3.5 py-2";
       window.setTimeout(function () {
         window.location.href = "/admin/";
       }, 1500);
@@ -350,7 +381,7 @@
       state.dashPeriod = btn.getAttribute("data-dash-period");
       document.querySelectorAll(".dash-period-btn").forEach(function (b) {
         var on = b === btn;
-        b.className = "dash-period-btn px-3.5 py-1.5 rounded-full text-[12px] font-semibold " + (on ? "bg-[#23262A] text-white" : "border border-[#D8C5B5] bg-white");
+        b.className = "dash-period-btn px-3.5 py-1.5 rounded-full text-[12px] font-semibold " + (on ? "bg-[#282824] text-white" : "border border-[#E8E0D4] bg-white");
       });
       loadDashboard();
     });
@@ -361,8 +392,139 @@
     loadDashboard();
   });
 
+  function renderDashScheduleAndUpcoming() {
+    var today = getChisinauTodayIso();
+    var targetDate = state.dashScheduleDate || today;
+    var lbl = document.getElementById("dashSchedDateLabel");
+    if (lbl) lbl.textContent = targetDate;
+
+    var miniCal = document.getElementById("dashMiniCal");
+    if (miniCal) {
+      var daysHtml = [];
+      for (var d = 0; d < 7; d++) {
+        var iso = addDaysIso(today, d);
+        var dtObj = new Date(iso + "T12:00:00Z");
+        var wdShort = new Intl.DateTimeFormat("ro-RO", { weekday: "short", timeZone: "UTC" }).format(dtObj).slice(0, 3);
+        var dayNum = iso.slice(8, 10);
+        var activeDay = iso === targetDate;
+        var hasCount = state.dashBookings.some(function (b) { return b.local_date === iso && b.status !== "cancelled"; });
+        daysHtml.push(
+          '<button type="button" data-dash-cal="' + iso + '" class="py-1.5 rounded-xl text-center transition ' +
+          (activeDay ? "bg-[#244B3B] text-white shadow-sm" : "hover:bg-[#FCFBF8] text-[#282824]") + '">' +
+          '  <div class="text-[10px] uppercase ' + (activeDay ? "text-white/80" : "text-[#5A5952]") + '">' + U.escapeHtml(wdShort) + "</div>" +
+          '  <div class="text-[13px] font-bold tabular-nums">' + U.escapeHtml(dayNum) + "</div>" +
+          (hasCount ? '<div class="w-1 h-1 mx-auto rounded-full mt-0.5 ' + (activeDay ? "bg-[#B69A69]" : "bg-[#244B3B]") + '"></div>' : '<div class="h-1.5"></div>') +
+          "</button>"
+        );
+      }
+      miniCal.innerHTML = daysHtml.join("");
+      miniCal.querySelectorAll("[data-dash-cal]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.dashScheduleDate = btn.getAttribute("data-dash-cal");
+          renderDashScheduleAndUpcoming();
+        });
+      });
+    }
+
+    var schedBox = document.getElementById("dashDayScheduleGrid");
+    if (schedBox) {
+      var activeStaff = state.staff.filter(function (s) { return Number(s.is_active) === 1; });
+      if (activeStaff.length === 0) activeStaff = state.staff.slice(0, 4);
+      var dayBks = state.dashBookings.filter(function (b) { return b.local_date === targetDate && b.status !== "cancelled"; });
+      var hours = ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"];
+      var colColors = [
+        "bg-[#ECF2EF] border-[#244B3B]/35 text-[#244B3B]",
+        "bg-[#F7F4EE] border-[#B69A69]/60 text-[#282824]",
+        "bg-sky-50 border-sky-200 text-sky-900",
+        "bg-amber-50 border-amber-200 text-amber-900",
+      ];
+
+      if (activeStaff.length === 0) {
+        schedBox.innerHTML = '<p class="text-[13px] text-[#5A5952]">Adaugă cel puțin un specialist activ pentru a vedea programul pe coloane.</p>';
+      } else {
+        var headerCols = activeStaff.map(function (st, idx) {
+          var dotClr = ["#244B3B", "#B69A69", "#0284c7", "#d97706"][idx % 4];
+          var cnt = dayBks.filter(function (b) { return Number(b.staff_id) === Number(st.id); }).length;
+          return '<div class="px-3 py-2 font-bold text-[12px] text-[#282824] flex items-center gap-1.5 border-l border-[#E8E0D4]"><span class="w-2 h-2 rounded-full shrink-0" style="background:' + dotClr + '"></span><span class="truncate">' + U.escapeHtml(st.name) + '</span><span class="ml-auto text-[10px] text-[#5A5952] tabular-nums">' + cnt + "</span></div>";
+        }).join("");
+
+        var rowsHtml = hours.map(function (hr) {
+          var hh = hr.slice(0, 2);
+          var cells = activeStaff.map(function (st, idx) {
+            var slotBks = dayBks.filter(function (b) {
+              return Number(b.staff_id) === Number(st.id) && String(b.local_time || "").slice(0, 2) === hh;
+            });
+            var pills = slotBks.map(function (b) {
+              return (
+                '<button type="button" data-dash-edit-bk="' + b.id + '" class="w-full text-left px-2 py-1.5 rounded-lg border text-[11px] leading-tight transition hover:shadow-sm ' + colColors[idx % colColors.length] + '">' +
+                '  <div class="font-bold truncate">' + U.escapeHtml(b.local_time) + " · " + U.escapeHtml(b.client_name) + "</div>" +
+                '  <div class="opacity-80 truncate">' + U.escapeHtml(b.service) + "</div>" +
+                "</button>"
+              );
+            }).join("");
+            return '<div class="p-1 border-l border-[#E8E0D4] min-h-[44px] space-y-1">' + pills + "</div>";
+          }).join("");
+
+          return (
+            '<div class="grid border-t border-[#E8E0D4]/65" style="grid-template-columns:60px repeat(' + activeStaff.length + ', minmax(135px, 1fr))">' +
+            '  <div class="py-2 pr-2 text-right text-[11px] font-semibold text-[#5A5952] tabular-nums">' + hr + "</div>" +
+            cells +
+            "</div>"
+          );
+        }).join("");
+
+        schedBox.innerHTML =
+          '<div class="min-w-[520px] rounded-2xl border border-[#E8E0D4] bg-[#FCFBF8]/60 overflow-hidden">' +
+          '  <div class="grid bg-[#FCFBF8]" style="grid-template-columns:60px repeat(' + activeStaff.length + ', minmax(135px, 1fr))">' +
+          '    <div class="py-2 text-center text-[10px] font-bold uppercase text-[#5A5952]">Oră</div>' +
+          headerCols +
+          "  </div>" +
+          rowsHtml +
+          "</div>";
+      }
+    }
+
+    var upBox = document.getElementById("dashUpcomingList");
+    if (upBox) {
+      var upcoming = state.dashBookings
+        .filter(function (b) { return b.local_date >= targetDate && (b.status === "pending" || b.status === "confirmed"); })
+        .slice(0, 12);
+      upBox.innerHTML = upcoming.length
+        ? upcoming.map(function (b) {
+            var stBadge = STATUS_BADGES[b.status] || STATUS_BADGES.pending;
+            return (
+              '<button type="button" data-dash-edit-bk="' + b.id + '" class="w-full text-left p-3 rounded-2xl bg-[#FCFBF8] border border-[#E8E0D4] hover:border-[#244B3B] transition space-y-1">' +
+              '  <div class="flex items-center justify-between gap-2">' +
+              '    <strong class="text-[13px] text-[#282824] truncate">' + U.escapeHtml(b.client_name) + "</strong>" +
+              '    <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold shrink-0 ' + stBadge.cls + '">' + U.escapeHtml(stBadge.label) + "</span>" +
+              "  </div>" +
+              '  <div class="text-[11.5px] font-medium text-[#244B3B] truncate">' + U.escapeHtml(b.service) + "</div>" +
+              '  <div class="flex items-center justify-between text-[11px] text-[#5A5952] tabular-nums">' +
+              "    <span>" + U.escapeHtml(b.local_date + " · " + b.local_time) + " · " + U.escapeHtml(b.staff_name || b.staff_name_snapshot || "") + "</span>" +
+              (Number(b.paid_amount_mdl) > 0 ? '<strong class="text-[#282824]">' + Number(b.paid_amount_mdl) + " MDL</strong>" : "") +
+              "  </div>" +
+              "</button>"
+            );
+          }).join("")
+        : '<p class="text-[13px] text-[#5A5952] py-4 text-center">Nicio programare activă din această zi înainte.</p>';
+    }
+
+    document.querySelectorAll("[data-dash-edit-bk]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var bid = Number(btn.getAttribute("data-dash-edit-bk"));
+        if (!state.bookings.some(function (b) { return Number(b.id) === bid; })) {
+          var found = state.dashBookings.find(function (b) { return Number(b.id) === bid; });
+          if (found) state.bookings.push(found);
+        }
+        openEditBookingModal(bid);
+      });
+    });
+  }
+
   async function loadDashboard() {
     try {
+      var today = getChisinauTodayIso();
+      if (!state.dashScheduleDate) state.dashScheduleDate = today;
       var qs = new URLSearchParams({ period: state.dashPeriod });
       if (state.dashPeriod === "custom") {
         var f = document.getElementById("dashFrom").value;
@@ -372,7 +534,13 @@
           qs.set("to", t);
         }
       }
-      var res = await U.apiFetch("/api/dashboard?" + qs.toString());
+      var schedQs = new URLSearchParams({ date_from: addDaysIso(today, -1), date_to: addDaysIso(today, 14) });
+      var results = await Promise.all([
+        U.apiFetch("/api/dashboard?" + qs.toString()),
+        U.apiFetch("/api/bookings?" + schedQs.toString()),
+      ]);
+      var res = results[0] || {};
+      state.dashBookings = (results[1] && results[1].bookings) || [];
       var sum = res.summary || {};
       var fin = res.financials || {};
 
@@ -382,74 +550,95 @@
         badgeBk.classList.toggle("hidden", !(sum.pending > 0));
       }
 
+      var heroCards = [
+        { lbl: "Programări Azi", val: sum.today_bookings || 0, sub: res.today || today, bg: "bg-[#244B3B] text-white" },
+        { lbl: "Viitoare Active", val: sum.upcoming_bookings || 0, sub: (sum.pending || 0) + " în așteptare · " + (sum.confirmed || 0) + " conf.", bg: "bg-[#B69A69] text-[#282824]" },
+        { lbl: "Cliente Unice", val: sum.unique_clients || 0, sub: "Contacte distincte (perioadă)", bg: "bg-[#282824] text-white" },
+        { lbl: "Grad Ocupare", val: (sum.occupancy_pct || 0) + "%", sub: (sum.booked_minutes || 0) + " / " + (sum.scheduled_minutes || 0) + " min", bg: "bg-gradient-to-br from-[#244B3B] to-[#3B6E59] text-white" },
+      ];
+      var heroEl = document.getElementById("dashHeroCards");
+      if (heroEl) {
+        heroEl.innerHTML = heroCards.map(function (c) {
+          return (
+            '<div class="rounded-[20px] p-4 sm:p-5 shadow-sm space-y-1 ' + c.bg + '">' +
+            '  <div class="text-[11px] font-bold uppercase tracking-wider opacity-85">' + U.escapeHtml(c.lbl) + "</div>" +
+            '  <div class="font-editorial text-[34px] font-bold leading-none tabular-nums pt-0.5">' + U.escapeHtml(String(c.val)) + "</div>" +
+            '  <div class="text-[11px] opacity-80 pt-1">' + U.escapeHtml(c.sub) + "</div>" +
+            "</div>"
+          );
+        }).join("");
+      }
+
       var kpis = [
-        { lbl: "Astăzi", val: sum.today_bookings || 0, sub: res.today || "" },
-        { lbl: "Viitoare active", val: sum.upcoming_bookings || 0, sub: "În așteptare + Confirmate" },
-        { lbl: "Finalizate (perioadă)", val: sum.completed || 0, sub: (sum.pending || 0) + " în așteptare" },
-        { lbl: "Anulate / Absent", val: (sum.cancelled || 0) + " / " + (sum.no_show || 0), sub: "Total perioadă: " + (sum.period_total || 0) },
-        { lbl: "Cliente unice", val: sum.unique_clients || 0, sub: "Contacte distincte" },
-        { lbl: "Grad ocupare", val: (sum.occupancy_pct || 0) + "%", sub: (sum.booked_minutes || 0) + " / " + (sum.scheduled_minutes || 0) + " min" },
+        { lbl: "Total perioadă", val: sum.period_total || 0, sub: "Toate statusurile" },
+        { lbl: "În așteptare", val: sum.pending || 0, sub: "Necesită confirmare" },
+        { lbl: "Confirmate", val: sum.confirmed || 0, sub: "Programări validate" },
+        { lbl: "Finalizate", val: sum.completed || 0, sub: "Servicii realizate" },
+        { lbl: "Anulate", val: sum.cancelled || 0, sub: "În perioada selectată" },
+        { lbl: "Neprezentări", val: sum.no_show || 0, sub: "Monitorizare disciplină" },
       ];
       document.getElementById("dashKpis").innerHTML = kpis
         .map(function (k) {
           return (
-            '<div class="adm-card p-4 space-y-1">' +
-            '  <div class="text-[11px] font-bold uppercase tracking-wider text-[#34383D]/55">' + U.escapeHtml(k.lbl) + "</div>" +
-            '  <div class="font-editorial text-[28px] font-bold text-[#23262A] tabular-nums">' + U.escapeHtml(String(k.val)) + "</div>" +
-            '  <div class="text-[11px] text-[#34383D]/60">' + U.escapeHtml(k.sub) + "</div>" +
+            '<div class="adm-card p-3.5 space-y-0.5">' +
+            '  <div class="text-[10px] font-bold uppercase tracking-wider text-[#5A5952]">' + U.escapeHtml(k.lbl) + "</div>" +
+            '  <div class="font-editorial text-[24px] font-bold text-[#282824] tabular-nums">' + U.escapeHtml(String(k.val)) + "</div>" +
+            '  <div class="text-[10px] text-[#5A5952]">' + U.escapeHtml(k.sub) + "</div>" +
             "</div>"
           );
         })
         .join("");
+
+      renderDashScheduleAndUpcoming();
 
       var topSvcs = res.top_services || [];
       document.getElementById("dashTopServices").innerHTML = topSvcs.length
         ? topSvcs
             .map(function (s) {
               return (
-                '<div class="flex items-center justify-between gap-3 py-2 border-b border-[#D8C5B5]/35 last:border-0">' +
-                '  <span class="font-semibold text-[#23262A] truncate">' + U.escapeHtml(s.name) + "</span>" +
-                '  <span class="shrink-0 text-[12px] font-bold text-[#0D967A] tabular-nums">' + s.bookings_count + " prog." + (s.revenue_mdl > 0 ? " · " + s.revenue_mdl + " MDL" : "") + "</span>" +
+                '<div class="flex items-center justify-between gap-3 py-2 border-b border-[#E8E0D4]/60 last:border-0">' +
+                '  <span class="font-semibold text-[#282824] truncate">' + U.escapeHtml(s.name) + "</span>" +
+                '  <span class="shrink-0 text-[12px] font-bold text-[#244B3B] tabular-nums">' + s.bookings_count + " prog." + (s.revenue_mdl > 0 ? " · " + s.revenue_mdl + " MDL" : "") + "</span>" +
                 "</div>"
               );
             })
             .join("")
-        : '<p class="text-[#34383D]/60">Încă nu există programări în această perioadă.</p>';
+        : '<p class="text-[#5A5952]">Încă nu există programări în această perioadă.</p>';
 
       var staffAct = res.staff_activity || [];
       document.getElementById("dashStaffActivity").innerHTML = staffAct.length
         ? staffAct
             .map(function (st) {
               return (
-                '<div class="flex items-center justify-between gap-3 py-2 border-b border-[#D8C5B5]/35 last:border-0">' +
-                '  <span class="font-semibold text-[#23262A]">' + U.escapeHtml(st.staff_name) + (st.is_active ? "" : " (inactiv)") + "</span>" +
-                '  <span class="shrink-0 text-[12px] tabular-nums text-[#34383D]/75">' + st.total_bookings + " total · " + st.completed_bookings + " finaliz. · " + st.booked_minutes + " min" + (st.revenue_mdl > 0 ? " · " + st.revenue_mdl + " MDL" : "") + "</span>" +
+                '<div class="flex items-center justify-between gap-3 py-2 border-b border-[#E8E0D4]/60 last:border-0">' +
+                '  <span class="font-semibold text-[#282824]">' + U.escapeHtml(st.staff_name) + (st.is_active ? "" : " (inactiv)") + "</span>" +
+                '  <span class="shrink-0 text-[12px] tabular-nums text-[#5A5952]">' + st.total_bookings + " total · " + st.completed_bookings + " finaliz. · " + st.booked_minutes + " min" + (st.revenue_mdl > 0 ? " · " + st.revenue_mdl + " MDL" : "") + "</span>" +
                 "</div>"
               );
             })
             .join("")
-        : '<p class="text-[#34383D]/60">Nu există date.</p>';
+        : '<p class="text-[#5A5952]">Nu există date.</p>';
 
       var finBox = document.getElementById("dashFinancials");
       if (!fin.has_payment_data) {
         finBox.innerHTML =
-          '<div class="rounded-2xl bg-[#FAF8F4] border border-[#D8C5B5]/65 p-4 text-[#34383D]/75">' +
+          '<div class="rounded-2xl bg-[#FCFBF8] border border-[#E8E0D4] p-4 text-[#5A5952]">' +
           "Nicio încasare reală înregistrată încă. Veniturile financiare sunt calculate exclusiv din programările marcate ca „Achitat” sau „Avans” cu suma reală introdusă." +
           "</div>";
       } else {
         finBox.innerHTML =
           '<div class="grid sm:grid-cols-3 gap-4">' +
-          '  <div class="rounded-2xl bg-[#E8F8F4] border border-[#12B896]/40 p-4">' +
-          '    <div class="text-[11px] uppercase font-bold text-[#0D967A]">Total încasări reale (perioadă)</div>' +
-          '    <div class="font-editorial text-[32px] font-bold text-[#23262A] tabular-nums">' + U.escapeHtml(String(fin.total_paid_mdl || 0)) + " MDL</div>" +
-          '    <div class="text-[11px] text-[#34383D]/70">' + (fin.paid_entries_count || 0) + " programări achitate</div>" +
+          '  <div class="rounded-2xl bg-[#ECF2EF] border border-[#244B3B]/30 p-4">' +
+          '    <div class="text-[11px] uppercase font-bold text-[#244B3B]">Total încasări reale (perioadă)</div>' +
+          '    <div class="font-editorial text-[32px] font-bold text-[#282824] tabular-nums">' + U.escapeHtml(String(fin.total_paid_mdl || 0)) + " MDL</div>" +
+          '    <div class="text-[11px] text-[#5A5952]">' + (fin.paid_entries_count || 0) + " programări achitate</div>" +
           "  </div>" +
-          '  <div class="rounded-2xl bg-[#FAF8F4] border border-[#D8C5B5]/60 p-4 space-y-1">' +
-          '    <div class="text-[11px] uppercase font-bold text-[#34383D]/65">Încasări zilnice recente</div>' +
+          '  <div class="rounded-2xl bg-[#FCFBF8] border border-[#E8E0D4] p-4 space-y-1">' +
+          '    <div class="text-[11px] uppercase font-bold text-[#5A5952]">Încasări zilnice recente</div>' +
           (fin.daily || []).slice(0, 5).map(function (d) { return '<div class="flex justify-between tabular-nums"><span>' + U.escapeHtml(d.day) + "</span><strong>" + d.total_mdl + " MDL</strong></div>"; }).join("") +
           "  </div>" +
-          '  <div class="rounded-2xl bg-[#FAF8F4] border border-[#D8C5B5]/60 p-4 space-y-1">' +
-          '    <div class="text-[11px] uppercase font-bold text-[#34383D]/65">Încasări lunare</div>' +
+          '  <div class="rounded-2xl bg-[#FCFBF8] border border-[#E8E0D4] p-4 space-y-1">' +
+          '    <div class="text-[11px] uppercase font-bold text-[#5A5952]">Încasări lunare</div>' +
           (fin.monthly || []).slice(0, 5).map(function (m) { return '<div class="flex justify-between tabular-nums"><span>' + U.escapeHtml(m.month) + "</span><strong>" + m.total_mdl + " MDL</strong></div>"; }).join("") +
           "  </div>" +
           "</div>";
@@ -465,7 +654,7 @@
       state.bkView = btn.getAttribute("data-bk-view");
       document.querySelectorAll(".bk-view-btn").forEach(function (b) {
         var on = b === btn;
-        b.className = "bk-view-btn px-3 py-1.5 rounded-full text-[12px] font-semibold " + (on ? "bg-[#23262A] text-white" : "bg-[#FAF8F4] border border-[#D8C5B5]");
+        b.className = "bk-view-btn px-3 py-1.5 rounded-full text-[12px] font-semibold " + (on ? "bg-[#282824] text-white" : "bg-[#FCFBF8] border border-[#E8E0D4]");
       });
       loadBookings();
     });
@@ -546,7 +735,7 @@
       '    <span class="font-bold text-[12px] tabular-nums">' + U.escapeHtml(bk.local_time || "") + (compact ? "" : " (" + (bk.duration_min || 60) + " min)") + "</span>" +
       '    <span class="text-[10px] font-bold uppercase">' + U.escapeHtml(sb.label) + "</span>" +
       "  </div>" +
-      '  <div class="text-[12px] font-bold text-[#23262A] truncate mt-0.5">' + U.escapeHtml(bk.client_name) + "</div>" +
+      '  <div class="text-[12px] font-bold text-[#282824] truncate mt-0.5">' + U.escapeHtml(bk.client_name) + "</div>" +
       (compact ? "" : '<div class="text-[11px] opacity-85 truncate">' + U.escapeHtml(bk.service) + " · " + U.escapeHtml(bk.staff_name || bk.staff_name_snapshot || "") + "</div>") +
       "</button>"
     );
@@ -565,26 +754,26 @@
           var avail = await U.apiFetch("/api/availability?service_id=" + firstSvc.id + "&date=" + encodeURIComponent(win.from) + "&staff_id=" + encodeURIComponent(stf));
           if (avail.slots && avail.slots.length > 0) {
             freeSlotsHtml =
-              '<div class="pt-4 border-t border-[#D8C5B5]/50 space-y-2">' +
-              '  <div class="text-[11px] font-bold uppercase tracking-wider text-[#0D967A]">Ore libere pe ' + U.escapeHtml(win.from) + " (click pentru programare manuală):</div>" +
+              '<div class="pt-4 border-t border-[#E8E0D4]/50 space-y-2">' +
+              '  <div class="text-[11px] font-bold uppercase tracking-wider text-[#244B3B]">Ore libere pe ' + U.escapeHtml(win.from) + " (click pentru programare manuală):</div>" +
               '  <div class="flex flex-wrap gap-1.5">' +
               avail.slots.map(function (sl) {
-                return '<button type="button" data-quick-slot="' + U.escapeHtml(sl.time) + '" class="px-3 py-1.5 rounded-lg bg-[#E8F8F4] border border-[#12B896]/40 text-[#0D967A] text-[12px] font-bold tabular-nums hover:bg-[#12B896] hover:text-white transition">' + U.escapeHtml(sl.time) + "</button>";
+                return '<button type="button" data-quick-slot="' + U.escapeHtml(sl.time) + '" class="px-3 py-1.5 rounded-lg bg-[#ECF2EF] border border-[#244B3B]/40 text-[#244B3B] text-[12px] font-bold tabular-nums hover:bg-[#244B3B] hover:text-white transition">' + U.escapeHtml(sl.time) + "</button>";
               }).join("") +
               "  </div>" +
               "</div>";
           } else {
-            freeSlotsHtml = '<div class="pt-3 text-[12px] text-[#34383D]/60">Fără intervale libere afișate pe ' + U.escapeHtml(win.from) + ".</div>";
+            freeSlotsHtml = '<div class="pt-3 text-[12px] text-[#282824]/60">Fără intervale libere afișate pe ' + U.escapeHtml(win.from) + ".</div>";
           }
         } catch (_) {}
       }
 
       box.innerHTML =
         '<div class="space-y-4">' +
-        '  <div class="flex items-center justify-between"><h3 class="font-editorial text-[22px] font-bold text-[#23262A]">Ziua ' + U.escapeHtml(win.from) + ' (Europe/Chisinau)</h3><span class="text-[12px] font-semibold text-[#34383D]/65">' + list.length + " programări</span></div>" +
+        '  <div class="flex items-center justify-between"><h3 class="font-editorial text-[22px] font-bold text-[#282824]">Ziua ' + U.escapeHtml(win.from) + ' (Europe/Chisinau)</h3><span class="text-[12px] font-semibold text-[#282824]/65">' + list.length + " programări</span></div>" +
         (list.length > 0
           ? '<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">' + list.map(function (b) { return bookingPillHtml(b, false); }).join("") + "</div>"
-          : '<div class="p-6 rounded-2xl bg-[#FAF8F4] text-center text-[13px] text-[#34383D]/65">Nicio programare înregistrată pe această zi.</div>') +
+          : '<div class="p-6 rounded-2xl bg-[#FCFBF8] text-center text-[13px] text-[#282824]/65">Nicio programare înregistrată pe această zi.</div>') +
         freeSlotsHtml +
         "</div>";
     } else if (state.bkView === "week") {
@@ -593,13 +782,13 @@
         var dayIso = addDaysIso(win.from, i);
         var dayItems = list.filter(function (b) { return b.local_date === dayIso; });
         cols.push(
-          '<div class="rounded-2xl bg-[#FAF8F4] border border-[#D8C5B5]/60 p-3 space-y-2 min-w-0">' +
-          '  <div class="flex items-center justify-between border-b border-[#D8C5B5]/50 pb-1.5">' +
-          '    <button type="button" data-jump-day="' + dayIso + '" class="text-[12px] font-bold text-[#23262A] hover:text-[#0D967A] tabular-nums">' + U.escapeHtml(dayIso) + "</button>" +
-          '    <span class="text-[11px] text-[#34383D]/60">' + dayItems.length + "</span>" +
+          '<div class="rounded-2xl bg-[#FCFBF8] border border-[#E8E0D4]/60 p-3 space-y-2 min-w-0">' +
+          '  <div class="flex items-center justify-between border-b border-[#E8E0D4]/50 pb-1.5">' +
+          '    <button type="button" data-jump-day="' + dayIso + '" class="text-[12px] font-bold text-[#282824] hover:text-[#244B3B] tabular-nums">' + U.escapeHtml(dayIso) + "</button>" +
+          '    <span class="text-[11px] text-[#282824]/60">' + dayItems.length + "</span>" +
           "  </div>" +
           '  <div class="space-y-1.5">' +
-          (dayItems.length > 0 ? dayItems.map(function (b) { return bookingPillHtml(b, true); }).join("") : '<div class="text-[11px] text-[#34383D]/40 py-2">Liber</div>') +
+          (dayItems.length > 0 ? dayItems.map(function (b) { return bookingPillHtml(b, true); }).join("") : '<div class="text-[11px] text-[#282824]/40 py-2">Liber</div>') +
           "  </div>" +
           "</div>"
         );
@@ -613,26 +802,26 @@
       var lead = firstDow === 0 ? 6 : firstDow - 1;
       var daysCount = new Date(Date.UTC(y, m, 0)).getUTCDate();
       var cells = [];
-      for (var bl = 0; bl < lead; bl += 1) cells.push('<div class="min-h-[84px] rounded-xl bg-[#FAF8F4]/40"></div>');
+      for (var bl = 0; bl < lead; bl += 1) cells.push('<div class="min-h-[84px] rounded-xl bg-[#FCFBF8]/40"></div>');
       for (var d = 1; d <= daysCount; d += 1) {
         var iso = ym + "-" + String(d).padStart(2, "0");
         var items = list.filter(function (b) { return b.local_date === iso; });
         cells.push(
-          '<div class="min-h-[92px] rounded-xl border border-[#D8C5B5]/55 bg-[#FAF8F4] p-2 flex flex-col justify-between gap-1">' +
+          '<div class="min-h-[92px] rounded-xl border border-[#E8E0D4]/55 bg-[#FCFBF8] p-2 flex flex-col justify-between gap-1">' +
           '  <div class="flex items-center justify-between">' +
-          '    <button type="button" data-jump-day="' + iso + '" class="text-[12px] font-bold text-[#23262A] hover:text-[#12B896]">' + d + "</button>" +
-          (items.length > 0 ? '<span class="px-1.5 py-0.5 rounded-full bg-[#12B896] text-white text-[10px] font-bold">' + items.length + "</span>" : "") +
+          '    <button type="button" data-jump-day="' + iso + '" class="text-[12px] font-bold text-[#282824] hover:text-[#244B3B]">' + d + "</button>" +
+          (items.length > 0 ? '<span class="px-1.5 py-0.5 rounded-full bg-[#244B3B] text-white text-[10px] font-bold">' + items.length + "</span>" : "") +
           "  </div>" +
           '  <div class="space-y-1">' +
           items.slice(0, 2).map(function (b) {
-            return '<button type="button" data-edit-booking="' + b.id + '" class="block w-full text-left truncate text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white border border-[#D8C5B5]/60">' + U.escapeHtml(b.local_time + " " + b.client_name) + "</button>";
+            return '<button type="button" data-edit-booking="' + b.id + '" class="block w-full text-left truncate text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white border border-[#E8E0D4]/60">' + U.escapeHtml(b.local_time + " " + b.client_name) + "</button>";
           }).join("") +
           "  </div>" +
           "</div>"
         );
       }
       box.innerHTML =
-        '<div class="grid grid-cols-7 gap-2 text-center text-[11px] font-bold uppercase text-[#34383D]/55 mb-2">' +
+        '<div class="grid grid-cols-7 gap-2 text-center text-[11px] font-bold uppercase text-[#282824]/55 mb-2">' +
         DAY_ORDER.map(function (d) { return "<div>" + d.label + "</div>"; }).join("") +
         '</div><div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2">' + cells.join("") + "</div>";
     } else {
@@ -640,21 +829,21 @@
         ? '<div class="space-y-2.5">' + list.map(function (b) {
             var sb = STATUS_BADGES[b.status] || STATUS_BADGES.pending;
             return (
-              '<div class="rounded-2xl border border-[#D8C5B5]/65 bg-[#FAF8F4] p-4 flex flex-wrap items-center justify-between gap-3">' +
+              '<div class="rounded-2xl border border-[#E8E0D4]/65 bg-[#FCFBF8] p-4 flex flex-wrap items-center justify-between gap-3">' +
               '  <div class="space-y-0.5 min-w-0">' +
               '    <div class="flex flex-wrap items-center gap-2">' +
-              '      <span class="font-bold text-[13px] tabular-nums text-[#23262A]">' + U.escapeHtml(b.local_date + " " + b.local_time) + "</span>" +
+              '      <span class="font-bold text-[13px] tabular-nums text-[#282824]">' + U.escapeHtml(b.local_date + " " + b.local_time) + "</span>" +
               '      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border ' + sb.cls + '">' + U.escapeHtml(sb.label) + "</span>" +
               (b.payment_status !== "unpaid" ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">' + U.escapeHtml(b.paid_amount_mdl + " MDL") + "</span>" : "") +
               "    </div>" +
-              '    <div class="text-[13px] font-bold text-[#23262A]">' + U.escapeHtml(b.client_name) + " · " + U.escapeHtml(b.client_phone) + "</div>" +
-              '    <div class="text-[12px] text-[#34383D]/70">' + U.escapeHtml(b.service) + " · Specialist: " + U.escapeHtml(b.staff_name || b.staff_name_snapshot) + "</div>" +
+              '    <div class="text-[13px] font-bold text-[#282824]">' + U.escapeHtml(b.client_name) + " · " + U.escapeHtml(b.client_phone) + "</div>" +
+              '    <div class="text-[12px] text-[#282824]/70">' + U.escapeHtml(b.service) + " · Specialist: " + U.escapeHtml(b.staff_name || b.staff_name_snapshot) + "</div>" +
               "  </div>" +
-              '  <button type="button" data-edit-booking="' + b.id + '" class="px-4 py-2 rounded-full bg-[#23262A] text-white text-[12px] font-semibold">Gestionează</button>' +
+              '  <button type="button" data-edit-booking="' + b.id + '" class="px-4 py-2 rounded-full bg-[#282824] text-white text-[12px] font-semibold">Gestionează</button>' +
               "</div>"
             );
           }).join("") + "</div>"
-        : '<p class="text-[13px] text-[#34383D]/65 text-center py-6">Nicio programare găsită conform filtrelor.</p>';
+        : '<p class="text-[13px] text-[#282824]/65 text-center py-6">Nicio programare găsită conform filtrelor.</p>';
     }
 
     box.querySelectorAll("[data-edit-booking]").forEach(function (btn) {
@@ -669,7 +858,7 @@
         document.getElementById("bkAnchorDate").value = state.bkAnchorDate;
         document.querySelectorAll(".bk-view-btn").forEach(function (b) {
           var on = b.getAttribute("data-bk-view") === "day";
-          b.className = "bk-view-btn px-3 py-1.5 rounded-full text-[12px] font-semibold " + (on ? "bg-[#23262A] text-white" : "bg-[#FAF8F4] border border-[#D8C5B5]");
+          b.className = "bk-view-btn px-3 py-1.5 rounded-full text-[12px] font-semibold " + (on ? "bg-[#282824] text-white" : "bg-[#FCFBF8] border border-[#E8E0D4]");
         });
         loadBookings();
       });
@@ -722,7 +911,7 @@
         hint.innerHTML = '<span class="text-[11px] text-rose-700">Niciun slot liber în acea zi.</span>';
       } else {
         hint.innerHTML = res.slots.map(function (sl) {
-          return '<button type="button" data-mb-pick="' + sl.time + '" class="px-2.5 py-1 rounded-lg bg-[#E8F8F4] text-[#0D967A] text-[11px] font-bold">' + sl.time + "</button>";
+          return '<button type="button" data-mb-pick="' + sl.time + '" class="px-2.5 py-1 rounded-lg bg-[#ECF2EF] text-[#244B3B] text-[11px] font-bold">' + sl.time + "</button>";
         }).join("");
         hint.querySelectorAll("[data-mb-pick]").forEach(function (b) {
           b.addEventListener("click", function () { document.getElementById("mbTime").value = b.getAttribute("data-mb-pick"); });
@@ -831,14 +1020,14 @@
     box.innerHTML = DAY_ORDER.map(function (d) {
       var defOn = d.dow !== 0;
       return (
-        '<div class="grid grid-cols-12 gap-2 items-center bg-[#FAF8F4] px-3 py-2 rounded-xl border border-[#D8C5B5]/55 text-[12px]" data-sched-row="' + d.dow + '">' +
+        '<div class="grid grid-cols-12 gap-2 items-center bg-[#FCFBF8] px-3 py-2 rounded-xl border border-[#E8E0D4]/55 text-[12px]" data-sched-row="' + d.dow + '">' +
         '  <label class="col-span-4 sm:col-span-3 flex items-center gap-2 font-semibold">' +
-        '    <input type="checkbox" class="st-day-on accent-[#12B896]"' + (defOn ? " checked" : "") + "> " + d.label +
+        '    <input type="checkbox" class="st-day-on accent-[#244B3B]"' + (defOn ? " checked" : "") + "> " + d.label +
         "  </label>" +
         '  <div class="col-span-4 sm:col-span-2"><input type="time" class="st-day-start adm-input !py-1 !text-[12px]" value="09:00"></div>' +
         '  <div class="col-span-4 sm:col-span-2"><input type="time" class="st-day-end adm-input !py-1 !text-[12px]" value="20:00"></div>' +
         '  <div class="col-span-6 sm:col-span-2"><input type="time" title="Pauză start" class="st-brk-start adm-input !py-1 !text-[12px]"></div>' +
-        '  <div class="col-span-6 sm:col-span-3 flex items-center gap-1"><input type="time" title="Pauză sfârșit" class="st-brk-end adm-input !py-1 !text-[12px]"><span class="hidden sm:inline text-[10px] text-[#34383D]/55 shrink-0">Pauză</span></div>' +
+        '  <div class="col-span-6 sm:col-span-3 flex items-center gap-1"><input type="time" title="Pauză sfârșit" class="st-brk-end adm-input !py-1 !text-[12px]"><span class="hidden sm:inline text-[10px] text-[#282824]/55 shrink-0">Pauză</span></div>' +
         "</div>"
       );
     }).join("");
@@ -849,8 +1038,8 @@
     if (!box) return;
     box.innerHTML = state.services.map(function (s) {
       return (
-        '<label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF8F4] border border-[#D8C5B5]/55 text-[12px] font-medium">' +
-        '  <input type="checkbox" name="stServiceId" value="' + s.id + '" class="accent-[#12B896]"> ' +
+        '<label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]/55 text-[12px] font-medium">' +
+        '  <input type="checkbox" name="stServiceId" value="' + s.id + '" class="accent-[#244B3B]"> ' +
         U.escapeHtml(s.name_ro) +
         "</label>"
       );
@@ -867,7 +1056,7 @@
     var W = cropCanvas.width;
     var H = cropCanvas.height;
     cropCtx.clearRect(0, 0, W, H);
-    cropCtx.fillStyle = "#FAF8F4";
+    cropCtx.fillStyle = "#FCFBF8";
     cropCtx.fillRect(0, 0, W, H);
     var im = cropState.img;
     var baseScale = Math.max(W / im.width, H / im.height);
@@ -1131,13 +1320,13 @@
     absList.innerHTML = (m.absences || []).length
       ? m.absences.map(function (a) {
           return (
-            '<div class="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-white border border-[#D8C5B5]/60 text-[12px]">' +
+            '<div class="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-white border border-[#E8E0D4]/60 text-[12px]">' +
             '  <span><strong>' + U.escapeHtml(a.type) + "</strong> · " + U.escapeHtml(a.start_date) + " → " + U.escapeHtml(a.end_date) + (a.start_time ? " (" + a.start_time + "-" + a.end_time + ")" : "") + "</span>" +
             '  <button type="button" data-del-abs="' + a.id + '" class="text-rose-700 font-semibold">Șterge</button>' +
             "</div>"
           );
         }).join("")
-      : '<p class="text-[12px] text-[#34383D]/55">Nicio absență înregistrată.</p>';
+      : '<p class="text-[12px] text-[#282824]/55">Nicio absență înregistrată.</p>';
 
     absList.querySelectorAll("[data-del-abs]").forEach(function (btn) {
       btn.addEventListener("click", async function () {
@@ -1156,31 +1345,31 @@
     if (!box) return;
     box.innerHTML = state.staff.map(function (m) {
       var stLabel = m.status === "paused" ? "Suspendat" : (m.is_active ? "Activ" : "Inactiv");
-      var stCls = m.status === "paused" ? "bg-amber-100 text-amber-800" : (m.is_active ? "bg-[#E8F8F4] text-[#0D967A]" : "bg-stone-200 text-stone-700");
+      var stCls = m.status === "paused" ? "bg-amber-100 text-amber-800" : (m.is_active ? "bg-[#ECF2EF] text-[#244B3B]" : "bg-stone-200 text-stone-700");
       var roleTag = m.role === "owner" ? "OWNER (Admin)" : "Profil echipă (fără Admin)";
       return (
         '<div class="adm-card p-5 flex flex-col justify-between gap-4">' +
         '  <div class="flex items-start gap-3.5">' +
-        '    <img src="' + U.escapeHtml(m.photo_url ? U.sanitizeUrl(m.photo_url) : "/assets/brand-mark.svg") + '" alt="" class="w-16 h-16 rounded-full object-cover border border-[#D8C5B5] shrink-0">' +
+        '    <img src="' + U.escapeHtml(m.photo_url ? U.sanitizeUrl(m.photo_url) : "/assets/brand-mark.svg") + '" alt="" class="w-16 h-16 rounded-full object-cover border border-[#E8E0D4] shrink-0">' +
         '    <div class="min-w-0 flex-1 space-y-1">' +
         '      <div class="flex flex-wrap items-center gap-1.5">' +
         '        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ' + stCls + '">' + stLabel + "</span>" +
-        '        <span class="px-2 py-0.5 rounded-full bg-[#FAF8F4] border border-[#D8C5B5] text-[10px] font-semibold">' + roleTag + "</span>" +
+        '        <span class="px-2 py-0.5 rounded-full bg-[#FCFBF8] border border-[#E8E0D4] text-[10px] font-semibold">' + roleTag + "</span>" +
         (Number(m.show_on_site) === 0 ? '<span class="px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 text-[10px]">Ascuns pe site</span>' : "") +
         "      </div>" +
-        '      <h4 class="font-editorial text-[22px] font-bold text-[#23262A] truncate">' + U.escapeHtml(m.name) + "</h4>" +
-        '      <p class="text-[12px] text-[#34383D]/70 truncate">' + U.escapeHtml(m.specialty_ro || "") + (m.phone ? " · " + U.escapeHtml(m.phone) : "") + "</p>" +
-        '      <p class="text-[11px] text-[#34383D]/60">' + (m.services ? m.services.length : 0) + " servicii atribuite</p>" +
+        '      <h4 class="font-editorial text-[22px] font-bold text-[#282824] truncate">' + U.escapeHtml(m.name) + "</h4>" +
+        '      <p class="text-[12px] text-[#282824]/70 truncate">' + U.escapeHtml(m.specialty_ro || "") + (m.phone ? " · " + U.escapeHtml(m.phone) : "") + "</p>" +
+        '      <p class="text-[11px] text-[#282824]/60">' + (m.services ? m.services.length : 0) + " servicii atribuite</p>" +
         "    </div>" +
         "  </div>" +
-        '  <div class="flex flex-wrap gap-2 pt-2 border-t border-[#D8C5B5]/45">' +
-        '    <button type="button" data-st-edit="' + m.id + '" class="px-3.5 py-1.5 rounded-full bg-[#23262A] text-white text-[12px] font-semibold">Editează &amp; Program</button>' +
-        '    <button type="button" data-st-vis="' + m.id + '" class="px-3 py-1.5 rounded-full border border-[#D8C5B5] text-[12px] font-semibold">' + (Number(m.show_on_site) === 1 ? "Ascunde pe site" : "Arată pe site") + "</button>" +
+        '  <div class="flex flex-wrap gap-2 pt-2 border-t border-[#E8E0D4]/45">' +
+        '    <button type="button" data-st-edit="' + m.id + '" class="px-3.5 py-1.5 rounded-full bg-[#282824] text-white text-[12px] font-semibold">Editează &amp; Program</button>' +
+        '    <button type="button" data-st-vis="' + m.id + '" class="px-3 py-1.5 rounded-full border border-[#E8E0D4] text-[12px] font-semibold">' + (Number(m.show_on_site) === 1 ? "Ascunde pe site" : "Arată pe site") + "</button>" +
         (m.role !== "owner" && m.is_active
           ? '<button type="button" data-st-deact="' + m.id + '" class="px-3 py-1.5 rounded-full border border-rose-300 text-rose-700 text-[12px] font-semibold">Dezactivează</button>'
           : "") +
         (m.role !== "owner" && !m.is_active
-          ? '<button type="button" data-st-react="' + m.id + '" class="px-3 py-1.5 rounded-full border border-[#12B896] text-[#0D967A] text-[12px] font-semibold">Reactivează</button>'
+          ? '<button type="button" data-st-react="' + m.id + '" class="px-3 py-1.5 rounded-full border border-[#244B3B] text-[#244B3B] text-[12px] font-semibold">Reactivează</button>'
           : "") +
         "  </div>" +
         "</div>"
@@ -1221,7 +1410,7 @@
     var box = document.getElementById("svcStaffChecklist");
     if (!box) return;
     box.innerHTML = state.staff.filter(function (s) { return s.is_active === 1; }).map(function (m) {
-      return '<label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF8F4] border border-[#D8C5B5]/65 text-[12px] font-medium"><input type="checkbox" name="svcStaffId" value="' + m.id + '" class="accent-[#12B896]"> ' + U.escapeHtml(m.name) + "</label>";
+      return '<label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FCFBF8] border border-[#E8E0D4]/65 text-[12px] font-medium"><input type="checkbox" name="svcStaffId" value="' + m.id + '" class="accent-[#244B3B]"> ' + U.escapeHtml(m.name) + "</label>";
     }).join("");
   }
 
@@ -1310,14 +1499,14 @@
       return (
         '<div class="adm-card p-4 flex items-center justify-between gap-3">' +
         '  <div class="flex items-center gap-3 min-w-0">' +
-        '    <img src="' + U.escapeHtml(s.image_url ? U.sanitizeUrl(s.image_url) : "/assets/hero-manicure.svg") + '" alt="" class="w-12 h-12 rounded-xl object-cover border border-[#D8C5B5] shrink-0">' +
+        '    <img src="' + U.escapeHtml(s.image_url ? U.sanitizeUrl(s.image_url) : "/assets/hero-manicure.svg") + '" alt="" class="w-12 h-12 rounded-xl object-cover border border-[#E8E0D4] shrink-0">' +
         '    <div class="min-w-0">' +
-        '      <div class="font-bold text-[13px] text-[#23262A] truncate">' + U.escapeHtml(s.name_ro) + (!s.is_active ? ' <span class="text-rose-700 text-[11px]">(Inactiv)</span>' : "") + "</div>" +
-        '      <div class="text-[11px] text-[#34383D]/65">' + U.escapeHtml(s.category) + " · " + s.duration_min + " min · " + s.price_mdl + " MDL · " + (s.staff_ids ? s.staff_ids.length : 0) + " spec.</div>" +
+        '      <div class="font-bold text-[13px] text-[#282824] truncate">' + U.escapeHtml(s.name_ro) + (!s.is_active ? ' <span class="text-rose-700 text-[11px]">(Inactiv)</span>' : "") + "</div>" +
+        '      <div class="text-[11px] text-[#282824]/65">' + U.escapeHtml(s.category) + " · " + s.duration_min + " min · " + s.price_mdl + " MDL · " + (s.staff_ids ? s.staff_ids.length : 0) + " spec.</div>" +
         "    </div>" +
         "  </div>" +
         '  <div class="flex gap-1.5 shrink-0">' +
-        '    <button type="button" data-svc-edit="' + s.id + '" class="px-3 py-1.5 rounded-full bg-[#23262A] text-white text-[11px] font-semibold">Editează</button>' +
+        '    <button type="button" data-svc-edit="' + s.id + '" class="px-3 py-1.5 rounded-full bg-[#282824] text-white text-[11px] font-semibold">Editează</button>' +
         '    <button type="button" data-svc-del="' + s.id + '" class="px-3 py-1.5 rounded-full border border-rose-300 text-rose-700 text-[11px] font-semibold">Șterge</button>' +
         "  </div>" +
         "</div>"
@@ -1385,7 +1574,7 @@
       } catch (_) {}
     }
     strip.innerHTML = state.preparedWorks.map(function (w) {
-      return '<img src="' + URL.createObjectURL(w.blob) + '" class="w-16 h-16 rounded-xl object-cover border border-[#D8C5B5]">';
+      return '<img src="' + URL.createObjectURL(w.blob) + '" class="w-16 h-16 rounded-xl object-cover border border-[#E8E0D4]">';
     }).join("");
   });
 
@@ -1419,7 +1608,7 @@
 
   async function loadAdminWorks(reset) {
     var cat = document.getElementById("adminWorksFilter").value;
-    var qs = new URLSearchParams({ limit: "24" });
+    var qs = new URLSearchParams({ limit: "24", admin: "1" });
     if (cat !== "all") qs.set("category", cat);
     if (!reset && state.worksCursor) qs.set("cursor", state.worksCursor);
     var res = await U.apiFetch("/api/works?" + qs.toString());
@@ -1435,20 +1624,36 @@
     var grid = document.getElementById("adminWorksGrid");
     document.getElementById("adminWorksMoreBtn").classList.toggle("hidden", !state.worksHasMore);
     grid.innerHTML = state.works.map(function (w) {
+      var isVis = Number(w.is_active === undefined || w.is_active === null ? 1 : w.is_active) === 1;
       return (
-        '<div class="rounded-2xl border border-[#D8C5B5]/65 bg-[#FAF8F4] overflow-hidden flex flex-col">' +
-        '  <div class="aspect-square bg-white"><img src="' + U.escapeHtml(U.sanitizeUrl(w.image_url)) + '" alt="" loading="lazy" class="w-full h-full object-cover"></div>' +
+        '<div class="rounded-2xl border border-[#E8E0D4] bg-[#FCFBF8] overflow-hidden flex flex-col ' + (isVis ? "" : "opacity-65") + '">' +
+        '  <div class="relative aspect-square bg-white">' +
+        '    <img src="' + U.escapeHtml(U.sanitizeUrl(w.image_url)) + '" alt="" loading="lazy" class="w-full h-full object-cover">' +
+        '    <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-bold ' + (isVis ? "bg-[#ECF2EF] text-[#244B3B]" : "bg-stone-200 text-stone-700") + '">' + (isVis ? "Activă" : "Ascunsă") + "</span>" +
+        "  </div>" +
         '  <div class="p-3 space-y-1.5">' +
         '    <div class="text-[12px] font-bold truncate">' + U.escapeHtml(w.title || w.category) + "</div>" +
-        '    <div class="text-[11px] text-[#34383D]/65">' + U.escapeHtml(w.category) + " · Ord: " + (w.sort_order || 100) + "</div>" +
-        '    <div class="flex gap-1.5 pt-1">' +
-        '      <button type="button" data-work-edit="' + w.id + '" class="flex-1 py-1 rounded-full bg-[#23262A] text-white text-[11px] font-semibold">Editează</button>' +
-        '      <button type="button" data-work-del="' + w.id + '" class="px-3 py-1 rounded-full border border-rose-300 text-rose-700 text-[11px] font-semibold">Șterge</button>' +
+        '    <div class="text-[11px] text-[#5A5952]">' + U.escapeHtml(w.category) + " · Ord: " + (w.sort_order || 100) + "</div>" +
+        '    <div class="flex flex-wrap gap-1.5 pt-1">' +
+        '      <button type="button" data-work-toggle="' + w.id + '" data-next-active="' + (isVis ? "0" : "1") + '" class="px-2.5 py-1 rounded-full border border-[#E8E0D4] bg-white text-[11px] font-semibold">' + (isVis ? "Ascunde" : "Activează") + "</button>" +
+        '      <button type="button" data-work-edit="' + w.id + '" class="flex-1 py-1 rounded-full bg-[#244B3B] text-white text-[11px] font-semibold">Editează</button>' +
+        '      <button type="button" data-work-del="' + w.id + '" class="px-2.5 py-1 rounded-full border border-rose-300 text-rose-700 text-[11px] font-semibold">Șterge</button>' +
         "    </div>" +
         "  </div>" +
         "</div>"
       );
     }).join("");
+
+    grid.querySelectorAll("[data-work-toggle]").forEach(function (b) {
+      b.addEventListener("click", async function () {
+        var fd = new FormData();
+        fd.append("id", b.getAttribute("data-work-toggle"));
+        fd.append("is_active", b.getAttribute("data-next-active"));
+        await U.apiFetch("/api/works", { method: "PUT", body: fd });
+        showToast(b.getAttribute("data-next-active") === "1" ? "Lucrare activată public." : "Lucrare ascunsă din galerie.");
+        loadAdminWorks(true);
+      });
+    });
 
     grid.querySelectorAll("[data-work-edit]").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -1460,6 +1665,8 @@
         document.getElementById("ewTitle").value = w.title || "";
         document.getElementById("ewDesc").value = w.description || "";
         document.getElementById("ewStaffId").value = String(w.staff_id);
+        var actEl = document.getElementById("ewActive");
+        if (actEl) actEl.checked = Number(w.is_active === undefined || w.is_active === null ? 1 : w.is_active) === 1;
         document.getElementById("ewFile").value = "";
         document.getElementById("modalWorkEdit").classList.remove("hidden");
       });
@@ -1484,6 +1691,8 @@
     fd.append("title", document.getElementById("ewTitle").value.trim());
     fd.append("description", document.getElementById("ewDesc").value.trim());
     fd.append("staff_id", document.getElementById("ewStaffId").value);
+    var actEl = document.getElementById("ewActive");
+    if (actEl) fd.append("is_active", actEl.checked ? "1" : "0");
     var file = document.getElementById("ewFile").files && document.getElementById("ewFile").files[0];
     if (file) {
       var comp = await U.compressImageToWebP(file, { maxSide: 1400, maxBytes: 2000 * 1024 });
@@ -1520,21 +1729,21 @@
             '  <div class="space-y-1 max-w-2xl">' +
             '    <div class="flex items-center gap-2">' +
             '      <strong class="text-[14px]">' + U.escapeHtml(r.client_name) + "</strong>" +
-            '      <span class="text-[#C6A468] text-sm">' + "★".repeat(r.rating || 5) + "</span>" +
-            '      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ' + (r.status === "approved" ? "bg-[#E8F8F4] text-[#0D967A]" : (r.status === "rejected" ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-800")) + '">' + U.escapeHtml(r.status) + "</span>" +
+            '      <span class="text-[#B69A69] text-sm">' + "★".repeat(r.rating || 5) + "</span>" +
+            '      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ' + (r.status === "approved" ? "bg-[#ECF2EF] text-[#244B3B]" : (r.status === "rejected" ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-800")) + '">' + U.escapeHtml(r.status) + "</span>" +
             "    </div>" +
-            '    <p class="text-[13px] text-[#34383D]/85">' + U.escapeHtml(r.comment) + "</p>" +
-            '    <div class="text-[11px] text-[#34383D]/55">' + U.escapeHtml(r.created_at) + "</div>" +
+            '    <p class="text-[13px] text-[#282824]/85">' + U.escapeHtml(r.comment) + "</p>" +
+            '    <div class="text-[11px] text-[#282824]/55">' + U.escapeHtml(r.created_at) + "</div>" +
             "  </div>" +
             '  <div class="flex gap-1.5">' +
-            (r.status !== "approved" ? '<button type="button" data-rev-act="approved" data-rev-id="' + r.id + '" class="px-3.5 py-1.5 rounded-full bg-[#12B896] text-white text-[11px] font-semibold">Aprobă</button>' : "") +
-            (r.status !== "rejected" ? '<button type="button" data-rev-act="rejected" data-rev-id="' + r.id + '" class="px-3.5 py-1.5 rounded-full border border-[#D8C5B5] text-[11px] font-semibold">Ascunde</button>' : "") +
+            (r.status !== "approved" ? '<button type="button" data-rev-act="approved" data-rev-id="' + r.id + '" class="px-3.5 py-1.5 rounded-full bg-[#244B3B] text-white text-[11px] font-semibold">Aprobă</button>' : "") +
+            (r.status !== "rejected" ? '<button type="button" data-rev-act="rejected" data-rev-id="' + r.id + '" class="px-3.5 py-1.5 rounded-full border border-[#E8E0D4] text-[11px] font-semibold">Ascunde</button>' : "") +
             '    <button type="button" data-rev-del="' + r.id + '" class="px-3.5 py-1.5 rounded-full border border-rose-300 text-rose-700 text-[11px] font-semibold">Șterge</button>' +
             "  </div>" +
             "</div>"
           );
         }).join("")
-      : '<p class="text-[13px] text-[#34383D]/60">Nicio recenzie.</p>';
+      : '<p class="text-[13px] text-[#282824]/60">Nicio recenzie.</p>';
 
     box.querySelectorAll("[data-rev-act]").forEach(function (b) {
       b.addEventListener("click", async function () {
@@ -1575,6 +1784,8 @@
     fd.append("slug", document.getElementById("pSlug").value.trim());
     fd.append("discount_text", document.getElementById("pDiscount").value.trim());
     fd.append("promo_code", document.getElementById("pCode").value.trim());
+    fd.append("original_price_mdl", document.getElementById("pOrigPrice")?.value.trim() || "0");
+    fd.append("promo_price_mdl", document.getElementById("pPromoPrice")?.value.trim() || "0");
     fd.append("title_ro", document.getElementById("pTitleRo").value.trim());
     fd.append("title_ru", document.getElementById("pTitleRu").value.trim());
     fd.append("title_en", document.getElementById("pTitleEn").value.trim());
@@ -1614,19 +1825,19 @@
             '  <div>' +
             '    <div class="flex items-center gap-2">' +
             '      <strong class="text-[14px]">' + U.escapeHtml(p.title_ro) + "</strong>" +
-            (expired ? '<span class="px-2 py-0.5 rounded-full bg-stone-200 text-stone-700 text-[10px] font-bold">Expirată (ascunsă automat)</span>' : '<span class="px-2 py-0.5 rounded-full bg-[#E8F8F4] text-[#0D967A] text-[10px] font-bold">În interval</span>') +
+            (expired ? '<span class="px-2 py-0.5 rounded-full bg-stone-200 text-stone-700 text-[10px] font-bold">Expirată (ascunsă automat)</span>' : '<span class="px-2 py-0.5 rounded-full bg-[#ECF2EF] text-[#244B3B] text-[10px] font-bold">În interval</span>') +
             "    </div>" +
-            '    <div class="text-[11px] text-[#34383D]/65">/oferta/' + U.escapeHtml(p.slug) + " · Înscrieri: " + (p.entries_count || 0) + "</div>" +
+            '    <div class="text-[11px] text-[#282824]/65">/oferta/' + U.escapeHtml(p.slug) + " · Înscrieri: " + (p.entries_count || 0) + "</div>" +
             "  </div>" +
             '  <div class="flex gap-1.5">' +
-            '    <button type="button" data-p-edit="' + p.id + '" class="px-3 py-1.5 rounded-full bg-[#23262A] text-white text-[11px] font-semibold">Editează</button>' +
-            (p.type === "contest" ? '<button type="button" data-p-entries="' + p.id + '" class="px-3 py-1.5 rounded-full border border-[#D8C5B5] text-[11px] font-semibold">Participanți</button>' : "") +
+            '    <button type="button" data-p-edit="' + p.id + '" class="px-3 py-1.5 rounded-full bg-[#282824] text-white text-[11px] font-semibold">Editează</button>' +
+            (p.type === "contest" ? '<button type="button" data-p-entries="' + p.id + '" class="px-3 py-1.5 rounded-full border border-[#E8E0D4] text-[11px] font-semibold">Participanți</button>' : "") +
             '    <button type="button" data-p-del="' + p.id + '" class="px-3 py-1.5 rounded-full border border-rose-300 text-rose-700 text-[11px] font-semibold">Șterge</button>' +
             "  </div>" +
             "</div>"
           );
         }).join("")
-      : '<p class="text-[13px] text-[#34383D]/60">Nicio promoție creată.</p>';
+      : '<p class="text-[13px] text-[#282824]/60">Nicio promoție creată.</p>';
 
     document.querySelectorAll("[data-p-edit]").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -1637,6 +1848,8 @@
         document.getElementById("pSlug").value = p.slug;
         document.getElementById("pDiscount").value = p.discount_text || "";
         document.getElementById("pCode").value = p.promo_code || "";
+        if (document.getElementById("pOrigPrice")) document.getElementById("pOrigPrice").value = p.original_price_mdl > 0 ? String(p.original_price_mdl) : "";
+        if (document.getElementById("pPromoPrice")) document.getElementById("pPromoPrice").value = p.promo_price_mdl > 0 ? String(p.promo_price_mdl) : "";
         document.getElementById("pTitleRo").value = p.title_ro || "";
         document.getElementById("pTitleRu").value = p.title_ru || "";
         document.getElementById("pTitleEn").value = p.title_en || "";
@@ -1657,7 +1870,7 @@
         state.promoEntries = r.entries || [];
         document.getElementById("promoEntriesPanel").classList.remove("hidden");
         document.getElementById("promoEntriesList").innerHTML = state.promoEntries.map(function (e) {
-          return '<div class="p-2 rounded-xl bg-[#FAF8F4] border border-[#D8C5B5]/50 flex justify-between"><span><strong>' + U.escapeHtml(e.client_name) + "</strong> · " + U.escapeHtml(e.client_contact) + "</span><span>" + U.escapeHtml(e.created_at) + "</span></div>";
+          return '<div class="p-2 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]/50 flex justify-between"><span><strong>' + U.escapeHtml(e.client_name) + "</strong> · " + U.escapeHtml(e.client_contact) + "</span><span>" + U.escapeHtml(e.created_at) + "</span></div>";
         }).join("") || "<p>Fără înscrieri.</p>";
       });
     });
@@ -1720,19 +1933,19 @@
           return (
             '<div class="adm-card p-4 flex flex-wrap items-start justify-between gap-3">' +
             '  <div class="space-y-1 max-w-3xl">' +
-            '    <div class="flex items-center gap-2"><code class="text-[12px] font-bold text-[#0D967A]">' + U.escapeHtml(t.key) + '</code><span class="px-2 py-0.5 rounded-full bg-[#FAF8F4] border text-[10px] font-bold uppercase">' + U.escapeHtml(t.category) + "</span></div>" +
+            '    <div class="flex items-center gap-2"><code class="text-[12px] font-bold text-[#244B3B]">' + U.escapeHtml(t.key) + '</code><span class="px-2 py-0.5 rounded-full bg-[#FCFBF8] border text-[10px] font-bold uppercase">' + U.escapeHtml(t.category) + "</span></div>" +
             '    <div class="text-[12px]"><strong>RO:</strong> ' + U.escapeHtml(t.ro) + "</div>" +
-            '    <div class="text-[12px] text-[#34383D]/75"><strong>RU:</strong> ' + U.escapeHtml(t.ru) + "</div>" +
-            '    <div class="text-[12px] text-[#34383D]/75"><strong>EN:</strong> ' + U.escapeHtml(t.en) + "</div>" +
+            '    <div class="text-[12px] text-[#282824]/75"><strong>RU:</strong> ' + U.escapeHtml(t.ru) + "</div>" +
+            '    <div class="text-[12px] text-[#282824]/75"><strong>EN:</strong> ' + U.escapeHtml(t.en) + "</div>" +
             "  </div>" +
             '  <div class="flex gap-1.5">' +
-            '    <button type="button" data-tr-edit="' + U.escapeHtml(t.key) + '" class="px-3 py-1.5 rounded-full bg-[#23262A] text-white text-[11px] font-semibold">Editează</button>' +
+            '    <button type="button" data-tr-edit="' + U.escapeHtml(t.key) + '" class="px-3 py-1.5 rounded-full bg-[#282824] text-white text-[11px] font-semibold">Editează</button>' +
             '    <button type="button" data-tr-del="' + U.escapeHtml(t.key) + '" class="px-3 py-1.5 rounded-full border border-rose-300 text-rose-700 text-[11px] font-semibold">Șterge</button>' +
             "  </div>" +
             "</div>"
           );
         }).join("")
-      : '<p class="text-[13px] text-[#34383D]/60">Nicio traducere personalizată încă.</p>';
+      : '<p class="text-[13px] text-[#282824]/60">Nicio traducere personalizată încă.</p>';
 
     document.querySelectorAll("[data-tr-edit]").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -1757,8 +1970,39 @@
     });
   }
 
-  // ======================== 9. SETĂRI SALON ========================
-  var SETTING_TEXT_IDS = ["address_ro", "address_ru", "address_en", "work_hours_ro", "work_hours_ru", "work_hours_en", "phone", "viber_whatsapp", "maps_url", "instagram_url", "tiktok_url"];
+  document.querySelectorAll("[data-quick-tr-key]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var key = btn.getAttribute("data-quick-tr-key");
+      var cat = btn.getAttribute("data-quick-tr-cat") || "page";
+      var existing = state.translations.find(function (r) { return r.key === key; });
+      document.getElementById("trKey").value = key;
+      document.getElementById("trCat").value = existing ? existing.category : cat;
+      document.getElementById("trRo").value = existing ? (existing.ro || "") : "";
+      document.getElementById("trRu").value = existing ? (existing.ru || "") : "";
+      document.getElementById("trEn").value = existing ? (existing.en || "") : "";
+      document.getElementById("translationForm").scrollIntoView({ behavior: "smooth" });
+    });
+  });
+
+  document.getElementById("quickNewFaqBtn")?.addEventListener("click", function () {
+    document.getElementById("translationForm").reset();
+    var faqNums = state.translations
+      .map(function (r) { var m = /^faq_(\d+)$/.exec(r.key); return m ? Number(m[1]) : 0; })
+      .filter(Boolean);
+    var nextNum = faqNums.length ? Math.max.apply(null, faqNums) + 1 : 1;
+    document.getElementById("trKey").value = "faq_" + nextNum;
+    document.getElementById("trCat").value = "faq";
+    document.getElementById("trRo").focus();
+  });
+
+  // ======================== 10. SETĂRI SALON ========================
+  var SETTING_TEXT_IDS = [
+    "address_ro", "address_ru", "address_en",
+    "work_hours_ro", "work_hours_ru", "work_hours_en",
+    "phone", "viber_whatsapp", "maps_url", "instagram_url", "tiktok_url",
+    "default_lang", "seo_title_ro", "seo_title_ru", "seo_title_en",
+    "seo_description_ro", "seo_description_ru", "seo_description_en"
+  ];
 
   async function loadSettings() {
     var res = await U.apiFetch("/api/settings");
@@ -1797,7 +2041,7 @@
         "Metodă curentă: " + (authRes.value.auth_via === "zero_trust" ? "Cloudflare Zero Trust" : "Sesiune Parolă"),
         "Parolă locală: " + (state.security.has_password ? "Setată ✓" : "Nesetată"),
         "2FA TOTP: " + (state.security.totp_enabled ? "Activ ✓" : "Inactiv"),
-      ].map(function (t) { return '<span class="px-3 py-1 rounded-full bg-[#FAF8F4] border border-[#D8C5B5] text-[11px] font-semibold">' + U.escapeHtml(t) + "</span>"; }).join("");
+      ].map(function (t) { return '<span class="px-3 py-1 rounded-full bg-[#FCFBF8] border border-[#E8E0D4] text-[11px] font-semibold">' + U.escapeHtml(t) + "</span>"; }).join("");
 
       document.getElementById("secCurPwdWrap").classList.toggle("hidden", !state.security.has_password || state.authVia === "zero_trust");
       document.getElementById("totpStateText").textContent = state.security.totp_enabled
@@ -1810,9 +2054,9 @@
       document.getElementById("sessionsList").innerHTML = list.length
         ? list.map(function (s) {
             return (
-              '<div class="p-3 rounded-xl bg-[#FAF8F4] border border-[#D8C5B5]/60 flex flex-wrap justify-between gap-2">' +
+              '<div class="p-3 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]/60 flex flex-wrap justify-between gap-2">' +
               '  <span><strong>' + (s.is_current ? "Sesiunea curentă ✓" : "Dispozitiv") + "</strong> · IP: " + U.escapeHtml(s.ip_hint || "—") + " · " + U.escapeHtml(String(s.user_agent || "").slice(0, 60)) + "</span>" +
-              '  <span class="text-[#34383D]/60">Expiră: ' + U.escapeHtml(formatUtcToChisinau(s.expires_at)) + "</span>" +
+              '  <span class="text-[#282824]/60">Expiră: ' + U.escapeHtml(formatUtcToChisinau(s.expires_at)) + "</span>" +
               "</div>"
             );
           }).join("")
@@ -1870,7 +2114,102 @@
     loadSecurityPanel();
   });
 
-  // ======================== 11. AUDIT LOG ========================
+  // ======================== 3. CLIENȚI & ISTORIC ========================
+  async function loadClients() {
+    var q = document.getElementById("clientsSearchQ")?.value.trim() || "";
+    var qs = q ? "?q=" + encodeURIComponent(q) : "";
+    try {
+      var res = await U.apiFetch("/api/clients" + qs);
+      state.clients = res.clients || [];
+      renderClients();
+    } catch (err) {
+      showToast(err.message || "Eroare încărcare clienți.", true);
+    }
+  }
+
+  function renderClients() {
+    var box = document.getElementById("clientsList");
+    var pill = document.getElementById("clientsCountPill");
+    if (pill) pill.textContent = state.clients.length + " clienți";
+    if (!box) return;
+
+    box.innerHTML = state.clients.length
+      ? state.clients.map(function (c) {
+          var isSel = state.activeClientKey === c.client_key;
+          return (
+            '<div class="adm-card p-4 flex flex-wrap items-center justify-between gap-3 ' + (isSel ? "border-[#244B3B] ring-1 ring-[#244B3B]" : "") + '">' +
+            '  <div class="min-w-0 space-y-0.5">' +
+            '    <div class="font-bold text-[14px] text-[#282824] truncate">' + U.escapeHtml(c.client_name) + "</div>" +
+            '    <div class="text-[12px] text-[#5A5952] tabular-nums">' + U.escapeHtml(c.client_phone || "—") + (c.client_email ? " · " + U.escapeHtml(c.client_email) : "") + "</div>" +
+            '    <div class="flex flex-wrap gap-1.5 pt-1 text-[11px] font-semibold">' +
+            '      <span class="px-2 py-0.5 rounded-full bg-[#ECF2EF] text-[#244B3B]">' + c.total_bookings + " vizite (" + c.completed_bookings + " fin.)</span>" +
+            (c.total_paid_mdl > 0 ? '<span class="px-2 py-0.5 rounded-full bg-[#F7F4EE] border border-[#E8E0D4] text-[#282824]">' + c.total_paid_mdl + " MDL achitat</span>" : "") +
+            (c.last_booking_date ? '<span class="text-[#5A5952]">Ultima: ' + U.escapeHtml(c.last_booking_date) + "</span>" : "") +
+            "    </div>" +
+            "  </div>" +
+            '  <button type="button" data-client-key="' + U.escapeHtml(c.client_key) + '" class="px-3.5 py-2 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[11px] font-semibold shrink-0">Vezi istoric</button>' +
+            "</div>"
+          );
+        }).join("")
+      : '<div class="adm-card p-6 text-center text-[13px] text-[#5A5952]">Nicio clientă găsită.</div>';
+
+    box.querySelectorAll("[data-client-key]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        state.activeClientKey = b.getAttribute("data-client-key");
+        renderClients();
+        renderClientHistory(state.activeClientKey);
+      });
+    });
+
+    if (state.activeClientKey) renderClientHistory(state.activeClientKey);
+  }
+
+  function renderClientHistory(key) {
+    var box = document.getElementById("clientHistoryBox");
+    var cl = state.clients.find(function (c) { return c.client_key === key; });
+    if (!box || !cl) return;
+
+    var histHtml = (cl.history || []).map(function (h) {
+      var st = STATUS_BADGES[h.status] || STATUS_BADGES.pending;
+      return (
+        '<div class="p-3 rounded-2xl bg-[#FCFBF8] border border-[#E8E0D4] space-y-1 text-[12px]">' +
+        '  <div class="flex items-center justify-between gap-2">' +
+        '    <strong class="text-[#282824] tabular-nums">' + U.escapeHtml(h.local_date + " " + h.local_time) + "</strong>" +
+        '    <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ' + st.cls + '">' + U.escapeHtml(st.label) + "</span>" +
+        "  </div>" +
+        '  <div class="font-medium text-[#244B3B]">' + U.escapeHtml(h.service) + "</div>" +
+        '  <div class="flex items-center justify-between text-[#5A5952] text-[11px]">' +
+        '    <span>Specialist: ' + U.escapeHtml(h.staff_name || "—") + "</span>" +
+        (Number(h.paid_amount_mdl) > 0 ? '<strong class="text-[#282824]">' + Number(h.paid_amount_mdl) + " MDL</strong>" : "") +
+        "  </div>" +
+        (h.notes ? '<div class="text-[11px] italic text-[#5A5952] pt-0.5">Notă: ' + U.escapeHtml(h.notes) + "</div>" : "") +
+        "</div>"
+      );
+    }).join("");
+
+    box.innerHTML =
+      '<div class="flex items-start justify-between gap-2 pb-3 border-b border-[#E8E0D4]">' +
+      '  <div class="min-w-0">' +
+      '    <h3 class="font-editorial text-[24px] font-bold text-[#282824] truncate">' + U.escapeHtml(cl.client_name) + "</h3>" +
+      '    <div class="text-[12px] text-[#5A5952] tabular-nums">' + U.escapeHtml(cl.client_phone || "—") + (cl.client_email ? " · " + U.escapeHtml(cl.client_email) : "") + "</div>" +
+      "  </div>" +
+      '  <button id="rebookClientBtn" type="button" class="shrink-0 px-3 py-1.5 rounded-full bg-[#244B3B] text-white text-[11px] font-semibold">+ Programează</button>' +
+      "</div>" +
+      '<div class="space-y-2 max-h-[480px] overflow-y-auto pr-0.5">' + (histHtml || '<p class="text-[12px] text-[#5A5952]">Fără istoric.</p>') + "</div>";
+
+    document.getElementById("rebookClientBtn")?.addEventListener("click", function () {
+      openManualBookingModal(getChisinauTodayIso(), "");
+      document.getElementById("mbClientName").value = cl.client_name || "";
+      document.getElementById("mbClientPhone").value = cl.client_phone || "";
+      document.getElementById("mbClientEmail").value = cl.client_email || "";
+    });
+  }
+
+  document.getElementById("clientsSearchQ")?.addEventListener("input", function () {
+    loadClients();
+  });
+
+  // ======================== 12. AUDIT LOG ========================
   async function loadAuditLogs() {
     var ent = document.getElementById("auditEntityFilter")?.value || "";
     var res = await U.apiFetch("/api/audit?limit=100" + (ent ? "&entity_type=" + encodeURIComponent(ent) : ""));
@@ -1880,14 +2219,14 @@
           return (
             '<div class="adm-card p-3.5 text-[12px] space-y-1">' +
             '  <div class="flex flex-wrap items-center justify-between gap-2">' +
-            '    <span><strong class="text-[#0D967A]">' + U.escapeHtml(l.action) + "</strong> · " + U.escapeHtml(l.entity_type + "#" + l.entity_id) + "</span>" +
-            '    <span class="text-[#34383D]/60 tabular-nums">' + U.escapeHtml(formatUtcToChisinau(l.created_at)) + " · " + U.escapeHtml(l.actor_email) + "</span>" +
+            '    <span><strong class="text-[#244B3B]">' + U.escapeHtml(l.action) + "</strong> · " + U.escapeHtml(l.entity_type + "#" + l.entity_id) + "</span>" +
+            '    <span class="text-[#282824]/60 tabular-nums">' + U.escapeHtml(formatUtcToChisinau(l.created_at)) + " · " + U.escapeHtml(l.actor_email) + "</span>" +
             "  </div>" +
-            (l.after_json ? '<pre class="text-[11px] bg-[#FAF8F4] p-2 rounded-xl overflow-x-auto text-[#34383D]/80">' + U.escapeHtml(l.after_json) + "</pre>" : "") +
+            (l.after_json ? '<pre class="text-[11px] bg-[#FCFBF8] p-2 rounded-xl overflow-x-auto text-[#282824]/80">' + U.escapeHtml(l.after_json) + "</pre>" : "") +
             "</div>"
           );
         }).join("")
-      : '<p class="text-[13px] text-[#34383D]/60">Nu există înregistrări în jurnal.</p>';
+      : '<p class="text-[13px] text-[#282824]/60">Nu există înregistrări în jurnal.</p>';
   }
   document.getElementById("auditEntityFilter")?.addEventListener("change", loadAuditLogs);
   document.getElementById("auditRefreshBtn")?.addEventListener("click", loadAuditLogs);

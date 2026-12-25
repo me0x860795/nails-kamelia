@@ -12,6 +12,8 @@ export async function onRequestGet({ request, env }) {
   const urls = [
     { loc: `${origin}/`, changefreq: "daily", priority: "1.0" },
     { loc: `${origin}/recenzie`, changefreq: "weekly", priority: "0.6" },
+    { loc: `${origin}/termeni`, changefreq: "monthly", priority: "0.4" },
+    { loc: `${origin}/confidentialitate`, changefreq: "monthly", priority: "0.4" },
   ];
 
   if (env.DB) {

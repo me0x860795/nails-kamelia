@@ -11,7 +11,7 @@
   <meta property="og:title" content="Kamelia Nail Studio — Manichiură, Alungire &amp; Pedichiură în Chișinău">
   <meta property="og:description" content="Eleganță impecabilă în fiecare detaliu. Programează-te online la Kamelia Nail Studio în Chișinău.">
   <meta property="og:url" content="https://nails.kamelia.md/">
-  <meta property="og:image" content="https://nails.kamelia.md/assets/hero-manicure.svg">
+  <meta property="og:image" content="https://nails.kamelia.md/assets/hero-luxury.jpg">
   <link rel="canonical" href="https://nails.kamelia.md/">
   <link rel="sitemap" type="application/xml" href="/sitemap.xml">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
@@ -19,14 +19,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/assets/style.css?v=5">
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-  <script type="application/ld+json">
+  <script id="schemaJsonLd" type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "NailSalon",
+      "@type": "BeautySalon",
       "name": "Kamelia Nail Studio",
       "url": "https://nails.kamelia.md/",
-      "priceRange": "80-680 MDL",
+      "image": "https://nails.kamelia.md/assets/hero-luxury.jpg",
+      "priceRange": "150-750 MDL",
       "address": {
         "@type": "PostalAddress",
         "addressLocality": "Chișinău",
@@ -36,15 +38,15 @@
   </script>
   <style>
     :root {
-      --bg-ivory: #F5F1EB;
-      --surface-warm: #FAF8F4;
+      --bg-ivory: #F7F4EE;
+      --surface-warm: #FCFBF8;
       --surface-white: #FFFFFF;
-      --kamelia: #12B896;
-      --kamelia-dark: #0D967A;
-      --beige: #D8C5B5;
-      --ink: #34383D;
-      --ink-deep: #23262A;
-      --gold: #C6A468;
+      --kamelia: #244B3B;
+      --kamelia-dark: #19372B;
+      --beige: #E8E0D4;
+      --ink: #282824;
+      --ink-deep: #282824;
+      --gold: #B69A69;
     }
 
     body {
@@ -81,7 +83,7 @@
     }
     .lux-nav-link:hover,
     .lux-nav-link.active {
-      color: var(--kamelia-dark);
+      color: var(--kamelia);
     }
     .lux-nav-link:hover::after,
     .lux-nav-link.active::after {
@@ -90,13 +92,13 @@
 
     .lux-card {
       background: var(--surface-white);
-      border: 1px solid rgba(216, 197, 181, 0.55);
-      box-shadow: 0 12px 32px -18px rgba(52, 56, 61, 0.14);
+      border: 1px solid rgba(232, 224, 212, 0.9);
+      box-shadow: 0 12px 32px -18px rgba(40, 40, 36, 0.12);
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
     }
     .lux-card:hover {
-      border-color: rgba(18, 184, 150, 0.45);
-      box-shadow: 0 20px 44px -20px rgba(52, 56, 61, 0.18);
+      border-color: rgba(36, 75, 59, 0.42);
+      box-shadow: 0 20px 44px -20px rgba(40, 40, 36, 0.16);
     }
 
     .lux-photo-zoom {
@@ -135,49 +137,49 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body data-i18n-title="page_title_home" class="min-h-screen antialiased selection:bg-[#12B896]/20 selection:text-[#23262A]">
+<body data-i18n-title="page_title_home" class="min-h-screen antialiased selection:bg-[#244B3B]/20 selection:text-[#282824]">
 
   <!-- Sticky Luxury Navigation -->
-  <header id="topNav" class="sticky top-0 z-40 bg-[#F5F1EB]/95 backdrop-blur-md border-b border-[#D8C5B5]/55 transition-shadow duration-300">
+  <header id="topNav" class="sticky top-0 z-40 bg-[#F7F4EE]/95 backdrop-blur-md border-b border-[#E8E0D4] transition-shadow duration-300">
     <div class="max-w-[1240px] mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-[78px] flex items-center justify-between gap-2 sm:gap-4">
       <!-- Brand Wordmark -->
       <a href="#top" class="flex items-center gap-2 sm:gap-3 shrink-0 group min-w-0" aria-label="Kamelia Nail Studio">
         <img src="/assets/brand-mark.svg" alt="Kamelia Crest" class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl transition-transform duration-300 group-hover:scale-105 shrink-0">
         <div class="leading-none">
-          <div class="font-editorial text-[18px] sm:text-[25px] font-bold tracking-[0.08em] sm:tracking-[0.1em] text-[#23262A] group-hover:text-[#0D967A] transition-colors">
+          <div class="font-editorial text-[18px] sm:text-[25px] font-bold tracking-[0.08em] sm:tracking-[0.1em] text-[#282824] group-hover:text-[#244B3B] transition-colors">
             KAMELIA
           </div>
-          <div class="text-[8px] sm:text-[10px] font-semibold uppercase tracking-[0.2em] sm:tracking-[0.28em] text-[#34383D]/60 mt-0.5">
+          <div class="text-[8px] sm:text-[10px] font-semibold uppercase tracking-[0.2em] sm:tracking-[0.28em] text-[#5A5952] mt-0.5">
             Nail Studio
           </div>
         </div>
       </a>
 
       <!-- Desktop Links -->
-      <nav class="hidden lg:flex items-center gap-6 text-[13px] font-medium text-[#34383D]" aria-label="Navigare principală">
+      <nav class="hidden lg:flex items-center gap-6 text-[13px] font-medium text-[#282824]" aria-label="Navigare principală">
         <a href="#top" data-nav-sec="top" data-i18n="nav_home" class="lux-nav-link active">Acasă</a>
-        <a href="#about" data-nav-sec="about" data-i18n="nav_about" class="lux-nav-link">Despre noi</a>
         <a href="#services" data-nav-sec="services" data-i18n="nav_services" class="lux-nav-link">Servicii</a>
-        <a href="#gallery" data-nav-sec="gallery" data-i18n="nav_gallery" class="lux-nav-link">Lucrări</a>
+        <a href="#gallery" data-nav-sec="gallery" data-i18n="nav_gallery" class="lux-nav-link">Portofoliu</a>
         <a href="#team" data-nav-sec="team" data-i18n="nav_team" class="lux-nav-link">Echipa</a>
+        <a href="#about" data-nav-sec="about" data-i18n="nav_about" class="lux-nav-link">Despre noi</a>
         <a href="#reviews" data-nav-sec="reviews" data-i18n="nav_reviews" class="lux-nav-link">Recenzii</a>
         <a href="#contact" data-nav-sec="contact" data-i18n="nav_contact" class="lux-nav-link">Contact</a>
       </nav>
 
-      <!-- Right Controls: Clock + Language + Admin + Book CTA -->
+      <!-- Right Controls: Chisinau Clock + Circular Flag Language Switcher + Book CTA -->
       <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
         <!-- Live Europe/Chisinau Clock -->
         <div
           id="chisinauClock"
-          class="flex items-center sm:flex-col sm:items-end gap-1 sm:gap-0 leading-tight text-right px-2 py-1 sm:py-0 sm:px-0 sm:pr-3 rounded-full sm:rounded-none bg-white/80 sm:bg-transparent border sm:border-0 sm:border-r border-[#D8C5B5]/70 shrink-0"
+          class="flex items-center sm:flex-col sm:items-end gap-1 sm:gap-0 leading-tight text-right px-2 py-1 sm:py-0 sm:px-0 sm:pr-3 rounded-full sm:rounded-none bg-white/90 sm:bg-transparent border sm:border-0 sm:border-r border-[#E8E0D4] shrink-0"
           aria-label="Ora locală Chișinău"
         >
-          <span data-clock-city class="hidden sm:block text-[9px] font-bold uppercase tracking-[0.18em] text-[#8E7B68]">CHIȘINĂU</span>
-          <span data-clock-time class="text-[10.5px] sm:text-[13px] font-bold tabular-nums text-[#23262A]">--:--:--</span>
-          <span data-clock-date class="hidden md:block text-[10px] text-[#34383D]/65 whitespace-nowrap"></span>
+          <span data-clock-city class="hidden sm:block text-[9px] font-bold uppercase tracking-[0.18em] text-[#B69A69]">CHIȘINĂU</span>
+          <span data-clock-time class="text-[10.5px] sm:text-[13px] font-bold tabular-nums text-[#282824]"></span>
+          <span data-clock-date class="hidden md:block text-[10px] text-[#5A5952] whitespace-nowrap"></span>
         </div>
 
-        <!-- Language Dropdown -->
+        <!-- Circular Flag Language Dropdown -->
         <div class="relative">
           <button
             type="button"
@@ -185,13 +187,11 @@
             aria-haspopup="listbox"
             aria-expanded="false"
             aria-label="Select Language"
-            class="inline-flex items-center gap-1 h-8 sm:h-9 px-2 sm:px-3 rounded-full bg-white/80 border border-[#D8C5B5]/70 text-[11px] sm:text-[12px] font-semibold text-[#34383D] hover:border-[#12B896] transition"
+            class="inline-flex items-center gap-1.5 h-8 sm:h-9 px-2 sm:px-3 rounded-full bg-white/90 border border-[#E8E0D4] text-[11px] sm:text-[12px] font-semibold text-[#282824] hover:border-[#244B3B] transition"
           >
-            <svg class="w-3.5 h-3.5 text-[#12B896]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
-            </svg>
+            <span data-lang-flag class="flag-dot"></span>
             <span data-lang-code>RO</span>
-            <svg class="w-3 h-3 text-[#34383D]/55" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <svg class="w-3 h-3 text-[#5A5952]" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
               <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06z" clip-rule="evenodd"/>
             </svg>
           </button>
@@ -199,35 +199,24 @@
           <div
             id="langMenu"
             role="listbox"
-            class="hidden absolute right-0 mt-2 w-40 bg-white border border-[#D8C5B5]/70 rounded-2xl shadow-lg py-1.5 z-50"
+            class="hidden absolute right-0 mt-2 w-44 bg-white border border-[#E8E0D4] rounded-2xl shadow-lg py-1.5 z-50"
           >
-            <button type="button" role="option" data-lang-option="ro" class="w-full text-left px-3.5 py-2 text-[13px] text-[#34383D] hover:bg-[#F5F1EB] flex items-center justify-between">
-              <span>Română</span><span class="text-[11px] font-bold text-[#34383D]/60">RO</span>
+            <button type="button" role="option" data-lang-option="ro" class="w-full text-left px-3.5 py-2 text-[13px] text-[#282824] hover:bg-[#F7F4EE] flex items-center justify-between gap-2">
+              <span class="flex items-center gap-2.5"><span data-flag-icon="ro" class="flag-dot"></span><span>Română</span></span><span class="text-[11px] font-bold text-[#5A5952]">RO</span>
             </button>
-            <button type="button" role="option" data-lang-option="ru" class="w-full text-left px-3.5 py-2 text-[13px] text-[#34383D] hover:bg-[#F5F1EB] flex items-center justify-between">
-              <span>Русский</span><span class="text-[11px] font-bold text-[#34383D]/60">RU</span>
+            <button type="button" role="option" data-lang-option="ru" class="w-full text-left px-3.5 py-2 text-[13px] text-[#282824] hover:bg-[#F7F4EE] flex items-center justify-between gap-2">
+              <span class="flex items-center gap-2.5"><span data-flag-icon="ru" class="flag-dot"></span><span>Русский</span></span><span class="text-[11px] font-bold text-[#5A5952]">RU</span>
             </button>
-            <button type="button" role="option" data-lang-option="en" class="w-full text-left px-3.5 py-2 text-[13px] text-[#34383D] hover:bg-[#F5F1EB] flex items-center justify-between">
-              <span>English</span><span class="text-[11px] font-bold text-[#34383D]/60">EN</span>
+            <button type="button" role="option" data-lang-option="en" class="w-full text-left px-3.5 py-2 text-[13px] text-[#282824] hover:bg-[#F7F4EE] flex items-center justify-between gap-2">
+              <span class="flex items-center gap-2.5"><span data-flag-icon="en" class="flag-dot"></span><span>English</span></span><span class="text-[11px] font-bold text-[#5A5952]">EN</span>
             </button>
           </div>
         </div>
 
         <a
-          href="/admin/"
-          title="Administrare salon"
-          aria-label="Logare salon"
-          class="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/80 border border-[#D8C5B5]/70 text-[#34383D]/70 hover:text-[#0D967A] hover:border-[#12B896] transition"
-        >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <circle cx="12" cy="8" r="4"/><path stroke-linecap="round" d="M5 20a7 7 0 0 1 14 0"/>
-          </svg>
-        </a>
-
-        <a
           href="#booking"
           data-i18n="cta_book"
-          class="hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#12B896] hover:bg-[#0D967A] text-white text-[13px] font-semibold tracking-wide shadow-sm transition"
+          class="hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[13px] font-semibold tracking-wide shadow-sm transition"
         >
           Programează-te
         </a>
@@ -237,7 +226,7 @@
           type="button"
           aria-label="Menu"
           aria-expanded="false"
-          class="lg:hidden inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/80 border border-[#D8C5B5]/70 text-[#34383D] shrink-0"
+          class="lg:hidden inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/90 border border-[#E8E0D4] text-[#282824] shrink-0"
         >
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/>
@@ -247,44 +236,64 @@
     </div>
 
     <!-- Mobile Navigation Drawer -->
-    <div id="mobileNavMenu" class="hidden lg:hidden border-t border-[#D8C5B5]/45 bg-[#FAF8F4] px-5 py-5 space-y-1.5 shadow-lg">
-      <a href="#top" data-i18n="nav_home" class="block py-2 text-[15px] font-medium text-[#34383D] hover:text-[#0D967A]">Acasă</a>
-      <a href="#about" data-i18n="nav_about" class="block py-2 text-[15px] font-medium text-[#34383D] hover:text-[#0D967A]">Despre noi</a>
-      <a href="#services" data-i18n="nav_services" class="block py-2 text-[15px] font-medium text-[#34383D] hover:text-[#0D967A]">Servicii</a>
-      <a href="#gallery" data-i18n="nav_gallery" class="block py-2 text-[15px] font-medium text-[#34383D] hover:text-[#0D967A]">Lucrări</a>
-      <a href="#team" data-i18n="nav_team" class="block py-2 text-[15px] font-medium text-[#34383D] hover:text-[#0D967A]">Echipa</a>
-      <a href="#reviews" data-i18n="nav_reviews" class="block py-2 text-[15px] font-medium text-[#34383D] hover:text-[#0D967A]">Recenzii</a>
-      <a href="#contact" data-i18n="nav_contact" class="block py-2 text-[15px] font-medium text-[#34383D] hover:text-[#0D967A]">Contact</a>
-      <div class="pt-3 flex gap-2.5 border-t border-[#D8C5B5]/45">
-        <a href="#booking" data-i18n="cta_book" class="flex-1 text-center py-2.5 rounded-full bg-[#12B896] text-white text-[13px] font-semibold">Programează-te</a>
-        <a href="/admin/" data-i18n="nav_admin" class="px-4 py-2.5 rounded-full border border-[#D8C5B5] bg-white text-[#34383D] text-[13px] font-semibold">Logare salon</a>
+    <div id="mobileNavMenu" class="hidden lg:hidden border-t border-[#E8E0D4] bg-[#FCFBF8] px-5 py-5 space-y-1.5 shadow-lg">
+      <a href="#top" data-i18n="nav_home" class="block py-2 text-[15px] font-medium text-[#282824] hover:text-[#244B3B]">Acasă</a>
+      <a href="#services" data-i18n="nav_services" class="block py-2 text-[15px] font-medium text-[#282824] hover:text-[#244B3B]">Servicii</a>
+      <a href="#gallery" data-i18n="nav_gallery" class="block py-2 text-[15px] font-medium text-[#282824] hover:text-[#244B3B]">Portofoliu</a>
+      <a href="#team" data-i18n="nav_team" class="block py-2 text-[15px] font-medium text-[#282824] hover:text-[#244B3B]">Echipa</a>
+      <a href="#about" data-i18n="nav_about" class="block py-2 text-[15px] font-medium text-[#282824] hover:text-[#244B3B]">Despre noi</a>
+      <a href="#reviews" data-i18n="nav_reviews" class="block py-2 text-[15px] font-medium text-[#282824] hover:text-[#244B3B]">Recenzii</a>
+      <a href="#contact" data-i18n="nav_contact" class="block py-2 text-[15px] font-medium text-[#282824] hover:text-[#244B3B]">Contact</a>
+      <div class="pt-3 border-t border-[#E8E0D4]">
+        <a href="#booking" data-i18n="cta_book" class="block w-full text-center py-2.5 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[13px] font-semibold">Programează-te</a>
       </div>
     </div>
   </header>
+  <script>
+    (function () {
+      try {
+        var box = document.getElementById("chisinauClock");
+        if (!box) return;
+        var now = new Date();
+        var tEl = box.querySelector("[data-clock-time]");
+        var dEl = box.querySelector("[data-clock-date]");
+        if (tEl) {
+          tEl.textContent = new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Europe/Chisinau", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+          }).format(now);
+        }
+        if (dEl) {
+          dEl.textContent = new Intl.DateTimeFormat("ro-RO", {
+            timeZone: "Europe/Chisinau", day: "numeric", month: "long", year: "numeric"
+          }).format(now);
+        }
+      } catch (_) {}
+    })();
+  </script>
 
   <main>
 
-    <!-- 1. HERO SECTION (Ivory #F5F1EB + Editorial Salon Photography) -->
+    <!-- 1. HERO SECTION (Ivory #F7F4EE + Editorial Salon Photography) -->
     <section id="top" class="relative overflow-hidden pt-8 pb-14 sm:pt-12 sm:pb-20 lg:pt-16 lg:pb-24">
-      <div class="pointer-events-none absolute -top-24 right-0 w-[420px] h-[420px] rounded-full bg-[#D8C5B5]/20 blur-3xl"></div>
-      <div class="pointer-events-none absolute bottom-0 -left-24 w-[360px] h-[360px] rounded-full bg-[#12B896]/10 blur-3xl"></div>
+      <div class="pointer-events-none absolute -top-24 right-0 w-[420px] h-[420px] rounded-full bg-[#E8E0D4]/20 blur-3xl"></div>
+      <div class="pointer-events-none absolute bottom-0 -left-24 w-[360px] h-[360px] rounded-full bg-[#244B3B]/10 blur-3xl"></div>
 
       <div class="relative max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <!-- Hero Left Column -->
           <div class="lg:col-span-6 min-w-0 space-y-6">
             <div class="inline-flex items-center gap-2.5">
-              <span class="w-8 h-[1px] bg-[#C6A468]"></span>
-              <span data-i18n="hero_eyebrow" class="text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.22em] text-[#0D967A]">
+              <span class="w-8 h-[1px] bg-[#B69A69]"></span>
+              <span data-i18n="hero_eyebrow" class="text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.22em] text-[#244B3B]">
                 Chișinău · Atelier Luxury de Manichiură &amp; Pedichiură
               </span>
             </div>
 
-            <h1 data-i18n="hero_headline" class="font-editorial text-[40px] sm:text-[52px] xl:text-[62px] font-semibold text-[#23262A] leading-[1.04] tracking-[-0.01em]">
+            <h1 data-i18n="hero_headline" class="font-editorial text-[40px] sm:text-[52px] xl:text-[62px] font-semibold text-[#282824] leading-[1.04] tracking-[-0.01em]">
               Eleganță impecabilă în fiecare detaliu
             </h1>
 
-            <p data-i18n="hero_subtext" class="text-[15px] sm:text-[16px] text-[#34383D]/80 leading-[1.7] max-w-xl">
+            <p data-i18n="hero_subtext" class="text-[15px] sm:text-[16px] text-[#282824]/80 leading-[1.7] max-w-xl">
               Arhitectură fină a unghiilor, manichiură combinată și pedichiură SMART într-un spațiu calm, cu sterilizare medicală la autoclav.
             </p>
 
@@ -293,55 +302,55 @@
               <a
                 href="#booking"
                 data-i18n="cta_book"
-                class="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-[#12B896] hover:bg-[#0D967A] text-white text-[14px] font-semibold tracking-wide shadow-[0_14px_28px_-12px_rgba(18,184,150,0.65)] transition"
+                class="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[14px] font-semibold tracking-wide shadow-[0_14px_28px_-12px_rgba(36, 75, 59,0.65)] transition"
               >
                 Programează-te
               </a>
               <a
                 href="#services"
                 data-i18n="hero_cta_services"
-                class="inline-flex items-center justify-center px-6 py-3.5 rounded-full bg-white border border-[#D8C5B5] hover:border-[#12B896] text-[#34383D] hover:text-[#0D967A] text-[14px] font-semibold transition"
+                class="inline-flex items-center justify-center px-6 py-3.5 rounded-full bg-white border border-[#E8E0D4] hover:border-[#244B3B] text-[#282824] hover:text-[#244B3B] text-[14px] font-semibold transition"
               >
                 Descoperă serviciile
               </a>
             </div>
 
             <!-- Live Metadata Strip -->
-            <div class="pt-5 border-t border-[#D8C5B5]/55 flex flex-wrap items-center gap-x-6 gap-y-3 text-[13px] text-[#34383D]/80">
-              <a id="heroRatingBadge" href="#reviews" class="hidden inline-flex items-center gap-2 font-semibold text-[#23262A] hover:text-[#0D967A] transition">
-                <span class="text-[#C6A468] text-base leading-none">★</span>
+            <div class="pt-5 border-t border-[#E8E0D4]/55 flex flex-wrap items-center gap-x-6 gap-y-3 text-[13px] text-[#282824]/80">
+              <a id="heroRatingBadge" href="#reviews" class="hidden inline-flex items-center gap-2 font-semibold text-[#282824] hover:text-[#244B3B] transition">
+                <span class="text-[#B69A69] text-base leading-none">★</span>
                 <span id="heroRatingVal" class="tabular-nums">—</span>
-                <span class="text-[#D8C5B5]">·</span>
-                <span id="heroReviewCount" class="font-normal text-[#34383D]/70 tabular-nums">0</span>
-                <span data-i18n="reviews_count_label" class="font-normal text-[#34383D]/70">recenzii</span>
+                <span class="text-[#E8E0D4]">·</span>
+                <span id="heroReviewCount" class="font-normal text-[#282824]/70 tabular-nums">0</span>
+                <span data-i18n="reviews_count_label" class="font-normal text-[#282824]/70">recenzii</span>
               </a>
 
               <div class="inline-flex items-center gap-1.5">
-                <svg class="w-4 h-4 text-[#12B896] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <svg class="w-4 h-4 text-[#244B3B] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/>
                 </svg>
                 <span id="heroAddress">Chișinău</span>
               </div>
 
-              <div class="inline-flex items-center gap-1.5 text-[#34383D]/75">
-                <svg class="w-4 h-4 text-[#C6A468] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <div class="inline-flex items-center gap-1.5 text-[#282824]/75">
+                <svg class="w-4 h-4 text-[#B69A69] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                   <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
                 </svg>
                 <span id="heroHoursCompact" class="leading-snug"></span>
               </div>
 
               <div class="flex items-center gap-2 ml-auto">
-                <a id="topIgBtn" href="#" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="hidden w-9 h-9 rounded-full bg-white border border-[#D8C5B5]/70 flex items-center justify-center text-[#34383D] hover:border-[#12B896] hover:text-[#0D967A] transition">
+                <a id="topIgBtn" href="#" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="hidden w-9 h-9 rounded-full bg-white border border-[#E8E0D4]/70 flex items-center justify-center text-[#282824] hover:border-[#244B3B] hover:text-[#244B3B] transition">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                     <rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
                   </svg>
                 </a>
-                <a id="topTtBtn" href="#" target="_blank" rel="noopener noreferrer" aria-label="TikTok" class="hidden w-9 h-9 rounded-full bg-white border border-[#D8C5B5]/70 flex items-center justify-center text-[#34383D] hover:border-[#12B896] hover:text-[#0D967A] transition">
+                <a id="topTtBtn" href="#" target="_blank" rel="noopener noreferrer" aria-label="TikTok" class="hidden w-9 h-9 rounded-full bg-white border border-[#E8E0D4]/70 flex items-center justify-center text-[#282824] hover:border-[#244B3B] hover:text-[#244B3B] transition">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 1 1-2.88-2.88c.26 0 .52.04.76.1V9.4a6.33 6.33 0 0 0-.76-.05A6.34 6.34 0 1 0 15.82 15.7V8.77a8.18 8.18 0 0 0 4.77 1.52V6.84c-.34 0-.68-.05-1-.15z"/>
                   </svg>
                 </a>
-                <button id="topShareBtn" type="button" aria-label="Share" class="w-9 h-9 rounded-full bg-white border border-[#D8C5B5]/70 flex items-center justify-center text-[#34383D] hover:border-[#12B896] hover:text-[#0D967A] transition">
+                <button id="topShareBtn" type="button" aria-label="Share" class="w-9 h-9 rounded-full bg-white border border-[#E8E0D4]/70 flex items-center justify-center text-[#282824] hover:border-[#244B3B] hover:text-[#244B3B] transition">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                     <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
                     <path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/>
@@ -355,28 +364,28 @@
           <div class="lg:col-span-6 min-w-0 relative">
             <div class="relative max-w-[540px] mx-auto lg:ml-auto">
               <!-- Subtle Gold Frame Backdrop -->
-              <div class="hidden sm:block absolute -inset-3 rounded-[28px] border border-[#C6A468]/35 pointer-events-none"></div>
+              <div class="hidden sm:block absolute -inset-3 rounded-[28px] border border-[#B69A69]/45 pointer-events-none"></div>
 
-              <div class="relative rounded-[24px] overflow-hidden bg-white border border-[#D8C5B5]/65 shadow-[0_28px_64px_-24px_rgba(35,38,42,0.25)] aspect-[4/4.6] sm:aspect-[4/4.3]">
-                <img id="mosaicImg1" src="/assets/hero-manicure.svg" alt="Kamelia Nail Studio" class="w-full h-full object-cover cursor-pointer transition duration-500 hover:scale-[1.02]">
-                <div class="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#23262A]/45 via-transparent to-transparent"></div>
+              <div class="relative rounded-[24px] overflow-hidden bg-white border border-[#E8E0D4] shadow-[0_28px_64px_-24px_rgba(40,40,36,0.22)] aspect-[4/4.35]">
+                <img id="mosaicImg1" src="/assets/hero-luxury.jpg" alt="Kamelia Nail Studio" class="w-full h-full object-cover cursor-pointer transition duration-500 hover:scale-[1.02]">
+                <div class="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#282824]/45 via-transparent to-transparent"></div>
                 <a
                   href="#gallery"
                   data-i18n="gallery_view_all"
-                  class="absolute bottom-4 right-4 px-4 py-2 rounded-full bg-white/95 backdrop-blur border border-[#D8C5B5]/70 text-[12px] font-semibold text-[#23262A] hover:border-[#12B896] hover:text-[#0D967A] shadow-sm transition"
+                  class="absolute bottom-4 right-4 px-4 py-2 rounded-full bg-white/95 backdrop-blur border border-[#E8E0D4] text-[12px] font-semibold text-[#282824] hover:border-[#244B3B] hover:text-[#244B3B] shadow-sm transition"
                 >
                   Vezi toate pozele
                 </a>
               </div>
 
               <!-- Secondary Floating Real-Work Detail Card (Desktop/Tablet) -->
-              <div class="hidden sm:block absolute -bottom-5 -left-6 w-36 md:w-44 aspect-square rounded-2xl overflow-hidden border-[3px] border-[#F5F1EB] shadow-xl bg-white">
-                <img id="mosaicImg2" src="/assets/hero-manicure.svg" alt="Kamelia Detaliu" class="w-full h-full object-cover cursor-pointer transition duration-500 hover:scale-105">
+              <div class="hidden sm:block absolute -bottom-5 -left-6 w-36 md:w-44 aspect-square rounded-2xl overflow-hidden border-[3px] border-[#F7F4EE] shadow-xl bg-white">
+                <img id="mosaicImg2" src="/assets/hero-luxury.jpg" alt="Kamelia Detaliu" class="w-full h-full object-cover cursor-pointer transition duration-500 hover:scale-105">
               </div>
 
               <!-- Hygiene Guarantee Floating Chip -->
-              <div class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/95 backdrop-blur border border-[#D8C5B5]/70 shadow-md absolute top-4 left-4 text-[11px] font-semibold text-[#34383D]">
-                <span class="w-2 h-2 rounded-full bg-[#12B896]"></span>
+              <div class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/95 backdrop-blur border border-[#E8E0D4] shadow-md absolute top-4 left-4 text-[11px] font-semibold text-[#282824]">
+                <span class="w-2 h-2 rounded-full bg-[#244B3B]"></span>
                 <span data-i18n="hero_certified_pill">Autoclav clasa B · Pachete sigilate</span>
               </div>
             </div>
@@ -388,15 +397,16 @@
     <!-- ACTIVE PROMO / CONTEST CAMPAIGN BANNER (shown ONLY when active promotion exists in D1) -->
     <section id="promoSection" class="hidden pb-14">
       <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="rounded-[24px] overflow-hidden border border-[#C6A468]/45 bg-[#23262A] text-white shadow-[0_24px_60px_-20px_rgba(35,38,42,0.4)]">
+        <div class="rounded-[24px] overflow-hidden border border-[#B69A69]/60 bg-[#244B3B] text-white shadow-[0_24px_60px_-20px_rgba(36,75,59,0.45)]">
           <div class="grid lg:grid-cols-12 items-center">
             <div class="lg:col-span-8 p-6 sm:p-9 space-y-5">
               <div class="flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-2">
-                  <span id="promoTypePill" class="px-3.5 py-1 rounded-full bg-[#12B896] text-white text-[11px] font-bold uppercase tracking-wider"></span>
-                  <span id="promoHomeDiscount" class="hidden px-3.5 py-1 rounded-full bg-[#C6A468] text-[#23262A] text-[11px] font-bold"></span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="promoTypePill" class="px-3.5 py-1 rounded-full bg-[#B69A69] text-[#282824] text-[11px] font-bold uppercase tracking-wider"></span>
+                  <span id="promoHomeDiscount" class="hidden px-3.5 py-1 rounded-full bg-white text-[#244B3B] text-[11px] font-bold"></span>
+                  <span id="promoHomePrices" class="hidden inline-flex items-baseline gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-[#B69A69]/45 text-xs"></span>
                 </div>
-                <div class="flex items-center gap-1.5 text-xs font-medium text-white/85 tabular-nums">
+                <div class="flex items-center gap-1.5 text-xs font-medium text-white/90 tabular-nums">
                   <span data-i18n="promo_ends_in">Expiră în</span>:
                   <span class="px-2 py-1 rounded-lg bg-white/10 font-mono"><span id="hpDays">00</span><span data-i18n="promo_days">Z</span></span>
                   <span class="px-2 py-1 rounded-lg bg-white/10 font-mono"><span id="hpHours">00</span><span data-i18n="promo_hours">O</span></span>
@@ -407,18 +417,18 @@
 
               <div>
                 <h2 id="promoHomeTitle" class="font-editorial text-[28px] sm:text-[36px] font-semibold leading-tight text-white"></h2>
-                <p id="promoHomeDesc" class="text-[14px] sm:text-[15px] text-white/80 mt-2 whitespace-pre-line max-w-2xl"></p>
+                <p id="promoHomeDesc" class="text-[14px] sm:text-[15px] text-white/85 mt-2 whitespace-pre-line max-w-2xl"></p>
               </div>
 
-              <form id="homeContestForm" class="hidden bg-white text-[#34383D] rounded-2xl p-4 sm:p-5 space-y-3">
-                <div data-i18n="promo_enter_title" class="text-xs font-bold uppercase tracking-wider text-[#0D967A]">Înscrie-te în 10 secunde</div>
+              <form id="homeContestForm" class="hidden bg-white text-[#282824] rounded-2xl p-4 sm:p-5 space-y-3">
+                <div data-i18n="promo_enter_title" class="text-xs font-bold uppercase tracking-wider text-[#244B3B]">Înscrie-te în 10 secunde</div>
                 <div class="grid sm:grid-cols-2 gap-3">
-                  <input id="hcName" required minlength="2" maxlength="100" data-i18n-placeholder="promo_name_ph" placeholder="Numele tău" class="w-full px-3.5 py-2.5 rounded-xl border border-[#D8C5B5] text-[13px] focus:outline-none focus:border-[#12B896]">
-                  <input id="hcContact" required minlength="3" maxlength="120" data-i18n-placeholder="promo_contact_ph" placeholder="Telefon sau @instagram" class="w-full px-3.5 py-2.5 rounded-xl border border-[#D8C5B5] text-[13px] focus:outline-none focus:border-[#12B896]">
+                  <input id="hcName" required minlength="2" maxlength="100" data-i18n-placeholder="promo_name_ph" placeholder="Numele tău" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D4] text-[13px] focus:outline-none focus:border-[#244B3B]">
+                  <input id="hcContact" required minlength="3" maxlength="120" data-i18n-placeholder="promo_contact_ph" placeholder="Telefon sau @instagram" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E0D4] text-[13px] focus:outline-none focus:border-[#244B3B]">
                 </div>
                 <div id="hcTurnstile"></div>
                 <div class="flex flex-wrap items-center gap-3">
-                  <button id="hcSubmit" type="submit" data-i18n="promo_submit" class="px-6 py-2.5 rounded-full bg-[#12B896] hover:bg-[#0D967A] text-white text-[13px] font-semibold transition">
+                  <button id="hcSubmit" type="submit" data-i18n="promo_submit" class="px-6 py-2.5 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[13px] font-semibold transition">
                     Participă acum
                   </button>
                   <p id="hcMsg" class="text-xs font-semibold hidden"></p>
@@ -426,11 +436,11 @@
               </form>
 
               <div id="homeOfferBox" class="hidden flex-wrap items-center gap-3">
-                <div id="homeOfferCodeWrap" class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-[#C6A468]/60">
-                  <span data-i18n="promo_code_label" class="text-xs uppercase font-semibold text-white/80">Cod promoțional</span>:
-                  <strong id="homeOfferCode" class="text-sm tracking-widest text-[#C6A468]"></strong>
+                <div id="homeOfferCodeWrap" class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-[#B69A69]/65">
+                  <span data-i18n="promo_code_label" class="text-xs uppercase font-semibold text-white/85">Cod promoțional</span>:
+                  <strong id="homeOfferCode" class="text-sm tracking-widest text-[#E8E0D4]"></strong>
                 </div>
-                <a href="#booking" data-i18n="promo_book_offer" class="inline-flex items-center px-6 py-2.5 rounded-full bg-[#12B896] hover:bg-[#0D967A] text-white text-[13px] font-semibold transition">
+                <a href="#booking" data-i18n="promo_book_offer" class="inline-flex items-center px-6 py-2.5 rounded-full bg-white hover:bg-[#F7F4EE] text-[#244B3B] text-[13px] font-bold transition">
                   Programează-te cu reducere
                 </a>
               </div>
@@ -443,8 +453,8 @@
               </div>
             </div>
 
-            <div class="lg:col-span-4 p-5 sm:p-7 flex items-center justify-center bg-black/20 h-full">
-              <img id="promoHomeImg" src="/assets/hero-manicure.svg" alt="Kamelia Promo" class="w-full max-h-64 object-cover rounded-2xl shadow-lg bg-white">
+            <div class="lg:col-span-4 p-5 sm:p-7 flex items-center justify-center bg-[#19372B]/55 h-full">
+              <img id="promoHomeImg" src="/assets/hero-luxury.jpg" alt="Kamelia Promo" class="w-full max-h-64 object-cover rounded-2xl shadow-lg bg-white">
             </div>
           </div>
         </div>
@@ -452,38 +462,38 @@
     </section>
 
     <!-- 2. DESPRE NOI, AVANTAJE & STERILIZARE (White Band #FFFFFF) -->
-    <section id="about" class="bg-white py-16 sm:py-24 border-y border-[#D8C5B5]/40">
+    <section id="about" class="bg-white py-16 sm:py-24 border-y border-[#E8E0D4]">
       <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
         <!-- Story + Real Studio Detail Photos -->
         <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center lux-reveal">
           <div class="lg:col-span-6 min-w-0 space-y-5">
             <div class="inline-flex items-center gap-2.5">
-              <span class="w-7 h-[1px] bg-[#C6A468]"></span>
-              <span data-i18n="about_eyebrow" class="text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.22em] text-[#0D967A]">
+              <span class="w-7 h-[1px] bg-[#B69A69]"></span>
+              <span data-i18n="about_eyebrow" class="text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.22em] text-[#244B3B]">
                 Povestea &amp; Standardul Kamelia
               </span>
             </div>
-            <h2 data-i18n="about_headline" class="font-editorial text-[32px] sm:text-[42px] font-semibold text-[#23262A] leading-[1.12]">
-              Un atelier construit pe rafinament, igienă și liniște
+            <h2 id="aboutHeading" data-i18n="about_title" class="font-editorial text-[32px] sm:text-[42px] font-semibold text-[#282824] leading-[1.12]">
+              Despre Kamelia Nail Studio
             </h2>
-            <p data-i18n="about_body" class="text-[15px] text-[#34383D]/85 leading-[1.75]">
+            <p data-i18n="about_body" class="text-[15px] text-[#282824]/85 leading-[1.75] whitespace-pre-line">
               Kamelia Nail Studio este un salon specializat în manichiură combinată și arhitecturală, alungire cu gel și pedichiură estetică în Chișinău. Lucrăm cu sterilizare medicală la autoclav, instrumente sigilate individual pentru fiecare clientă și materiale hypoalergenice premium.
             </p>
-            <p data-i18n="about_story_2" class="text-[15px] text-[#34383D]/75 leading-[1.75]">
+            <p data-i18n="about_story_2" class="text-[15px] text-[#5A5952] leading-[1.75]">
               Fiecare vizită la Kamelia Nail Studio este gândită ca un ritual de răsfăț fără grabă: consultanță personalizată pentru forma și rezistența unghiei naturale, nuanțe europene curate și execuție de finețe.
             </p>
           </div>
 
           <div class="lg:col-span-6 min-w-0 space-y-3">
             <div class="grid grid-cols-2 gap-4">
-              <div class="rounded-2xl overflow-hidden bg-[#F5F1EB] border border-[#D8C5B5]/50 aspect-[4/4.4] shadow-sm">
-                <img id="mosaicImg3" src="/assets/hero-manicure.svg" alt="Kamelia Atelier Detail" class="w-full h-full object-cover cursor-pointer transition duration-500 hover:scale-105">
+              <div class="rounded-2xl overflow-hidden bg-[#F7F4EE] border border-[#E8E0D4]/50 aspect-[4/4.4] shadow-sm">
+                <img id="mosaicImg3" src="/assets/hero-luxury.jpg" alt="Kamelia Atelier Detail" class="w-full h-full object-cover cursor-pointer transition duration-500 hover:scale-105">
               </div>
-              <div class="rounded-2xl overflow-hidden bg-[#F5F1EB] border border-[#D8C5B5]/50 aspect-[4/4.4] translate-y-4 shadow-sm">
-                <img id="studioImg4" src="/assets/hero-manicure.svg" alt="Kamelia Studio Work" class="w-full h-full object-cover cursor-pointer transition duration-500 hover:scale-105">
+              <div class="rounded-2xl overflow-hidden bg-[#F7F4EE] border border-[#E8E0D4]/50 aspect-[4/4.4] translate-y-4 shadow-sm">
+                <img id="studioImg4" src="/assets/hero-luxury.jpg" alt="Kamelia Studio Work" class="w-full h-full object-cover cursor-pointer transition duration-500 hover:scale-105">
               </div>
             </div>
-            <p data-i18n="studio_gallery_title" class="text-right text-[11px] uppercase tracking-[0.18em] text-[#34383D]/55 pt-3">
+            <p data-i18n="studio_gallery_title" class="text-right text-[11px] uppercase tracking-[0.18em] text-[#282824]/55 pt-3">
               Detalii și atmosferă din atelier
             </p>
           </div>
@@ -491,78 +501,78 @@
 
         <!-- 3 Salon Advantages Cards -->
         <div class="grid md:grid-cols-3 gap-6 lux-reveal">
-          <div class="rounded-2xl bg-[#FAF8F4] border border-[#D8C5B5]/55 p-6 sm:p-7 space-y-3">
-            <div class="w-11 h-11 rounded-full bg-white border border-[#D8C5B5]/70 flex items-center justify-center text-[#12B896]">
+          <div class="rounded-2xl bg-[#FCFBF8] border border-[#E8E0D4]/55 p-6 sm:p-7 space-y-3">
+            <div class="w-11 h-11 rounded-full bg-white border border-[#E8E0D4]/70 flex items-center justify-center text-[#244B3B]">
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v5c0 5-3.2 8.7-7 10-3.8-1.3-7-5-7-10V6l7-3z"/>
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
               </svg>
             </div>
-            <h3 data-i18n="adv_1_title" class="font-editorial text-[23px] font-semibold text-[#23262A]">Sterilizare medicală</h3>
-            <p data-i18n="adv_1_desc" class="text-[13px] sm:text-[14px] text-[#34383D]/75 leading-relaxed">
+            <h3 data-i18n="adv_1_title" class="font-editorial text-[23px] font-semibold text-[#282824]">Sterilizare medicală</h3>
+            <p data-i18n="adv_1_desc" class="text-[13px] sm:text-[14px] text-[#282824]/75 leading-relaxed">
               Fiecare set de instrumente trece prin baie cu ultrasunete, dezinfectare și autoclavizare la 134 °C în plic individual.
             </p>
           </div>
 
-          <div class="rounded-2xl bg-[#FAF8F4] border border-[#D8C5B5]/55 p-6 sm:p-7 space-y-3">
-            <div class="w-11 h-11 rounded-full bg-white border border-[#D8C5B5]/70 flex items-center justify-center text-[#C6A468]">
+          <div class="rounded-2xl bg-[#FCFBF8] border border-[#E8E0D4]/55 p-6 sm:p-7 space-y-3">
+            <div class="w-11 h-11 rounded-full bg-white border border-[#E8E0D4]/70 flex items-center justify-center text-[#B69A69]">
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l2.4 5.2L20 9.1l-4 4 .9 5.6L12 16l-4.9 2.7.9-5.6-4-4 5.6-.9L12 3z"/>
               </svg>
             </div>
-            <h3 data-i18n="adv_2_title" class="font-editorial text-[23px] font-semibold text-[#23262A]">Materiale hipoalergenice</h3>
-            <p data-i18n="adv_2_desc" class="text-[13px] sm:text-[14px] text-[#34383D]/75 leading-relaxed">
+            <h3 data-i18n="adv_2_title" class="font-editorial text-[23px] font-semibold text-[#282824]">Materiale hipoalergenice</h3>
+            <p data-i18n="adv_2_desc" class="text-[13px] sm:text-[14px] text-[#282824]/75 leading-relaxed">
               Baze și geluri certificate european, selectate pentru sănătatea unghiei și rezistență impecabilă 3–4 săptămâni.
             </p>
           </div>
 
-          <div class="rounded-2xl bg-[#FAF8F4] border border-[#D8C5B5]/55 p-6 sm:p-7 space-y-3">
-            <div class="w-11 h-11 rounded-full bg-white border border-[#D8C5B5]/70 flex items-center justify-center text-[#12B896]">
+          <div class="rounded-2xl bg-[#FCFBF8] border border-[#E8E0D4]/55 p-6 sm:p-7 space-y-3">
+            <div class="w-11 h-11 rounded-full bg-white border border-[#E8E0D4]/70 flex items-center justify-center text-[#244B3B]">
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                 <circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/>
               </svg>
             </div>
-            <h3 data-i18n="adv_3_title" class="font-editorial text-[23px] font-semibold text-[#23262A]">Estetică curată &amp; punctualitate</h3>
-            <p data-i18n="adv_3_desc" class="text-[13px] sm:text-[14px] text-[#34383D]/75 leading-relaxed">
+            <h3 data-i18n="adv_3_title" class="font-editorial text-[23px] font-semibold text-[#282824]">Estetică curată &amp; punctualitate</h3>
+            <p data-i18n="adv_3_desc" class="text-[13px] sm:text-[14px] text-[#282824]/75 leading-relaxed">
               Respectăm timpul tău: programări organizate exact, fără suprapuneri și fără compromisuri la finisaj.
             </p>
           </div>
         </div>
 
         <!-- 3-Step Sterilization Bar -->
-        <div class="rounded-2xl bg-[#F5F1EB] border border-[#D8C5B5]/65 px-5 py-4 sm:px-8 sm:py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 lux-reveal">
+        <div class="rounded-2xl bg-[#F7F4EE] border border-[#E8E0D4]/65 px-5 py-4 sm:px-8 sm:py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 lux-reveal">
           <div class="flex items-center gap-2.5">
-            <span class="w-2 h-2 rounded-full bg-[#12B896]"></span>
-            <span data-i18n="steril_title" class="text-[12px] font-bold uppercase tracking-[0.18em] text-[#23262A]">
+            <span class="w-2 h-2 rounded-full bg-[#244B3B]"></span>
+            <span data-i18n="steril_title" class="text-[12px] font-bold uppercase tracking-[0.18em] text-[#282824]">
               Protocol în 3 etape · Siguranță garantată
             </span>
           </div>
-          <div class="grid sm:grid-cols-3 gap-2.5 sm:gap-5 text-[12px] sm:text-[13px] font-medium text-[#34383D]">
-            <div data-i18n="steril_step1" class="flex items-center gap-2"><span class="text-[#C6A468]">•</span> 01. Dezinfectare &amp; Ultrasunete</div>
-            <div data-i18n="steril_step2" class="flex items-center gap-2"><span class="text-[#C6A468]">•</span> 02. Uscare &amp; Plic Sigilat Kraft</div>
-            <div data-i18n="steril_step3" class="flex items-center gap-2"><span class="text-[#C6A468]">•</span> 03. Autoclav 134 °C (deschis la tine)</div>
+          <div class="grid sm:grid-cols-3 gap-2.5 sm:gap-5 text-[12px] sm:text-[13px] font-medium text-[#282824]">
+            <div data-i18n="steril_step1" class="flex items-center gap-2"><span class="text-[#B69A69]">•</span> 01. Dezinfectare &amp; Ultrasunete</div>
+            <div data-i18n="steril_step2" class="flex items-center gap-2"><span class="text-[#B69A69]">•</span> 02. Uscare &amp; Plic Sigilat Kraft</div>
+            <div data-i18n="steril_step3" class="flex items-center gap-2"><span class="text-[#B69A69]">•</span> 03. Autoclav 134 °C (deschis la tine)</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 3. SERVICII (Ivory Band #F5F1EB + Individual Luxury Cards) -->
+    <!-- 3. SERVICII (Ivory Band #F7F4EE + Individual Luxury Cards) -->
     <section id="services" class="py-16 sm:py-24">
       <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
           <div class="space-y-2.5 max-w-2xl">
             <div class="inline-flex items-center gap-2.5">
-              <span class="w-7 h-[1px] bg-[#C6A468]"></span>
-              <span data-i18n="services_eyebrow" class="text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.22em] text-[#0D967A]">Meniu de proceduri</span>
+              <span class="w-7 h-[1px] bg-[#B69A69]"></span>
+              <span data-i18n="services_eyebrow" class="text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.22em] text-[#244B3B]">Meniu de proceduri</span>
             </div>
-            <h2 data-i18n="services_title" class="font-editorial text-[34px] sm:text-[44px] font-semibold text-[#23262A] leading-none">Servicii</h2>
-            <p data-i18n="services_subtitle" class="text-[14px] sm:text-[15px] text-[#34383D]/75">
+            <h2 data-i18n="services_title" class="font-editorial text-[34px] sm:text-[44px] font-semibold text-[#282824] leading-none">Servicii</h2>
+            <p data-i18n="services_subtitle" class="text-[14px] sm:text-[15px] text-[#282824]/75">
               Fiecare procedură include pregătire delicată, arhitectură personalizată și îngrijire hidratantă.
             </p>
           </div>
 
           <div class="relative w-full lg:w-72">
-            <svg class="w-4 h-4 text-[#34383D]/45 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <svg class="w-4 h-4 text-[#282824]/45 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>
             </svg>
             <input
@@ -570,18 +580,18 @@
               type="search"
               data-i18n-placeholder="services_search_ph"
               placeholder="Caută servicii..."
-              class="w-full pl-10 pr-4 py-2.5 rounded-full border border-[#D8C5B5]/80 bg-white text-[13px] text-[#34383D] focus:outline-none focus:border-[#12B896]"
+              class="w-full pl-10 pr-4 py-2.5 rounded-full border border-[#E8E0D4]/80 bg-white text-[13px] text-[#282824] focus:outline-none focus:border-[#244B3B]"
             >
           </div>
         </div>
 
         <!-- Category Filter Pills -->
         <div id="serviceTabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist">
-          <button type="button" data-service-cat="all" data-i18n="cat_all" class="service-tab shrink-0 px-5 py-2 rounded-full text-[13px] font-semibold bg-[#23262A] text-white transition">Toate serviciile</button>
-          <button type="button" data-service-cat="manichiura" data-i18n="cat_manichiura" class="service-tab shrink-0 px-5 py-2 rounded-full text-[13px] font-semibold bg-white border border-[#D8C5B5]/70 text-[#34383D] hover:border-[#12B896] transition">Manichiură</button>
-          <button type="button" data-service-cat="alungire" data-i18n="cat_alungire" class="service-tab shrink-0 px-5 py-2 rounded-full text-[13px] font-semibold bg-white border border-[#D8C5B5]/70 text-[#34383D] hover:border-[#12B896] transition">Alungire</button>
-          <button type="button" data-service-cat="pedichiura" data-i18n="cat_pedichiura" class="service-tab shrink-0 px-5 py-2 rounded-full text-[13px] font-semibold bg-white border border-[#D8C5B5]/70 text-[#34383D] hover:border-[#12B896] transition">Pedichiură</button>
-          <button type="button" data-service-cat="design" data-i18n="cat_design" class="service-tab shrink-0 px-5 py-2 rounded-full text-[13px] font-semibold bg-white border border-[#D8C5B5]/70 text-[#34383D] hover:border-[#12B896] transition">Design</button>
+          <button type="button" data-service-cat="all" data-i18n="cat_all" class="service-tab shrink-0 px-5 py-2 rounded-full text-[13px] font-semibold bg-[#282824] text-white transition">Toate serviciile</button>
+          <button type="button" data-service-cat="manichiura" data-i18n="cat_manichiura" class="service-tab shrink-0 px-5 py-2 rounded-full text-[13px] font-semibold bg-white border border-[#E8E0D4]/70 text-[#282824] hover:border-[#244B3B] transition">Manichiură</button>
+          <button type="button" data-service-cat="alungire" data-i18n="cat_alungire" class="service-tab shrink-0 px-5 py-2 rounded-full text-[13px] font-semibold bg-white border border-[#E8E0D4]/70 text-[#282824] hover:border-[#244B3B] transition">Alungire</button>
+          <button type="button" data-service-cat="pedichiura" data-i18n="cat_pedichiura" class="service-tab shrink-0 px-5 py-2 rounded-full text-[13px] font-semibold bg-white border border-[#E8E0D4]/70 text-[#282824] hover:border-[#244B3B] transition">Pedichiură</button>
+          <button type="button" data-service-cat="design" data-i18n="cat_design" class="service-tab shrink-0 px-5 py-2 rounded-full text-[13px] font-semibold bg-white border border-[#E8E0D4]/70 text-[#282824] hover:border-[#244B3B] transition">Design</button>
         </div>
 
         <!-- Individual Service Cards Grid -->
@@ -591,7 +601,7 @@
           <button
             id="servicesExpandBtn"
             type="button"
-            class="inline-flex items-center justify-center px-7 py-3 rounded-full bg-white border border-[#D8C5B5] text-[13px] font-semibold text-[#34383D] hover:border-[#12B896] hover:text-[#0D967A] transition"
+            class="inline-flex items-center justify-center px-7 py-3 rounded-full bg-white border border-[#E8E0D4] text-[13px] font-semibold text-[#282824] hover:border-[#244B3B] hover:text-[#244B3B] transition"
           >
             Vezi toate serviciile
           </button>
@@ -600,48 +610,48 @@
     </section>
 
     <!-- 4. LUCRĂRI / PORTOFOLIU (White Band #FFFFFF) -->
-    <section id="gallery" class="bg-white py-16 sm:py-24 border-y border-[#D8C5B5]/40">
+    <section id="gallery" class="bg-white py-16 sm:py-24 border-y border-[#E8E0D4]/40">
       <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div class="space-y-2">
             <div class="inline-flex items-center gap-2.5">
-              <span class="w-7 h-[1px] bg-[#C6A468]"></span>
-              <span data-i18n="gallery_eyebrow" class="text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.22em] text-[#0D967A]">Portofoliu selectat</span>
+              <span class="w-7 h-[1px] bg-[#B69A69]"></span>
+              <span data-i18n="gallery_eyebrow" class="text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.22em] text-[#244B3B]">Portofoliu selectat</span>
             </div>
-            <h2 data-i18n="gallery_title" class="font-editorial text-[34px] sm:text-[44px] font-semibold text-[#23262A] leading-none">Lucrări recente</h2>
+            <h2 data-i18n="gallery_title" class="font-editorial text-[34px] sm:text-[44px] font-semibold text-[#282824] leading-none">Lucrări recente</h2>
           </div>
 
-          <span id="worksCountLabel" class="px-4 py-1.5 rounded-full bg-[#F5F1EB] border border-[#D8C5B5]/60 text-[12px] font-semibold text-[#34383D] tabular-nums"></span>
+          <span id="worksCountLabel" class="px-4 py-1.5 rounded-full bg-[#F7F4EE] border border-[#E8E0D4]/60 text-[12px] font-semibold text-[#282824] tabular-nums"></span>
         </div>
 
         <!-- Category Filters + View Toggle -->
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-[#D8C5B5]/40">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-[#E8E0D4]/40">
           <div id="galleryFilters" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-            <button type="button" data-work-cat="all" data-i18n="cat_all" class="work-tab shrink-0 px-4 py-1.5 rounded-full text-[12px] font-semibold bg-[#12B896] text-white transition">Toate serviciile</button>
-            <button type="button" data-work-cat="manichiura" data-i18n="cat_manichiura" class="work-tab shrink-0 px-4 py-1.5 rounded-full text-[12px] font-semibold bg-[#FAF8F4] border border-[#D8C5B5]/70 text-[#34383D] hover:border-[#12B896] transition">Manichiură</button>
-            <button type="button" data-work-cat="alungire" data-i18n="cat_alungire" class="work-tab shrink-0 px-4 py-1.5 rounded-full text-[12px] font-semibold bg-[#FAF8F4] border border-[#D8C5B5]/70 text-[#34383D] hover:border-[#12B896] transition">Alungire</button>
-            <button type="button" data-work-cat="pedichiura" data-i18n="cat_pedichiura" class="work-tab shrink-0 px-4 py-1.5 rounded-full text-[12px] font-semibold bg-[#FAF8F4] border border-[#D8C5B5]/70 text-[#34383D] hover:border-[#12B896] transition">Pedichiură</button>
-            <button type="button" data-work-cat="design" data-i18n="cat_design" class="work-tab shrink-0 px-4 py-1.5 rounded-full text-[12px] font-semibold bg-[#FAF8F4] border border-[#D8C5B5]/70 text-[#34383D] hover:border-[#12B896] transition">Design</button>
+            <button type="button" data-work-cat="all" data-i18n="cat_all" class="work-tab shrink-0 px-4 py-1.5 rounded-full text-[12px] font-semibold bg-[#244B3B] text-white transition">Toate serviciile</button>
+            <button type="button" data-work-cat="manichiura" data-i18n="cat_manichiura" class="work-tab shrink-0 px-4 py-1.5 rounded-full text-[12px] font-semibold bg-[#FCFBF8] border border-[#E8E0D4]/70 text-[#282824] hover:border-[#244B3B] transition">Manichiură</button>
+            <button type="button" data-work-cat="alungire" data-i18n="cat_alungire" class="work-tab shrink-0 px-4 py-1.5 rounded-full text-[12px] font-semibold bg-[#FCFBF8] border border-[#E8E0D4]/70 text-[#282824] hover:border-[#244B3B] transition">Alungire</button>
+            <button type="button" data-work-cat="pedichiura" data-i18n="cat_pedichiura" class="work-tab shrink-0 px-4 py-1.5 rounded-full text-[12px] font-semibold bg-[#FCFBF8] border border-[#E8E0D4]/70 text-[#282824] hover:border-[#244B3B] transition">Pedichiură</button>
+            <button type="button" data-work-cat="design" data-i18n="cat_design" class="work-tab shrink-0 px-4 py-1.5 rounded-full text-[12px] font-semibold bg-[#FCFBF8] border border-[#E8E0D4]/70 text-[#282824] hover:border-[#244B3B] transition">Design</button>
           </div>
 
           <div class="flex items-center gap-1.5 shrink-0">
-            <button id="viewGridBtn" type="button" aria-label="Grid view" class="p-2 rounded-full border border-[#12B896] bg-white text-[#12B896] transition">
-              <svg class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor"><path d="M1 1h6v6H1V1zm8 0h6v6H9V1zM1 9h6v6H1V9zm8 0h6v6H9V9z"/></svg>
+            <button id="viewGridBtn" type="button" aria-label="Masonry view" class="p-2 rounded-full border border-[#244B3B] bg-white text-[#244B3B] transition">
+              <svg class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor"><path d="M1 1h6v9H1V1zm8 0h6v5H9V1zM1 12h6v3H1v-3zm8-4h6v7H9V8z"/></svg>
             </button>
-            <button id="viewListBtn" type="button" aria-label="List view" class="p-2 rounded-full border border-[#D8C5B5]/70 bg-white text-[#34383D]/55 hover:text-[#34383D] transition">
+            <button id="viewListBtn" type="button" aria-label="List view" class="p-2 rounded-full border border-[#E8E0D4] bg-white text-[#5A5952] hover:text-[#282824] transition">
               <svg class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor"><path d="M1 2h14v2H1V2zm0 5h14v2H1V7zm0 5h14v2H1v-2z"/></svg>
             </button>
           </div>
         </div>
 
-        <div id="worksGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6"></div>
+        <div id="worksGrid" class="lux-masonry"></div>
 
         <div id="worksLoadMoreWrap" class="hidden pt-2 text-center">
           <button
             id="worksLoadMoreBtn"
             type="button"
             data-i18n="gallery_load_more"
-            class="inline-flex items-center justify-center px-8 py-3 rounded-full border border-[#D8C5B5] bg-[#FAF8F4] text-[13px] font-semibold text-[#34383D] hover:border-[#12B896] hover:text-[#0D967A] transition"
+            class="inline-flex items-center justify-center px-8 py-3 rounded-full border border-[#E8E0D4] bg-[#FCFBF8] text-[13px] font-semibold text-[#282824] hover:border-[#244B3B] hover:text-[#244B3B] transition"
           >
             Încarcă mai multe lucrări
           </button>
@@ -649,16 +659,16 @@
       </div>
     </section>
 
-    <!-- 5. ECHIPA (Ivory Band #F5F1EB) -->
+    <!-- 5. ECHIPA (Ivory Band #F7F4EE) -->
     <section id="team" class="py-16 sm:py-24">
       <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div class="max-w-2xl space-y-2.5">
           <div class="inline-flex items-center gap-2.5">
-            <span class="w-7 h-[1px] bg-[#C6A468]"></span>
-            <span data-i18n="team_eyebrow" class="text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.22em] text-[#0D967A]">Specialiști</span>
+            <span class="w-7 h-[1px] bg-[#B69A69]"></span>
+            <span data-i18n="team_eyebrow" class="text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.22em] text-[#244B3B]">Specialiști</span>
           </div>
-          <h2 data-i18n="team_title" class="font-editorial text-[34px] sm:text-[44px] font-semibold text-[#23262A] leading-none">Echipa</h2>
-          <p data-i18n="team_subtitle" class="text-[14px] sm:text-[15px] text-[#34383D]/75">
+          <h2 data-i18n="team_title" class="font-editorial text-[34px] sm:text-[44px] font-semibold text-[#282824] leading-none">Echipa</h2>
+          <p data-i18n="team_subtitle" class="text-[14px] sm:text-[15px] text-[#282824]/75">
             Alege specialistul potrivit stilului tău — fiecare lucrează la același standard exigent Kamelia.
           </p>
         </div>
@@ -668,28 +678,28 @@
     </section>
 
     <!-- 6. PROGRAMARE ONLINE CONCIERGE (White Band #FFFFFF + Cal.com) -->
-    <section id="booking" class="bg-white py-16 sm:py-24 border-y border-[#D8C5B5]/40">
+    <section id="booking" class="bg-white py-16 sm:py-24 border-y border-[#E8E0D4]/40">
       <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div class="max-w-2xl space-y-2.5">
           <div class="inline-flex items-center gap-2.5">
-            <span class="w-7 h-[1px] bg-[#C6A468]"></span>
-            <span data-i18n="booking_eyebrow" class="text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.22em] text-[#0D967A]">Rezervare online</span>
+            <span class="w-7 h-[1px] bg-[#B69A69]"></span>
+            <span data-i18n="booking_eyebrow" class="text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.22em] text-[#244B3B]">Rezervare online</span>
           </div>
-          <h2 data-i18n="booking_title" class="font-editorial text-[34px] sm:text-[44px] font-semibold text-[#23262A] leading-none">Programare online</h2>
-          <p data-i18n="booking_subtitle" class="text-[14px] sm:text-[15px] text-[#34383D]/75">
+          <h2 data-i18n="booking_title" class="font-editorial text-[34px] sm:text-[44px] font-semibold text-[#282824] leading-none">Programare online</h2>
+          <p data-i18n="booking_subtitle" class="text-[14px] sm:text-[15px] text-[#282824]/75">
             Alege meșterul și intervalul disponibil — confirmarea ajunge direct pe email.
           </p>
         </div>
 
         <!-- Integrated 3-Stage Luxury Concierge Container -->
-        <div class="rounded-[24px] bg-[#FAF8F4] border border-[#D8C5B5]/65 p-4 sm:p-8 lg:p-10 shadow-sm space-y-8 min-w-0">
+        <div class="rounded-[24px] bg-[#FCFBF8] border border-[#E8E0D4]/65 p-4 sm:p-8 lg:p-10 shadow-sm space-y-8 min-w-0">
           <!-- Stage 1 & 2 Selectors Side by Side on Desktop -->
-          <div class="grid lg:grid-cols-12 gap-6 lg:gap-8 pb-8 border-b border-[#D8C5B5]/55 min-w-0">
+          <div class="grid lg:grid-cols-12 gap-6 lg:gap-8 pb-8 border-b border-[#E8E0D4]/55 min-w-0">
             <!-- Stage 1: Service Picker -->
             <div class="lg:col-span-7 min-w-0 space-y-3.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span data-i18n="booking_step_1" class="text-[12px] font-bold uppercase tracking-[0.18em] text-[#23262A]">1. Serviciu</span>
-                <span data-i18n="booking_step1_hint" class="text-[12px] text-[#34383D]/65">Selectează procedura dorită sau continuă direct cu alegerea specialistului.</span>
+                <span data-i18n="booking_step_1" class="text-[12px] font-bold uppercase tracking-[0.18em] text-[#282824]">1. Serviciu</span>
+                <span data-i18n="booking_step1_hint" class="text-[12px] text-[#282824]/65">Selectează procedura dorită sau continuă direct cu alegerea specialistului.</span>
               </div>
 
               <div id="bookingServiceCats" class="flex flex-wrap gap-1.5 pb-0.5"></div>
@@ -698,7 +708,7 @@
 
             <!-- Stage 2: Specialist Picker -->
             <div class="lg:col-span-5 min-w-0 space-y-3.5">
-              <span data-i18n="booking_step_2" class="block text-[12px] font-bold uppercase tracking-[0.18em] text-[#23262A]">2. Specialist</span>
+              <span data-i18n="booking_step_2" class="block text-[12px] font-bold uppercase tracking-[0.18em] text-[#282824]">2. Specialist</span>
               <div id="staffSelector" class="space-y-2.5 min-w-0"></div>
             </div>
           </div>
@@ -707,39 +717,39 @@
           <div class="space-y-5 min-w-0">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div class="min-w-0">
-                <span data-i18n="booking_step_3" class="block text-[12px] font-bold uppercase tracking-[0.18em] text-[#23262A]">3. Dată, oră &amp; datele tale</span>
-                <p data-i18n="booking_chisinau_tz_note" class="text-[12px] sm:text-[13px] text-[#34383D]/70 mt-0.5">
+                <span data-i18n="booking_step_3" class="block text-[12px] font-bold uppercase tracking-[0.18em] text-[#282824]">3. Dată, oră &amp; datele tale</span>
+                <p data-i18n="booking_chisinau_tz_note" class="text-[12px] sm:text-[13px] text-[#282824]/70 mt-0.5">
                   Fus orar afișat: Europe/Chisinau (trecere automată vară/iarnă).
                 </p>
               </div>
 
               <!-- Live Selection Summary Pill -->
-              <div id="bookingSummaryBar" class="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 rounded-2xl bg-white border border-[#D8C5B5]/70 text-[12px] sm:text-[13px] max-w-full">
+              <div id="bookingSummaryBar" class="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 rounded-2xl bg-white border border-[#E8E0D4]/70 text-[12px] sm:text-[13px] max-w-full">
                 <div>
-                  <span data-i18n="booking_selected_service" class="text-[#34383D]/60 mr-1">Serviciu ales:</span>
-                  <strong id="bookingSummaryService" class="text-[#23262A]">—</strong>
+                  <span data-i18n="booking_selected_service" class="text-[#282824]/60 mr-1">Serviciu ales:</span>
+                  <strong id="bookingSummaryService" class="text-[#282824]">—</strong>
                 </div>
-                <span class="text-[#D8C5B5]">|</span>
+                <span class="text-[#E8E0D4]">|</span>
                 <div>
-                  <span data-i18n="booking_selected_master" class="text-[#34383D]/60 mr-1">Specialist:</span>
-                  <strong id="bookingSummaryStaff" class="text-[#0D967A]">—</strong>
+                  <span data-i18n="booking_selected_master" class="text-[#282824]/60 mr-1">Specialist:</span>
+                  <strong id="bookingSummaryStaff" class="text-[#244B3B]">—</strong>
                 </div>
               </div>
             </div>
 
             <!-- Booking Success Card (shown after 201 Created) -->
-            <div id="bookingSuccessCard" class="hidden rounded-2xl bg-white border-2 border-[#12B896] p-6 sm:p-8 shadow-sm space-y-5">
+            <div id="bookingSuccessCard" class="hidden rounded-2xl bg-white border-2 border-[#244B3B] p-6 sm:p-8 shadow-sm space-y-5">
               <div class="flex items-start gap-4">
-                <div class="w-11 h-11 rounded-full bg-[#E8F8F4] text-[#0D967A] flex items-center justify-center text-xl font-bold shrink-0">✓</div>
+                <div class="w-11 h-11 rounded-full bg-[#ECF2EF] text-[#244B3B] flex items-center justify-center text-xl font-bold shrink-0">✓</div>
                 <div class="space-y-1">
-                  <h3 data-i18n="booking_success_title" class="font-editorial text-[28px] font-semibold text-[#23262A] leading-tight">Programare înregistrată cu succes!</h3>
-                  <p data-i18n="booking_success_sub" class="text-[13px] text-[#34383D]/75">Detaliile rezervării tale în fusul orar Europe/Chisinau:</p>
+                  <h3 data-i18n="booking_success_title" class="font-editorial text-[28px] font-semibold text-[#282824] leading-tight">Programare înregistrată cu succes!</h3>
+                  <p data-i18n="booking_success_sub" class="text-[13px] text-[#282824]/75">Detaliile rezervării tale în fusul orar Europe/Chisinau:</p>
                 </div>
               </div>
               <div id="bookingSuccessDetails" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-[13px]"></div>
-              <div id="bookingNotifNote" class="text-[12px] text-[#34383D]/70 bg-[#FAF8F4] border border-[#D8C5B5]/60 rounded-xl px-4 py-2.5"></div>
+              <div id="bookingNotifNote" class="text-[12px] text-[#282824]/70 bg-[#FCFBF8] border border-[#E8E0D4]/60 rounded-xl px-4 py-2.5"></div>
               <div class="pt-1">
-                <button id="bookingAnotherBtn" type="button" data-i18n="booking_another_btn" class="px-6 py-2.5 rounded-full bg-[#23262A] hover:bg-[#12B896] text-white text-[13px] font-semibold transition">
+                <button id="bookingAnotherBtn" type="button" data-i18n="booking_another_btn" class="px-6 py-2.5 rounded-full bg-[#282824] hover:bg-[#244B3B] text-white text-[13px] font-semibold transition">
                   Fă o altă programare
                 </button>
               </div>
@@ -748,58 +758,58 @@
             <!-- Native Calendar + Time Slots + Details Form -->
             <div id="bookingWizardBody" class="grid lg:grid-cols-12 gap-6 min-w-0">
               <!-- Monthly Chisinau Calendar -->
-              <div class="lg:col-span-6 rounded-2xl bg-white border border-[#D8C5B5]/65 p-4 sm:p-6 space-y-4 min-w-0">
+              <div class="lg:col-span-6 rounded-2xl bg-white border border-[#E8E0D4]/65 p-4 sm:p-6 space-y-4 min-w-0">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                  <span data-i18n="booking_choose_date" class="text-[12px] font-bold uppercase tracking-[0.16em] text-[#23262A]">Selectează data</span>
+                  <span data-i18n="booking_choose_date" class="text-[12px] font-bold uppercase tracking-[0.16em] text-[#282824]">Selectează data</span>
                   <div class="flex items-center justify-between sm:justify-end gap-1.5">
-                    <button id="bkPrevMonthBtn" type="button" aria-label="Previous month" class="w-8 h-8 rounded-full border border-[#D8C5B5]/70 bg-[#FAF8F4] hover:border-[#12B896] text-[#34383D] font-bold text-sm transition shrink-0">&lsaquo;</button>
-                    <span id="bkMonthLabel" class="min-w-[116px] sm:min-w-[126px] text-center text-[13px] font-bold text-[#23262A] capitalize"></span>
-                    <button id="bkNextMonthBtn" type="button" aria-label="Next month" class="w-8 h-8 rounded-full border border-[#D8C5B5]/70 bg-[#FAF8F4] hover:border-[#12B896] text-[#34383D] font-bold text-sm transition shrink-0">&rsaquo;</button>
+                    <button id="bkPrevMonthBtn" type="button" aria-label="Previous month" class="w-8 h-8 rounded-full border border-[#E8E0D4]/70 bg-[#FCFBF8] hover:border-[#244B3B] text-[#282824] font-bold text-sm transition shrink-0">&lsaquo;</button>
+                    <span id="bkMonthLabel" class="min-w-[116px] sm:min-w-[126px] text-center text-[13px] font-bold text-[#282824] capitalize"></span>
+                    <button id="bkNextMonthBtn" type="button" aria-label="Next month" class="w-8 h-8 rounded-full border border-[#E8E0D4]/70 bg-[#FCFBF8] hover:border-[#244B3B] text-[#282824] font-bold text-sm transition shrink-0">&rsaquo;</button>
                   </div>
                 </div>
-                <div id="bkCalWeekdays" class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold uppercase text-[#34383D]/55"></div>
+                <div id="bkCalWeekdays" class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold uppercase text-[#282824]/55"></div>
                 <div id="bkCalDays" class="grid grid-cols-7 gap-1.5"></div>
               </div>
 
               <!-- Time Slots + Client Details Form -->
-              <div class="lg:col-span-6 rounded-2xl bg-white border border-[#D8C5B5]/65 p-4 sm:p-6 space-y-5 min-w-0">
+              <div class="lg:col-span-6 rounded-2xl bg-white border border-[#E8E0D4]/65 p-4 sm:p-6 space-y-5 min-w-0">
                 <div class="space-y-3">
                   <div class="flex items-center justify-between gap-2">
-                    <span data-i18n="booking_choose_time" class="text-[12px] font-bold uppercase tracking-[0.16em] text-[#23262A]">Ore disponibile</span>
-                    <span id="bkSelectedDateBadge" class="text-[12px] font-semibold text-[#0D967A] tabular-nums"></span>
+                    <span data-i18n="booking_choose_time" class="text-[12px] font-bold uppercase tracking-[0.16em] text-[#282824]">Ore disponibile</span>
+                    <span id="bkSelectedDateBadge" class="text-[12px] font-semibold text-[#244B3B] tabular-nums"></span>
                   </div>
                   <div id="bkSlotsGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-[210px] overflow-y-auto pr-0.5"></div>
                 </div>
 
-                <form id="nativeBookingForm" class="pt-4 border-t border-[#D8C5B5]/50 space-y-3.5">
-                  <span data-i18n="step_details" class="block text-[12px] font-bold uppercase tracking-[0.16em] text-[#23262A]">5. Datele tale</span>
+                <form id="nativeBookingForm" class="pt-4 border-t border-[#E8E0D4]/50 space-y-3.5">
+                  <span data-i18n="step_details" class="block text-[12px] font-bold uppercase tracking-[0.16em] text-[#282824]">5. Datele tale</span>
                   <input id="bkWebsiteHp" name="website" type="text" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
 
                   <div class="grid sm:grid-cols-2 gap-3">
                     <div>
-                      <label for="bkClientName" data-i18n="booking_name_label" class="block text-[12px] font-semibold text-[#23262A] mb-1">Nume complet *</label>
-                      <input id="bkClientName" required minlength="2" maxlength="100" data-i18n-placeholder="booking_name_ph" placeholder="ex: Elena Moraru" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F4] border border-[#D8C5B5]/70 text-[13px] focus:outline-none focus:bg-white focus:border-[#12B896]">
+                      <label for="bkClientName" data-i18n="booking_name_label" class="block text-[12px] font-semibold text-[#282824] mb-1">Nume complet *</label>
+                      <input id="bkClientName" required minlength="2" maxlength="100" data-i18n-placeholder="booking_name_ph" placeholder="ex: Elena Moraru" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]/70 text-[13px] focus:outline-none focus:bg-white focus:border-[#244B3B]">
                     </div>
                     <div>
-                      <label for="bkClientPhone" data-i18n="booking_phone_label" class="block text-[12px] font-semibold text-[#23262A] mb-1">Telefon *</label>
-                      <input id="bkClientPhone" type="tel" required minlength="7" maxlength="25" data-i18n-placeholder="booking_phone_ph" placeholder="ex: +373 60 000 000" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F4] border border-[#D8C5B5]/70 text-[13px] focus:outline-none focus:bg-white focus:border-[#12B896]">
+                      <label for="bkClientPhone" data-i18n="booking_phone_label" class="block text-[12px] font-semibold text-[#282824] mb-1">Telefon *</label>
+                      <input id="bkClientPhone" type="tel" required minlength="7" maxlength="25" data-i18n-placeholder="booking_phone_ph" placeholder="ex: +373 60 000 000" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]/70 text-[13px] focus:outline-none focus:bg-white focus:border-[#244B3B]">
                     </div>
                   </div>
 
                   <div>
-                    <label for="bkClientEmail" data-i18n="booking_email_label" class="block text-[12px] font-semibold text-[#23262A] mb-1">Email (opțional, pentru confirmare)</label>
-                    <input id="bkClientEmail" type="email" maxlength="140" data-i18n-placeholder="booking_email_ph" placeholder="elena@exemplu.md" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F4] border border-[#D8C5B5]/70 text-[13px] focus:outline-none focus:bg-white focus:border-[#12B896]">
+                    <label for="bkClientEmail" data-i18n="booking_email_label" class="block text-[12px] font-semibold text-[#282824] mb-1">Email (opțional, pentru confirmare)</label>
+                    <input id="bkClientEmail" type="email" maxlength="140" data-i18n-placeholder="booking_email_ph" placeholder="elena@exemplu.md" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]/70 text-[13px] focus:outline-none focus:bg-white focus:border-[#244B3B]">
                   </div>
 
                   <p id="bkFormError" class="hidden text-[12px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"></p>
 
-                  <button id="bkSubmitBtn" type="submit" class="w-full py-3.5 rounded-full bg-[#12B896] hover:bg-[#0D967A] disabled:opacity-50 text-white text-[14px] font-semibold tracking-wide transition shadow-sm">
+                  <button id="bkSubmitBtn" type="submit" class="w-full py-3.5 rounded-full bg-[#244B3B] hover:bg-[#19372B] disabled:opacity-50 text-white text-[14px] font-semibold tracking-wide transition shadow-sm">
                     <span data-i18n="booking_confirm_btn">Confirmă programarea</span>
                   </button>
                 </form>
 
-                <div id="bkExternalCalFallback" class="hidden pt-2 text-center border-t border-[#D8C5B5]/35">
-                  <a id="bkExternalCalLink" href="#" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-[#34383D]/60 hover:text-[#0D967A] hover:underline"></a>
+                <div id="bkExternalCalFallback" class="hidden pt-2 text-center border-t border-[#E8E0D4]/35">
+                  <a id="bkExternalCalLink" href="#" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-[#282824]/60 hover:text-[#244B3B] hover:underline"></a>
                 </div>
               </div>
             </div>
@@ -808,23 +818,23 @@
       </div>
     </section>
 
-    <!-- 7. RECENZII (Ivory Band #F5F1EB — exclusiv recenzii reale D1) -->
+    <!-- 7. RECENZII (Ivory Band #F7F4EE — exclusiv recenzii reale D1) -->
     <section id="reviews" class="py-16 sm:py-24">
       <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-5">
           <div class="space-y-2.5">
             <div class="inline-flex items-center gap-2.5">
-              <span class="w-7 h-[1px] bg-[#C6A468]"></span>
-              <span data-i18n="reviews_eyebrow" class="text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.22em] text-[#0D967A]">Impresii autentice</span>
+              <span class="w-7 h-[1px] bg-[#B69A69]"></span>
+              <span data-i18n="reviews_eyebrow" class="text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.22em] text-[#244B3B]">Impresii autentice</span>
             </div>
-            <h2 data-i18n="reviews_title" class="font-editorial text-[34px] sm:text-[44px] font-semibold text-[#23262A] leading-none">Recenzii</h2>
-            <p id="reviewsSummary" class="text-[14px] font-medium text-[#34383D]/80 pt-1 tabular-nums"></p>
+            <h2 data-i18n="reviews_title" class="font-editorial text-[34px] sm:text-[44px] font-semibold text-[#282824] leading-none">Recenzii</h2>
+            <p id="reviewsSummary" class="text-[14px] font-medium text-[#282824]/80 pt-1 tabular-nums"></p>
           </div>
 
           <a
             href="/recenzie.html"
             data-i18n="reviews_leave_cta"
-            class="inline-flex items-center justify-center px-6 py-3 rounded-full bg-white border border-[#12B896] text-[#0D967A] text-[13px] font-semibold hover:bg-[#12B896] hover:text-white transition shrink-0"
+            class="inline-flex items-center justify-center px-6 py-3 rounded-full bg-white border border-[#244B3B] text-[#244B3B] text-[13px] font-semibold hover:bg-[#244B3B] hover:text-white transition shrink-0"
           >
             Lasă recenzie
           </a>
@@ -835,60 +845,60 @@
     </section>
 
     <!-- 8. ÎNTREBĂRI FRECVENTE (FAQ din D1 translations) -->
-    <section id="faq" class="hidden py-14 sm:py-20 bg-[#FAF8F4] border-t border-[#D8C5B5]/40">
+    <section id="faq" class="hidden py-14 sm:py-20 bg-[#FCFBF8] border-t border-[#E8E0D4]/40">
       <div class="max-w-[960px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div class="text-center max-w-xl mx-auto space-y-2.5">
           <div class="inline-flex items-center gap-2.5">
-            <span class="w-6 h-[1px] bg-[#C6A468]"></span>
-            <span data-i18n="faq_eyebrow" class="text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.22em] text-[#0D967A]">Întrebări frecvente</span>
-            <span class="w-6 h-[1px] bg-[#C6A468]"></span>
+            <span class="w-6 h-[1px] bg-[#B69A69]"></span>
+            <span data-i18n="faq_eyebrow" class="text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.22em] text-[#244B3B]">Întrebări frecvente</span>
+            <span class="w-6 h-[1px] bg-[#B69A69]"></span>
           </div>
-          <h2 data-i18n="faq_title" class="font-editorial text-[32px] sm:text-[40px] font-semibold text-[#23262A] leading-tight">Tot ce trebuie să știi înainte de vizită</h2>
-          <p data-i18n="faq_subtitle" class="text-[14px] text-[#34383D]/75">Răspunsuri clare despre programări, locație și procedurile Kamelia Nail Studio.</p>
+          <h2 data-i18n="faq_title" class="font-editorial text-[32px] sm:text-[40px] font-semibold text-[#282824] leading-tight">Tot ce trebuie să știi înainte de vizită</h2>
+          <p data-i18n="faq_subtitle" class="text-[14px] text-[#282824]/75">Răspunsuri clare despre programări, locație și procedurile Kamelia Nail Studio.</p>
         </div>
         <div id="faqList" class="space-y-3"></div>
       </div>
     </section>
 
     <!-- 9. CONTACT & LOCAȚIE GOOGLE MAPS (White Band #FFFFFF) -->
-    <section id="contact" class="bg-white py-16 sm:py-24 border-t border-[#D8C5B5]/40">
+    <section id="contact" class="bg-white py-16 sm:py-24 border-t border-[#E8E0D4]/40">
       <div id="location" class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div class="max-w-2xl space-y-2.5">
           <div class="inline-flex items-center gap-2.5">
-            <span class="w-7 h-[1px] bg-[#C6A468]"></span>
-            <span data-i18n="contact_eyebrow" class="text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.22em] text-[#0D967A]">Vizitează-ne în centrul Chișinăului</span>
+            <span class="w-7 h-[1px] bg-[#B69A69]"></span>
+            <span data-i18n="contact_eyebrow" class="text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.22em] text-[#244B3B]">Vizitează-ne în centrul Chișinăului</span>
           </div>
-          <h2 data-i18n="contact_title" class="font-editorial text-[34px] sm:text-[44px] font-semibold text-[#23262A] leading-none">Contact &amp; Locație</h2>
+          <h2 data-i18n="contact_title" class="font-editorial text-[34px] sm:text-[44px] font-semibold text-[#282824] leading-none">Contact &amp; Locație</h2>
         </div>
 
         <div class="grid lg:grid-cols-12 gap-7 items-stretch">
           <!-- Contact Card -->
-          <div class="lg:col-span-5 min-w-0 rounded-[24px] bg-[#FAF8F4] border border-[#D8C5B5]/65 p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div class="lg:col-span-5 min-w-0 rounded-[24px] bg-[#FCFBF8] border border-[#E8E0D4]/65 p-6 sm:p-8 flex flex-col justify-between gap-6">
             <div class="space-y-5">
               <div>
-                <div data-i18n="sidebar_contacts" class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#34383D]/55 mb-1.5">Contacte</div>
-                <a id="contactPhoneLink" href="tel:" class="font-editorial text-[28px] sm:text-[32px] font-semibold text-[#23262A] hover:text-[#0D967A] transition block tabular-nums">—</a>
-                <div id="contactViberWa" class="text-[12px] text-[#34383D]/65 mt-1"></div>
+                <div data-i18n="sidebar_contacts" class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#282824]/55 mb-1.5">Contacte</div>
+                <a id="contactPhoneLink" href="tel:" class="font-editorial text-[28px] sm:text-[32px] font-semibold text-[#282824] hover:text-[#244B3B] transition block tabular-nums">—</a>
+                <div id="contactViberWa" class="text-[12px] text-[#282824]/65 mt-1"></div>
               </div>
 
-              <div class="pt-4 border-t border-[#D8C5B5]/50">
-                <div data-i18n="contact_address_label" class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#34383D]/55 mb-1.5">Adresa studioului</div>
-                <p id="contactAddressText" class="text-[14px] sm:text-[15px] font-medium text-[#23262A] leading-relaxed">Chișinău</p>
+              <div class="pt-4 border-t border-[#E8E0D4]/50">
+                <div data-i18n="contact_address_label" class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#282824]/55 mb-1.5">Adresa studioului</div>
+                <p id="contactAddressText" class="text-[14px] sm:text-[15px] font-medium text-[#282824] leading-relaxed">Chișinău</p>
               </div>
 
-              <div class="pt-4 border-t border-[#D8C5B5]/50">
-                <div data-i18n="sidebar_hours" class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#34383D]/55 mb-1.5">Program de lucru</div>
-                <p id="contactHoursText" class="text-[14px] text-[#34383D]/85 leading-relaxed"></p>
+              <div class="pt-4 border-t border-[#E8E0D4]/50">
+                <div data-i18n="sidebar_hours" class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#282824]/55 mb-1.5">Program de lucru</div>
+                <p id="contactHoursText" class="text-[14px] text-[#282824]/85 leading-relaxed"></p>
               </div>
 
-              <div id="contactSocialWrap" class="hidden pt-4 border-t border-[#D8C5B5]/50">
-                <div data-i18n="contact_social" class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#34383D]/55 mb-2.5">Rețele sociale</div>
+              <div id="contactSocialWrap" class="hidden pt-4 border-t border-[#E8E0D4]/50">
+                <div data-i18n="contact_social" class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#282824]/55 mb-2.5">Rețele sociale</div>
                 <div class="flex flex-wrap gap-2.5">
-                  <a id="contactIgBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#D8C5B5]/70 text-[12px] font-semibold text-[#34383D] hover:border-[#12B896] hover:text-[#0D967A] transition">
+                  <a id="contactIgBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#E8E0D4]/70 text-[12px] font-semibold text-[#282824] hover:border-[#244B3B] hover:text-[#244B3B] transition">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
                     <span>Instagram</span>
                   </a>
-                  <a id="contactTtBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#D8C5B5]/70 text-[12px] font-semibold text-[#34383D] hover:border-[#12B896] hover:text-[#0D967A] transition">
+                  <a id="contactTtBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#E8E0D4]/70 text-[12px] font-semibold text-[#282824] hover:border-[#244B3B] hover:text-[#244B3B] transition">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 1 1-2.88-2.88c.26 0 .52.04.76.1V9.4a6.33 6.33 0 0 0-.76-.05A6.34 6.34 0 1 0 15.82 15.7V8.77a8.18 8.18 0 0 0 4.77 1.52V6.84c-.34 0-.68-.05-1-.15z"/></svg>
                     <span>TikTok</span>
                   </a>
@@ -901,7 +911,7 @@
               <a
                 id="contactCallCta"
                 href="tel:"
-                class="col-span-1 sm:col-span-4 inline-flex items-center justify-center gap-1.5 px-3 py-3 rounded-full bg-[#12B896] hover:bg-[#0D967A] text-white text-[12px] sm:text-[13px] font-semibold whitespace-nowrap transition"
+                class="col-span-1 sm:col-span-4 inline-flex items-center justify-center gap-1.5 px-3 py-3 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[12px] sm:text-[13px] font-semibold whitespace-nowrap transition"
               >
                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/>
@@ -913,7 +923,7 @@
                 href="#"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="hidden col-span-1 sm:col-span-4 inline-flex items-center justify-center gap-1.5 px-3 py-3 rounded-full bg-[#E8F8F4] border border-[#12B896]/50 text-[#0D967A] hover:bg-[#12B896] hover:text-white text-[12px] sm:text-[13px] font-semibold whitespace-nowrap transition"
+                class="hidden col-span-1 sm:col-span-4 inline-flex items-center justify-center gap-1.5 px-3 py-3 rounded-full bg-[#ECF2EF] border border-[#244B3B]/50 text-[#244B3B] hover:bg-[#244B3B] hover:text-white text-[12px] sm:text-[13px] font-semibold whitespace-nowrap transition"
               >
                 <span>WhatsApp</span>
               </a>
@@ -922,9 +932,9 @@
                 href="#"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="col-span-2 sm:col-span-4 inline-flex items-center justify-center gap-1.5 px-3 py-3 rounded-full bg-white border border-[#D8C5B5] text-[12px] sm:text-[13px] font-semibold text-[#34383D] hover:border-[#12B896] hover:text-[#0D967A] whitespace-nowrap transition"
+                class="col-span-2 sm:col-span-4 inline-flex items-center justify-center gap-1.5 px-3 py-3 rounded-full bg-white border border-[#E8E0D4] text-[12px] sm:text-[13px] font-semibold text-[#282824] hover:border-[#244B3B] hover:text-[#244B3B] whitespace-nowrap transition"
               >
-                <svg class="w-4 h-4 text-[#12B896] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <svg class="w-4 h-4 text-[#244B3B] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/>
                 </svg>
                 <span data-i18n="contact_navigate">Navighează</span>
@@ -933,14 +943,14 @@
           </div>
 
           <!-- Google Maps Frame -->
-          <div class="lg:col-span-7 min-w-0 rounded-[24px] overflow-hidden border border-[#D8C5B5]/65 bg-[#F5F1EB] shadow-sm min-h-[320px] sm:min-h-[420px]">
+          <div class="lg:col-span-7 min-w-0 rounded-[24px] overflow-hidden border border-[#E8E0D4]/65 bg-[#F7F4EE] shadow-sm min-h-[320px] sm:min-h-[420px]">
             <iframe
               id="googleMapFrame"
               title="Kamelia Nail Studio Google Maps"
               src="about:blank"
               loading="lazy"
               referrerpolicy="no-referrer-when-downgrade"
-              class="w-full h-full min-h-[320px] sm:min-h-[420px] border-0 bg-[#F5F1EB]"
+              class="w-full h-full min-h-[320px] sm:min-h-[420px] border-0 bg-[#F7F4EE]"
             ></iframe>
           </div>
         </div>
@@ -949,8 +959,8 @@
 
   </main>
 
-  <!-- Refined Charcoal Footer (#23262A) -->
-  <footer id="siteFooter" class="bg-[#23262A] text-white pt-14 pb-24 sm:pb-10">
+  <!-- Refined Charcoal Footer (#282824) -->
+  <footer id="siteFooter" class="bg-[#282824] text-white pt-14 pb-24 sm:pb-10">
     <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10">
         <div class="space-y-4">
@@ -958,82 +968,86 @@
             <img src="/assets/brand-mark.svg" alt="Kamelia" class="w-8 h-8 rounded-lg">
             <span class="font-editorial text-[24px] font-bold tracking-[0.08em] text-white">KAMELIA</span>
           </div>
-          <p data-i18n="footer_tagline" class="text-[13px] text-white/65 leading-relaxed">
+          <p data-i18n="footer_tagline" class="text-[13px] text-white/70 leading-relaxed">
             Studio specializat de manichiură, alungire și pedichiură în Chișinău. Programări online simple și rapide.
           </p>
-          <a href="#booking" data-i18n="footer_cta_pill" class="inline-flex items-center px-5 py-2.5 rounded-full bg-[#12B896] hover:bg-[#0D967A] text-[12px] font-semibold text-white transition">
+          <a href="#booking" data-i18n="footer_cta_pill" class="inline-flex items-center px-5 py-2.5 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-[12px] font-semibold text-white transition">
             Programează-te online
           </a>
         </div>
 
         <div class="space-y-2.5">
-          <h3 data-i18n="footer_col_salon" class="text-[13px] font-bold uppercase tracking-[0.16em] text-[#C6A468] mb-3">Kamelia Studio</h3>
-          <a href="#about" data-i18n="nav_about" class="block text-[13px] text-white/65 hover:text-white transition">Despre noi</a>
-          <a href="#services" data-i18n="nav_services" class="block text-[13px] text-white/65 hover:text-white transition">Servicii</a>
-          <a href="#gallery" data-i18n="nav_gallery" class="block text-[13px] text-white/65 hover:text-white transition">Lucrări</a>
-          <a href="#team" data-i18n="nav_team" class="block text-[13px] text-white/65 hover:text-white transition">Echipa</a>
+          <h3 data-i18n="footer_col_salon" class="text-[13px] font-bold uppercase tracking-[0.16em] text-[#B69A69] mb-3">Kamelia Studio</h3>
+          <a href="#services" data-i18n="nav_services" class="block text-[13px] text-white/70 hover:text-white transition">Servicii</a>
+          <a href="#gallery" data-i18n="nav_gallery" class="block text-[13px] text-white/70 hover:text-white transition">Portofoliu</a>
+          <a href="#team" data-i18n="nav_team" class="block text-[13px] text-white/70 hover:text-white transition">Echipa</a>
+          <a href="#about" data-i18n="nav_about" class="block text-[13px] text-white/70 hover:text-white transition">Despre noi</a>
         </div>
 
         <div class="space-y-2.5">
-          <h3 data-i18n="footer_col_services" class="text-[13px] font-bold uppercase tracking-[0.16em] text-[#C6A468] mb-3">Categorii</h3>
-          <a href="#services" data-footer-cat="manichiura" data-i18n="cat_manichiura" class="block text-[13px] text-white/65 hover:text-white transition">Manichiură</a>
-          <a href="#services" data-footer-cat="alungire" data-i18n="cat_alungire" class="block text-[13px] text-white/65 hover:text-white transition">Alungire</a>
-          <a href="#services" data-footer-cat="pedichiura" data-i18n="cat_pedichiura" class="block text-[13px] text-white/65 hover:text-white transition">Pedichiură</a>
-          <a href="#services" data-footer-cat="design" data-i18n="cat_design" class="block text-[13px] text-white/65 hover:text-white transition">Design</a>
+          <h3 data-i18n="footer_col_services" class="text-[13px] font-bold uppercase tracking-[0.16em] text-[#B69A69] mb-3">Categorii</h3>
+          <a href="#services" data-footer-cat="manichiura" data-i18n="cat_manichiura" class="block text-[13px] text-white/70 hover:text-white transition">Manichiură</a>
+          <a href="#services" data-footer-cat="alungire" data-i18n="cat_alungire" class="block text-[13px] text-white/70 hover:text-white transition">Alungire</a>
+          <a href="#services" data-footer-cat="pedichiura" data-i18n="cat_pedichiura" class="block text-[13px] text-white/70 hover:text-white transition">Pedichiură</a>
+          <a href="#services" data-footer-cat="design" data-i18n="cat_design" class="block text-[13px] text-white/70 hover:text-white transition">Design</a>
         </div>
 
         <div class="space-y-2.5">
-          <h3 data-i18n="footer_col_contact" class="text-[13px] font-bold uppercase tracking-[0.16em] text-[#C6A468] mb-3">Informații</h3>
-          <a href="/recenzie.html" data-i18n="reviews_leave_cta" class="block text-[13px] text-white/65 hover:text-white transition">Lasă recenzie</a>
-          <a id="footerMapsLink" href="#" target="_blank" rel="noopener noreferrer" data-i18n="sidebar_request_maps" class="block text-[13px] text-white/65 hover:text-white transition">Deschide în Google Maps</a>
-          <a href="/admin/" data-i18n="nav_admin" class="block text-[13px] text-white/65 hover:text-white transition">Logare salon</a>
+          <h3 data-i18n="footer_col_contact" class="text-[13px] font-bold uppercase tracking-[0.16em] text-[#B69A69] mb-3">Informații</h3>
+          <a href="/recenzie.html" data-i18n="reviews_leave_cta" class="block text-[13px] text-white/70 hover:text-white transition">Lasă recenzie</a>
+          <a id="footerMapsLink" href="#" target="_blank" rel="noopener noreferrer" data-i18n="sidebar_request_maps" class="block text-[13px] text-white/70 hover:text-white transition">Deschide în Google Maps</a>
+          <a href="/confidentialitate" data-i18n="footer_privacy" class="block text-[13px] text-white/70 hover:text-white transition">Politica de confidențialitate</a>
+          <a href="/termeni" data-i18n="footer_terms" class="block text-[13px] text-white/70 hover:text-white transition">Termeni și condiții</a>
         </div>
       </div>
 
       <div class="pt-6 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div class="flex items-center gap-3 text-[12px] text-white/60">
-          <span class="px-2.5 py-0.5 rounded-full bg-white/10 text-white text-[11px] font-bold" data-lang-code>RO</span>
+        <div class="flex items-center gap-3 text-[12px] text-white/65">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 text-white text-[11px] font-bold">
+            <span data-lang-flag class="flag-dot"></span>
+            <span data-lang-code>RO</span>
+          </span>
           <span>&copy; <span id="footerYear">2026</span> <span data-i18n="footer_rights">Kamelia Nail Studio. Toate drepturile rezervate.</span></span>
         </div>
 
         <div class="flex items-center gap-2.5">
-          <a id="footerIgLink" href="#" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="hidden w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/75 hover:text-white hover:border-[#12B896] transition text-xs font-bold">IG</a>
-          <a id="footerTtLink" href="#" target="_blank" rel="noopener noreferrer" aria-label="TikTok" class="hidden w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/75 hover:text-white hover:border-[#12B896] transition text-xs font-bold">TT</a>
+          <a id="footerIgLink" href="#" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="hidden w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/75 hover:text-white hover:border-[#B69A69] transition text-xs font-bold">IG</a>
+          <a id="footerTtLink" href="#" target="_blank" rel="noopener noreferrer" aria-label="TikTok" class="hidden w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/75 hover:text-white hover:border-[#B69A69] transition text-xs font-bold">TT</a>
         </div>
       </div>
     </div>
   </footer>
 
   <!-- Mobile Sticky Bottom Quick Action Bar -->
-  <div id="mobileStickyBar" class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-[#F5F1EB]/95 backdrop-blur-md border-t border-[#D8C5B5]/70 px-3 py-2.5 flex items-center gap-2 shadow-[0_-8px_24px_rgba(35,38,42,0.08)] transition-transform duration-300">
-    <a id="mobileQuickCall" href="tel:" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-full bg-white border border-[#D8C5B5] text-[12px] font-semibold text-[#34383D]">
-      <svg class="w-4 h-4 text-[#12B896]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+  <div id="mobileStickyBar" class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-[#F7F4EE]/95 backdrop-blur-md border-t border-[#E8E0D4]/70 px-3 py-2.5 flex items-center gap-2 shadow-[0_-8px_24px_rgba(40, 40, 36,0.08)] transition-transform duration-300">
+    <a id="mobileQuickCall" href="tel:" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-full bg-white border border-[#E8E0D4] text-[12px] font-semibold text-[#282824]">
+      <svg class="w-4 h-4 text-[#244B3B]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/>
       </svg>
       <span data-i18n="mobile_quick_call">Sună</span>
     </a>
-    <a id="mobileQuickWa" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center justify-center px-3.5 py-2.5 rounded-full bg-[#E8F8F4] border border-[#12B896]/50 text-[#0D967A] text-[12px] font-semibold">WA</a>
-    <a href="#booking" data-i18n="cta_book" class="flex-1 text-center py-2.5 rounded-full bg-[#12B896] text-white text-[13px] font-semibold shadow-sm">
+    <a id="mobileQuickWa" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center justify-center px-3.5 py-2.5 rounded-full bg-[#ECF2EF] border border-[#244B3B]/50 text-[#244B3B] text-[12px] font-semibold">WA</a>
+    <a href="#booking" data-i18n="cta_book" class="flex-1 text-center py-2.5 rounded-full bg-[#244B3B] text-white text-[13px] font-semibold shadow-sm">
       Programează-te
     </a>
   </div>
 
   <!-- Full-Resolution Portfolio Lightbox Modal -->
-  <div id="lightboxModal" class="hidden fixed inset-0 z-50 bg-[#23262A]/92 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+  <div id="lightboxModal" class="hidden fixed inset-0 z-50 bg-[#282824]/92 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
     <button id="lbClose" type="button" aria-label="Close" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 text-white text-xl hover:bg-white/25 transition">&times;</button>
     <button id="lbPrev" type="button" aria-label="Previous" class="flex items-center justify-center absolute left-3 sm:left-5 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/15 text-white text-xl hover:bg-white/25 transition">&lsaquo;</button>
     <figure class="max-w-3xl w-full flex flex-col items-center">
       <img id="lbImg" src="" alt="" class="max-h-[76vh] max-w-full rounded-2xl object-contain shadow-2xl">
       <figcaption id="lbCaption" class="mt-3 text-sm text-white/90 text-center"></figcaption>
-      <a id="lbBookBtn" href="#booking" data-i18n="gallery_book_similar" class="mt-3 px-5 py-2 rounded-full bg-[#12B896] hover:bg-[#0D967A] text-white text-xs font-semibold transition">
+      <a id="lbBookBtn" href="#booking" data-i18n="gallery_book_similar" class="mt-3 px-5 py-2 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-xs font-semibold transition">
         Programează un stil similar
       </a>
     </figure>
     <button id="lbNext" type="button" aria-label="Next" class="flex items-center justify-center absolute right-3 sm:right-5 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/15 text-white text-xl hover:bg-white/25 transition">&rsaquo;</button>
   </div>
 
-  <script src="/assets/i18n.js?v=4"></script>
-  <script src="/assets/utils.js?v=4"></script>
+  <script src="/assets/i18n.js?v=5"></script>
+  <script src="/assets/utils.js?v=5"></script>
   <script>
     (function () {
       "use strict";
@@ -1054,7 +1068,7 @@
         works: [],
         allWorksCache: [],
         worksCat: "all",
-        worksView: "grid",
+        worksView: "masonry",
         worksCursor: null,
         worksHasMore: false,
         worksLoading: false,
@@ -1083,7 +1097,7 @@
 
       window.addEventListener("scroll", function () {
         var hdr = document.getElementById("topNav");
-        hdr.classList.toggle("shadow-[0_10px_30px_-14px_rgba(35,38,42,0.14)]", window.scrollY > 14);
+        hdr.classList.toggle("shadow-[0_10px_30px_-14px_rgba(40, 40, 36,0.14)]", window.scrollY > 14);
       });
 
       // Scroll reveal progressive enhancement
@@ -1246,6 +1260,53 @@
             if (el) { el.href = safeTt; el.classList.remove("hidden"); }
           });
         }
+
+        var seoTitle = s["seo_title_" + lang] || s.seo_title_ro;
+        var seoDesc = s["seo_description_" + lang] || s.seo_description_ro;
+        if (seoTitle) document.title = seoTitle;
+        var metaDesc = document.querySelector('meta[name="description"]');
+        if (metaDesc && seoDesc) metaDesc.setAttribute("content", seoDesc);
+
+        updateSchemaJsonLd();
+      }
+
+      function updateSchemaJsonLd() {
+        var el = document.getElementById("schemaJsonLd");
+        if (!el) return;
+        var lang = I18n.getLang();
+        var s = state.settings || {};
+        var addr = s["address_" + lang] || s.address_ro || "Chișinău";
+        var phone = String(s.phone || "").trim();
+        var totalNum = Number(state.reviewStats.total_count || 0);
+        var avgRaw = state.reviewStats.average_rating;
+        var sameAs = [];
+        if (s.instagram_url) sameAs.push(U.sanitizeUrl(s.instagram_url));
+        if (s.tiktok_url) sameAs.push(U.sanitizeUrl(s.tiktok_url));
+
+        var payload = {
+          "@context": "https://schema.org",
+          "@type": "BeautySalon",
+          name: "Kamelia Nail Studio",
+          url: "https://nails.kamelia.md/",
+          image: "https://nails.kamelia.md/assets/hero-luxury.jpg",
+          priceRange: "150-750 MDL",
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: addr,
+            addressLocality: "Chișinău",
+            addressCountry: "MD"
+          }
+        };
+        if (phone) payload.telephone = phone;
+        if (sameAs.filter(Boolean).length > 0) payload.sameAs = sameAs.filter(Boolean);
+        if (totalNum > 0 && avgRaw !== null && Number(avgRaw) > 0) {
+          payload.aggregateRating = {
+            "@type": "AggregateRating",
+            ratingValue: Number(avgRaw).toFixed(1),
+            reviewCount: totalNum
+          };
+        }
+        el.textContent = JSON.stringify(payload);
       }
 
       document.getElementById("topShareBtn").addEventListener("click", async function () {
@@ -1257,12 +1318,29 @@
 
       function updateHeroAndStudioGallery() {
         var pool = state.allWorksCache.length > 0 ? state.allWorksCache : state.works;
-        var urls = pool.slice(0, 4).map(function (w) {
-          return U.sanitizeUrl(w.image_url, "/assets/hero-manicure.svg");
-        });
-        while (urls.length < 4) urls.push("/assets/hero-manicure.svg");
+        var heroEl = document.getElementById("mosaicImg1");
+        if (heroEl) {
+          heroEl.src = "/assets/hero-luxury.jpg";
+          heroEl.onclick = function () {
+            if (pool.length > 0) {
+              openLightbox(
+                pool.map(function (w) {
+                  return { url: U.sanitizeUrl(w.image_url), caption: (w.title ? w.title + " — " : "") + (w.staff_name || "") };
+                }),
+                0
+              );
+            } else {
+              document.getElementById("gallery")?.scrollIntoView({ behavior: "smooth" });
+            }
+          };
+        }
 
-        ["mosaicImg1", "mosaicImg2", "mosaicImg3", "studioImg4"].forEach(function (id, idx) {
+        var urls = pool.slice(0, 3).map(function (w) {
+          return U.sanitizeUrl(w.image_url, "/assets/hero-luxury.jpg");
+        });
+        while (urls.length < 3) urls.push("/assets/hero-luxury.jpg");
+
+        ["mosaicImg2", "mosaicImg3", "studioImg4"].forEach(function (id, idx) {
           var img = document.getElementById(id);
           if (img) {
             img.src = urls[idx];
@@ -1298,7 +1376,7 @@
         document.getElementById("promoHomeDesc").textContent = desc;
 
         var imgEl = document.getElementById("promoHomeImg");
-        imgEl.src = U.sanitizeUrl(p.image_url, "/assets/hero-manicure.svg");
+        imgEl.src = U.sanitizeUrl(p.image_url, "/assets/hero-luxury.jpg");
         imgEl.alt = title;
 
         var discEl = document.getElementById("promoHomeDiscount");
@@ -1307,6 +1385,22 @@
           discEl.classList.remove("hidden");
         } else {
           discEl.classList.add("hidden");
+        }
+
+        var pricesEl = document.getElementById("promoHomePrices");
+        if (pricesEl) {
+          var origPrice = Number(p.original_price_mdl || 0);
+          var promoPrice = Number(p.promo_price_mdl || 0);
+          if (promoPrice > 0) {
+            pricesEl.innerHTML =
+              (origPrice > promoPrice
+                ? '<span class="line-through text-white/60 tabular-nums">' + U.escapeHtml(origPrice) + " MDL</span>"
+                : "") +
+              '<span class="font-bold text-[#F7F4EE] tabular-nums">' + U.escapeHtml(promoPrice) + " MDL</span>";
+            pricesEl.classList.remove("hidden");
+          } else {
+            pricesEl.classList.add("hidden");
+          }
         }
 
         var contestForm = document.getElementById("homeContestForm");
@@ -1409,8 +1503,8 @@
         document.querySelectorAll(".service-tab").forEach(function (btn) {
           var isOn = btn.getAttribute("data-service-cat") === cat;
           btn.className = isOn
-            ? "service-tab shrink-0 px-5 py-2 rounded-full text-[13px] font-semibold bg-[#23262A] text-white transition"
-            : "service-tab shrink-0 px-5 py-2 rounded-full text-[13px] font-semibold bg-white border border-[#D8C5B5]/70 text-[#34383D] hover:border-[#12B896] transition";
+            ? "service-tab shrink-0 px-5 py-2 rounded-full text-[13px] font-semibold bg-[#282824] text-white transition"
+            : "service-tab shrink-0 px-5 py-2 rounded-full text-[13px] font-semibold bg-white border border-[#E8E0D4]/70 text-[#282824] hover:border-[#244B3B] transition";
         });
 
         var expandWrap = document.getElementById("servicesExpandWrap");
@@ -1429,7 +1523,7 @@
 
         if (visible.length === 0) {
           grid.innerHTML =
-            '<div class="col-span-full p-8 rounded-2xl border border-[#D8C5B5]/60 bg-white text-center text-[14px] text-[#34383D]/70">' +
+            '<div class="col-span-full p-8 rounded-2xl border border-[#E8E0D4]/60 bg-white text-center text-[14px] text-[#282824]/70">' +
             U.escapeHtml(I18n.t("services_empty")) +
             "</div>";
           return;
@@ -1447,57 +1541,57 @@
 
             var mediaHtml = media.isReal
               ? '<img src="' + U.escapeHtml(media.url) + '" alt="' + U.escapeHtml(name) + '" loading="lazy" class="w-full h-full object-cover lux-photo-zoom">'
-              : '<div class="w-full h-full bg-gradient-to-br from-[#F5F1EB] via-[#FAF8F4] to-[#E8F8F4] flex flex-col items-center justify-center p-6 text-center">' +
-                '  <svg class="w-10 h-10 text-[#C6A468]/75 mb-2" viewBox="0 0 64 64" fill="none">' +
+              : '<div class="w-full h-full bg-gradient-to-br from-[#F7F4EE] via-[#FCFBF8] to-[#ECF2EF] flex flex-col items-center justify-center p-6 text-center">' +
+                '  <svg class="w-10 h-10 text-[#B69A69]/75 mb-2" viewBox="0 0 64 64" fill="none">' +
                 '    <circle cx="32" cy="32" r="24" stroke="currentColor" stroke-width="1.4"/>' +
-                '    <path d="M24 41V23" stroke="#34383D" stroke-width="2.4" stroke-linecap="round"/>' +
-                '    <path d="M39 23L26.5 32L40 41" stroke="#12B896" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '    <path d="M24 41V23" stroke="#282824" stroke-width="2.4" stroke-linecap="round"/>' +
+                '    <path d="M39 23L26.5 32L40 41" stroke="#244B3B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
                 "  </svg>" +
-                '  <span class="font-editorial text-[20px] font-semibold text-[#23262A]">' + U.escapeHtml(catLabel) + "</span>" +
+                '  <span class="font-editorial text-[20px] font-semibold text-[#282824]">' + U.escapeHtml(catLabel) + "</span>" +
                 "</div>";
 
             var specList = Array.isArray(svc.specialists) ? svc.specialists : [];
             var specPills = specList.length > 0
               ? '<div class="flex flex-wrap items-center gap-1.5 pt-1">' +
-                '<span class="text-[11px] font-semibold text-[#34383D]/55">' + U.escapeHtml(I18n.t("service_specialists")) + ':</span>' +
+                '<span class="text-[11px] font-semibold text-[#282824]/55">' + U.escapeHtml(I18n.t("service_specialists")) + ':</span>' +
                 specList.slice(0, 2).map(function (sp) {
                   var spName = [sp.first_name, sp.last_name].filter(Boolean).join(" ").trim() || sp.name;
-                  return '<span class="px-2 py-0.5 rounded-full bg-[#FAF8F4] border border-[#D8C5B5]/65 text-[11px] font-medium text-[#34383D]">' + U.escapeHtml(spName) + "</span>";
+                  return '<span class="px-2 py-0.5 rounded-full bg-[#FCFBF8] border border-[#E8E0D4]/65 text-[11px] font-medium text-[#282824]">' + U.escapeHtml(spName) + "</span>";
                 }).join("") +
-                (specList.length > 2 ? '<span class="text-[11px] text-[#34383D]/60">+' + (specList.length - 2) + "</span>" : "") +
+                (specList.length > 2 ? '<span class="text-[11px] text-[#282824]/60">+' + (specList.length - 2) + "</span>" : "") +
                 "</div>"
               : "";
             var svcSlugHref = "/serviciu/" + encodeURIComponent(svc.slug || String(svc.id)) + "?lang=" + encodeURIComponent(I18n.getLang());
 
             return (
               '<article class="group lux-card rounded-2xl overflow-hidden flex flex-col">' +
-              '  <div class="relative aspect-[16/10] bg-[#FAF8F4] overflow-hidden">' +
+              '  <div class="relative aspect-[16/10] bg-[#FCFBF8] overflow-hidden">' +
               mediaHtml +
-              '    <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/95 backdrop-blur border border-[#D8C5B5]/60 text-[11px] font-semibold text-[#23262A]">' +
+              '    <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/95 backdrop-blur border border-[#E8E0D4]/60 text-[11px] font-semibold text-[#282824]">' +
               U.escapeHtml(catLabel) +
               "</span>" +
-              '    <span class="absolute top-3 right-3 px-3 py-1 rounded-full bg-[#23262A]/85 text-white text-[11px] font-medium tabular-nums">' +
+              '    <span class="absolute top-3 right-3 px-3 py-1 rounded-full bg-[#282824]/85 text-white text-[11px] font-medium tabular-nums">' +
               U.escapeHtml(svc.duration_min) + " " + U.escapeHtml(I18n.t("duration_min")) +
               "</span>" +
               "  </div>" +
               '  <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">' +
               '    <div class="space-y-2">' +
-              '      <h3 class="font-editorial text-[24px] leading-snug font-semibold text-[#23262A]">' +
-              '        <a href="' + U.escapeHtml(svcSlugHref) + '" class="hover:text-[#0D967A] transition">' + U.escapeHtml(name) + "</a>" +
+              '      <h3 class="font-editorial text-[24px] leading-snug font-semibold text-[#282824]">' +
+              '        <a href="' + U.escapeHtml(svcSlugHref) + '" class="hover:text-[#244B3B] transition">' + U.escapeHtml(name) + "</a>" +
               "      </h3>" +
-              (desc ? '<p class="text-[13px] text-[#34383D]/75 leading-relaxed">' + U.escapeHtml(desc) + "</p>" : "") +
+              (desc ? '<p class="text-[13px] text-[#282824]/75 leading-relaxed">' + U.escapeHtml(desc) + "</p>" : "") +
               specPills +
               "    </div>" +
-              '    <div class="pt-4 border-t border-[#D8C5B5]/45 flex items-center justify-between gap-2">' +
+              '    <div class="pt-4 border-t border-[#E8E0D4]/45 flex items-center justify-between gap-2">' +
               '      <div class="tabular-nums">' +
-              '        <span class="text-[20px] font-bold text-[#23262A]">' + U.escapeHtml(svc.price_mdl) + "</span>" +
-              '        <span class="text-[12px] font-semibold text-[#34383D]/60 ml-1">' + U.escapeHtml(I18n.t("currency_mdl")) + "</span>" +
+              '        <span class="text-[20px] font-bold text-[#282824]">' + U.escapeHtml(svc.price_mdl) + "</span>" +
+              '        <span class="text-[12px] font-semibold text-[#282824]/60 ml-1">' + U.escapeHtml(I18n.t("currency_mdl")) + "</span>" +
               "      </div>" +
               '      <div class="flex items-center gap-2">' +
-              '        <a href="' + U.escapeHtml(svcSlugHref) + '" class="px-3 py-2 rounded-full border border-[#D8C5B5] hover:border-[#12B896] text-[#34383D] text-[11px] font-semibold transition">' +
+              '        <a href="' + U.escapeHtml(svcSlugHref) + '" class="px-3 py-2 rounded-full border border-[#E8E0D4] hover:border-[#244B3B] text-[#282824] text-[11px] font-semibold transition">' +
               U.escapeHtml(I18n.t("service_details")) +
               "</a>" +
-              '        <button type="button" data-book-service="' + svc.id + '" class="px-4 py-2 rounded-full bg-[#12B896] hover:bg-[#0D967A] text-white text-[12px] font-semibold transition">' +
+              '        <button type="button" data-book-service="' + svc.id + '" class="px-4 py-2 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[12px] font-semibold transition">' +
               U.escapeHtml(I18n.t("service_book_btn")) +
               "</button>" +
               "      </div>" +
@@ -1528,7 +1622,7 @@
       function renderTeamShowcase() {
         var box = document.getElementById("teamShowcase");
         if (!state.staff || state.staff.length === 0) {
-          box.innerHTML = '<div class="col-span-full text-[14px] text-[#34383D]/65">' + U.escapeHtml(I18n.t("booking_empty")) + "</div>";
+          box.innerHTML = '<div class="col-span-full text-[14px] text-[#282824]/65">' + U.escapeHtml(I18n.t("booking_empty")) + "</div>";
           return;
         }
 
@@ -1558,8 +1652,8 @@
             }
 
             var avatarHtml = m.photo_url
-              ? '<img src="' + U.escapeHtml(U.sanitizeUrl(m.photo_url)) + '" alt="' + U.escapeHtml(displayName) + '" class="w-20 h-20 rounded-full object-cover border-2 border-[#D8C5B5] shrink-0 bg-white">'
-              : '<div class="w-20 h-20 rounded-full bg-gradient-to-br from-[#F5F1EB] to-[#E8F8F4] border border-[#C6A468]/60 flex items-center justify-center font-editorial text-[28px] font-bold text-[#0D967A] shrink-0">' +
+              ? '<img src="' + U.escapeHtml(U.sanitizeUrl(m.photo_url)) + '" alt="' + U.escapeHtml(displayName) + '" class="w-20 h-20 rounded-full object-cover border-2 border-[#E8E0D4] shrink-0 bg-white">'
+              : '<div class="w-20 h-20 rounded-full bg-gradient-to-br from-[#F7F4EE] to-[#ECF2EF] border border-[#B69A69]/60 flex items-center justify-center font-editorial text-[28px] font-bold text-[#244B3B] shrink-0">' +
                 U.escapeHtml(initials) +
                 "</div>";
 
@@ -1567,15 +1661,15 @@
             var catsHtml = offeredServices.length > 0
               ? '<div class="flex flex-wrap gap-1.5">' +
                 offeredServices.slice(0, 4).map(function (sv) {
-                  return '<span class="px-2.5 py-1 rounded-full bg-[#F5F1EB] border border-[#D8C5B5]/60 text-[11px] font-medium text-[#34383D]">' + U.escapeHtml(I18n.pick(sv, "name")) + "</span>";
+                  return '<span class="px-2.5 py-1 rounded-full bg-[#F7F4EE] border border-[#E8E0D4]/60 text-[11px] font-medium text-[#282824]">' + U.escapeHtml(I18n.pick(sv, "name")) + "</span>";
                 }).join("") +
-                (offeredServices.length > 4 ? '<span class="px-2 py-1 text-[11px] text-[#34383D]/60">+' + (offeredServices.length - 4) + "</span>" : "") +
+                (offeredServices.length > 4 ? '<span class="px-2 py-1 text-[11px] text-[#282824]/60">+' + (offeredServices.length - 4) + "</span>" : "") +
                 "</div>"
               : (catList.length > 0
                 ? '<div class="flex flex-wrap gap-1.5">' +
                   catList
                     .map(function (c) {
-                      return '<span class="px-2.5 py-1 rounded-full bg-[#F5F1EB] border border-[#D8C5B5]/60 text-[11px] font-medium text-[#34383D]">' + U.escapeHtml(I18n.t("cat_" + c)) + "</span>";
+                      return '<span class="px-2.5 py-1 rounded-full bg-[#F7F4EE] border border-[#E8E0D4]/60 text-[11px] font-medium text-[#282824]">' + U.escapeHtml(I18n.t("cat_" + c)) + "</span>";
                     })
                     .join("") +
                   "</div>"
@@ -1587,7 +1681,7 @@
                   .slice(0, 3)
                   .map(function (w) {
                     return (
-                      '<div class="aspect-square rounded-xl overflow-hidden bg-[#F5F1EB] border border-[#D8C5B5]/50">' +
+                      '<div class="aspect-square rounded-xl overflow-hidden bg-[#F7F4EE] border border-[#E8E0D4]/50">' +
                       '  <img src="' + U.escapeHtml(U.sanitizeUrl(w.image_url)) + '" alt="' + U.escapeHtml(w.title || displayName) + '" loading="lazy" class="w-full h-full object-cover">' +
                       "</div>"
                     );
@@ -1602,24 +1696,24 @@
               '    <div class="flex items-center gap-4">' +
               avatarHtml +
               '      <div class="min-w-0">' +
-              '        <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#E8F8F4] text-[#0D967A] text-[10px] font-bold uppercase tracking-wider mb-1">' +
+              '        <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#ECF2EF] text-[#244B3B] text-[10px] font-bold uppercase tracking-wider mb-1">' +
               U.escapeHtml(roleLbl) +
               "        </span>" +
-              '        <h3 class="font-editorial text-[26px] font-semibold text-[#23262A] leading-tight truncate">' + U.escapeHtml(displayName) + "</h3>" +
-              '        <p class="text-[12px] font-medium text-[#34383D]/70 truncate">' + U.escapeHtml(specialty) + "</p>" +
+              '        <h3 class="font-editorial text-[26px] font-semibold text-[#282824] leading-tight truncate">' + U.escapeHtml(displayName) + "</h3>" +
+              '        <p class="text-[12px] font-medium text-[#282824]/70 truncate">' + U.escapeHtml(specialty) + "</p>" +
               "      </div>" +
               "    </div>" +
               (expYears > 0 || memberWorks.length > 0
-                ? '<div class="flex flex-wrap gap-3 text-[12px] text-[#34383D]/75 tabular-nums">' +
-                  (expYears > 0 ? '<span class="inline-flex items-center gap-1 font-semibold text-[#23262A]"><span class="text-[#C6A468]">◆</span> ' + U.escapeHtml(expYears) + " " + U.escapeHtml(I18n.t("team_exp_suffix")) + "</span>" : "") +
+                ? '<div class="flex flex-wrap gap-3 text-[12px] text-[#282824]/75 tabular-nums">' +
+                  (expYears > 0 ? '<span class="inline-flex items-center gap-1 font-semibold text-[#282824]"><span class="text-[#B69A69]">◆</span> ' + U.escapeHtml(expYears) + " " + U.escapeHtml(I18n.t("team_exp_suffix")) + "</span>" : "") +
                   (memberWorks.length > 0 ? '<span class="inline-flex items-center gap-1">' + U.escapeHtml(memberWorks.length) + " " + U.escapeHtml(I18n.t("team_works_label")) + "</span>" : "") +
                   "</div>"
                 : "") +
-              (bio ? '<p class="text-[13px] text-[#34383D]/80 leading-relaxed">' + U.escapeHtml(bio) + "</p>" : "") +
+              (bio ? '<p class="text-[13px] text-[#282824]/80 leading-relaxed">' + U.escapeHtml(bio) + "</p>" : "") +
               catsHtml +
               miniWorksHtml +
               "  </div>" +
-              '  <button type="button" data-pick-staff="' + m.id + '" class="w-full py-3 rounded-full bg-[#12B896] hover:bg-[#0D967A] text-white text-[13px] font-semibold transition">' +
+              '  <button type="button" data-pick-staff="' + m.id + '" class="w-full py-3 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[13px] font-semibold transition">' +
               U.escapeHtml(I18n.t("team_book_with")) +
               "</button>" +
               "</article>"
@@ -1646,66 +1740,74 @@
         document.querySelectorAll(".work-tab").forEach(function (btn) {
           var isOn = btn.getAttribute("data-work-cat") === state.worksCat;
           btn.className = isOn
-            ? "work-tab shrink-0 px-4 py-1.5 rounded-full text-[12px] font-semibold bg-[#12B896] text-white transition"
-            : "work-tab shrink-0 px-4 py-1.5 rounded-full text-[12px] font-semibold bg-[#FAF8F4] border border-[#D8C5B5]/70 text-[#34383D] hover:border-[#12B896] transition";
+            ? "work-tab shrink-0 px-4 py-1.5 rounded-full text-[12px] font-semibold bg-[#244B3B] text-white transition"
+            : "work-tab shrink-0 px-4 py-1.5 rounded-full text-[12px] font-semibold bg-[#FCFBF8] border border-[#E8E0D4] text-[#282824] hover:border-[#244B3B] transition";
         });
 
         var isList = state.worksView === "list";
         document.getElementById("viewGridBtn").className =
-          "p-2 rounded-full border bg-white transition " + (!isList ? "border-[#12B896] text-[#12B896]" : "border-[#D8C5B5]/70 text-[#34383D]/55");
+          "p-2 rounded-full border bg-white transition " + (!isList ? "border-[#244B3B] text-[#244B3B]" : "border-[#E8E0D4] text-[#5A5952]");
         document.getElementById("viewListBtn").className =
-          "p-2 rounded-full border bg-white transition " + (isList ? "border-[#12B896] text-[#12B896]" : "border-[#D8C5B5]/70 text-[#34383D]/55");
+          "p-2 rounded-full border bg-white transition " + (isList ? "border-[#244B3B] text-[#244B3B]" : "border-[#E8E0D4] text-[#5A5952]");
 
-        grid.className = isList ? "space-y-3" : "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6";
+        grid.className = isList ? "space-y-3" : "lux-masonry";
         document.getElementById("worksLoadMoreWrap").classList.toggle("hidden", !state.worksHasMore);
 
         if (state.works.length === 0) {
+          grid.className = "block";
           grid.innerHTML =
-            '<div class="col-span-full p-8 rounded-2xl border border-[#D8C5B5]/60 bg-[#FAF8F4] text-center text-[13px] text-[#34383D]/65">' +
+            '<div class="p-8 rounded-2xl border border-[#E8E0D4] bg-[#FCFBF8] text-center text-[13px] text-[#5A5952]">' +
             U.escapeHtml(I18n.t("gallery_empty")) +
             "</div>";
           return;
         }
 
+        var masonryHeights = ["aspect-[4/5]", "aspect-[4/4.2]", "aspect-[4/5.6]", "aspect-square", "aspect-[4/4.8]", "aspect-[4/5.3]"];
+
         grid.innerHTML = state.works
           .map(function (w, idx) {
-            var safeUrl = U.sanitizeUrl(w.image_url, "/assets/hero-manicure.svg");
+            var safeUrl = U.sanitizeUrl(w.image_url, "/assets/hero-luxury.jpg");
             var catLabel = I18n.t("cat_" + w.category);
             var title = w.title || catLabel;
             if (isList) {
               return (
-                '<div class="rounded-2xl border border-[#D8C5B5]/60 bg-[#FAF8F4] p-3.5 flex items-center justify-between gap-4">' +
+                '<div class="rounded-2xl border border-[#E8E0D4] bg-[#FCFBF8] p-3.5 flex items-center justify-between gap-4">' +
                 '  <div class="flex items-center gap-4 min-w-0">' +
-                '    <button type="button" data-lb-idx="' + idx + '" class="w-24 h-20 rounded-xl overflow-hidden shrink-0 bg-white border border-[#D8C5B5]/50">' +
+                '    <button type="button" data-lb-idx="' + idx + '" class="w-24 h-20 rounded-xl overflow-hidden shrink-0 bg-white border border-[#E8E0D4]">' +
                 '      <img src="' + U.escapeHtml(safeUrl) + '" alt="' + U.escapeHtml(title) + '" loading="lazy" class="w-full h-full object-cover">' +
                 "    </button>" +
                 '    <div class="min-w-0">' +
                 '      <div class="inline-flex items-center gap-1.5 mb-1">' +
-                '        <span class="px-2.5 py-0.5 rounded-full bg-[#E8F8F4] text-[#0D967A] text-[10px] font-bold uppercase">' + U.escapeHtml(catLabel) + "</span>" +
-                '        <span class="px-2.5 py-0.5 rounded-full bg-[#23262A] text-white text-[10px] font-medium">' + U.escapeHtml(w.staff_name || "Kamelia") + "</span>" +
+                '        <span class="px-2.5 py-0.5 rounded-full bg-[#ECF2EF] text-[#244B3B] text-[10px] font-bold uppercase">' + U.escapeHtml(catLabel) + "</span>" +
+                '        <span class="px-2.5 py-0.5 rounded-full bg-[#282824] text-white text-[10px] font-medium">' + U.escapeHtml(w.staff_name || "Kamelia") + "</span>" +
                 "      </div>" +
-                '      <div class="font-editorial text-[20px] font-semibold text-[#23262A] truncate">' + U.escapeHtml(title) + "</div>" +
+                '      <div class="font-editorial text-[20px] font-semibold text-[#282824] truncate">' + U.escapeHtml(title) + "</div>" +
                 "    </div>" +
                 "  </div>" +
-                '  <a href="#booking" class="shrink-0 px-4 py-2 rounded-full bg-[#12B896] hover:bg-[#0D967A] text-white text-[12px] font-semibold transition">' +
+                '  <a href="#booking" class="shrink-0 px-4 py-2 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[12px] font-semibold transition">' +
                 U.escapeHtml(I18n.t("cta_book")) +
                 "</a>" +
                 "</div>"
               );
             }
 
+            var hasNaturalRatio = Number(w.width) > 0 && Number(w.height) > 0;
+            var boxAttr = hasNaturalRatio
+              ? 'style="aspect-ratio:' + Number(w.width) + "/" + Number(w.height) + ';min-height:220px;max-height:430px;" class="relative w-full overflow-hidden bg-[#F7F4EE]"'
+              : 'class="relative w-full ' + masonryHeights[idx % masonryHeights.length] + ' overflow-hidden bg-[#F7F4EE]"';
+
             return (
-              '<button type="button" data-lb-idx="' + idx + '" class="group lux-card rounded-2xl overflow-hidden text-left focus:outline-none">' +
-              '  <div class="relative aspect-[4/4.6] overflow-hidden bg-[#F5F1EB]">' +
+              '<button type="button" data-lb-idx="' + idx + '" class="lux-masonry-item block w-full group lux-card rounded-2xl overflow-hidden text-left focus:outline-none">' +
+              "  <div " + boxAttr + ">" +
               '    <img src="' + U.escapeHtml(safeUrl) + '" alt="' + U.escapeHtml(title) + '" loading="lazy" class="w-full h-full object-cover lux-photo-zoom">' +
-              '    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#23262A]/65 via-transparent to-transparent"></div>' +
-              '    <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur text-[#23262A] text-[10px] font-semibold">' + U.escapeHtml(catLabel) + "</span>" +
+              '    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#282824]/70 via-transparent to-transparent"></div>' +
+              '    <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur text-[#282824] text-[10px] font-semibold">' + U.escapeHtml(catLabel) + "</span>" +
               '    <div class="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2 text-white">' +
               '      <div class="min-w-0">' +
               '        <div class="text-[13px] font-semibold truncate">' + U.escapeHtml(title) + "</div>" +
               (w.staff_name ? '<div class="text-[11px] text-white/80 truncate">' + U.escapeHtml(w.staff_name) + "</div>" : "") +
               "      </div>" +
-              '      <span class="w-7 h-7 rounded-full bg-white/20 backdrop-blur flex items-center justify-center text-white text-xs shrink-0">+</span>' +
+              '      <span class="w-7 h-7 rounded-full bg-white/25 backdrop-blur flex items-center justify-center text-white text-xs shrink-0">+</span>' +
               "    </div>" +
               "  </div>" +
               "</button>"
@@ -1726,7 +1828,7 @@
       }
 
       document.getElementById("viewGridBtn").addEventListener("click", function () {
-        state.worksView = "grid";
+        state.worksView = "masonry";
         renderWorks();
       });
       document.getElementById("viewListBtn").addEventListener("click", function () {
@@ -1813,7 +1915,7 @@
             var label = c === "all" ? I18n.t("cat_all") : I18n.t("cat_" + c);
             return (
               '<button type="button" data-bk-cat="' + c + '" class="shrink-0 px-3.5 py-1.5 rounded-full text-[11px] font-semibold transition ' +
-              (on ? "bg-[#23262A] text-white" : "bg-white border border-[#D8C5B5]/70 text-[#34383D] hover:border-[#12B896]") +
+              (on ? "bg-[#282824] text-white" : "bg-white border border-[#E8E0D4]/70 text-[#282824] hover:border-[#244B3B]") +
               '">' + U.escapeHtml(label) + "</button>"
             );
           })
@@ -1835,7 +1937,7 @@
         }
 
         if (filteredSvcs.length === 0) {
-          svcWrap.innerHTML = '<div class="col-span-full text-[12px] text-[#34383D]/60 py-2">' + U.escapeHtml(I18n.t("services_empty")) + "</div>";
+          svcWrap.innerHTML = '<div class="col-span-full text-[12px] text-[#282824]/60 py-2">' + U.escapeHtml(I18n.t("services_empty")) + "</div>";
         } else {
           svcWrap.innerHTML = filteredSvcs
             .map(function (s) {
@@ -1843,17 +1945,17 @@
               var name = I18n.pick(s, "name");
               return (
                 '<button type="button" data-bk-svc="' + s.id + '" class="w-full min-w-0 text-left p-3 rounded-xl border transition flex items-start justify-between gap-2 ' +
-                (on ? "bg-white border-[#12B896] ring-1 ring-[#12B896]" : "bg-white/75 border-[#D8C5B5]/65 hover:border-[#12B896]") +
+                (on ? "bg-white border-[#244B3B] ring-1 ring-[#244B3B]" : "bg-white/75 border-[#E8E0D4]/65 hover:border-[#244B3B]") +
                 '">' +
                 '  <div class="min-w-0">' +
-                '    <div class="text-[13px] font-semibold text-[#23262A] leading-snug">' + U.escapeHtml(name) + "</div>" +
-                '    <div class="text-[11px] text-[#34383D]/65 mt-0.5 tabular-nums">' +
+                '    <div class="text-[13px] font-semibold text-[#282824] leading-snug">' + U.escapeHtml(name) + "</div>" +
+                '    <div class="text-[11px] text-[#282824]/65 mt-0.5 tabular-nums">' +
                 U.escapeHtml(s.duration_min) + " " + U.escapeHtml(I18n.t("duration_min")) + " · " +
                 U.escapeHtml(s.price_mdl) + " " + U.escapeHtml(I18n.t("currency_mdl")) +
                 "    </div>" +
                 "  </div>" +
                 '  <span class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 text-[10px] font-bold ' +
-                (on ? "bg-[#12B896] border-[#12B896] text-white" : "border-[#D8C5B5] text-transparent") +
+                (on ? "bg-[#244B3B] border-[#244B3B] text-white" : "border-[#E8E0D4] text-transparent") +
                 '">✓</span>' +
                 "</button>"
               );
@@ -1885,22 +1987,22 @@
         }
 
         if (!state.staff || state.staff.length === 0) {
-          staffWrap.innerHTML = '<div class="text-[13px] text-[#34383D]/60">' + U.escapeHtml(I18n.t("booking_empty")) + "</div>";
+          staffWrap.innerHTML = '<div class="text-[13px] text-[#282824]/60">' + U.escapeHtml(I18n.t("booking_empty")) + "</div>";
         } else {
           var isAny = state.selectedStaffId === "all";
           var anyCard =
             '<button type="button" data-staff-id="all" class="w-full text-left p-3 rounded-xl border transition flex items-center justify-between gap-3 ' +
-            (isAny ? "bg-white border-[#12B896] ring-1 ring-[#12B896]" : "bg-white/75 border-[#D8C5B5]/65 hover:border-[#12B896]") +
+            (isAny ? "bg-white border-[#244B3B] ring-1 ring-[#244B3B]" : "bg-white/75 border-[#E8E0D4]/65 hover:border-[#244B3B]") +
             '">' +
             '  <div class="flex items-center gap-3 min-w-0">' +
-            '    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[#E8F8F4] to-[#F5F1EB] border border-[#C6A468]/60 text-[#0D967A] text-base flex items-center justify-center shrink-0">✦</div>' +
+            '    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[#ECF2EF] to-[#F7F4EE] border border-[#B69A69]/60 text-[#244B3B] text-base flex items-center justify-center shrink-0">✦</div>' +
             '    <div class="min-w-0">' +
-            '      <div class="text-[13px] font-bold text-[#23262A] truncate">' + U.escapeHtml(I18n.t("any_specialist")) + "</div>" +
-            '      <div class="text-[11px] text-[#34383D]/65 truncate">' + U.escapeHtml(I18n.t("any_specialist_desc")) + "</div>" +
+            '      <div class="text-[13px] font-bold text-[#282824] truncate">' + U.escapeHtml(I18n.t("any_specialist")) + "</div>" +
+            '      <div class="text-[11px] text-[#282824]/65 truncate">' + U.escapeHtml(I18n.t("any_specialist_desc")) + "</div>" +
             "    </div>" +
             "  </div>" +
             '  <span class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 text-[10px] font-bold ' +
-            (isAny ? "bg-[#12B896] border-[#12B896] text-white" : "border-[#D8C5B5] text-transparent") +
+            (isAny ? "bg-[#244B3B] border-[#244B3B] text-white" : "border-[#E8E0D4] text-transparent") +
             '">✓</span>' +
             "</button>";
 
@@ -1912,19 +2014,19 @@
               var spec = I18n.pick(member, "specialty") || (member.role === "owner" ? I18n.t("team_owner") : I18n.t("team_staff"));
               return (
                 '<button type="button" data-staff-id="' + member.id + '" class="w-full text-left p-3 rounded-xl border transition flex items-center justify-between gap-3 ' +
-                (active ? "bg-white border-[#12B896] ring-1 ring-[#12B896]" : "bg-white/75 border-[#D8C5B5]/65 hover:border-[#12B896]") +
+                (active ? "bg-white border-[#244B3B] ring-1 ring-[#244B3B]" : "bg-white/75 border-[#E8E0D4]/65 hover:border-[#244B3B]") +
                 '">' +
                 '  <div class="flex items-center gap-3 min-w-0">' +
                 (member.photo_url
-                  ? '<img src="' + U.escapeHtml(U.sanitizeUrl(member.photo_url)) + '" alt="" class="w-10 h-10 rounded-full object-cover shrink-0 border border-[#D8C5B5]">'
-                  : '<div class="w-10 h-10 rounded-full bg-[#E8F8F4] text-[#0D967A] font-editorial font-bold text-base flex items-center justify-center shrink-0">' + U.escapeHtml(initials) + "</div>") +
+                  ? '<img src="' + U.escapeHtml(U.sanitizeUrl(member.photo_url)) + '" alt="" class="w-10 h-10 rounded-full object-cover shrink-0 border border-[#E8E0D4]">'
+                  : '<div class="w-10 h-10 rounded-full bg-[#ECF2EF] text-[#244B3B] font-editorial font-bold text-base flex items-center justify-center shrink-0">' + U.escapeHtml(initials) + "</div>") +
                 '    <div class="min-w-0">' +
-                '      <div class="text-[13px] font-bold text-[#23262A] truncate">' + U.escapeHtml(displayName) + "</div>" +
-                '      <div class="text-[11px] text-[#34383D]/65 truncate">' + U.escapeHtml(spec) + "</div>" +
+                '      <div class="text-[13px] font-bold text-[#282824] truncate">' + U.escapeHtml(displayName) + "</div>" +
+                '      <div class="text-[11px] text-[#282824]/65 truncate">' + U.escapeHtml(spec) + "</div>" +
                 "    </div>" +
                 "  </div>" +
                 '  <span class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 text-[10px] font-bold ' +
-                (active ? "bg-[#12B896] border-[#12B896] text-white" : "border-[#D8C5B5] text-transparent") +
+                (active ? "bg-[#244B3B] border-[#244B3B] text-white" : "border-[#E8E0D4] text-transparent") +
                 '">✓</span>' +
                 "</button>"
               );
@@ -2014,22 +2116,22 @@
           var cls = "h-10 rounded-xl text-[12px] sm:text-[13px] font-semibold tabular-nums transition flex flex-col items-center justify-center relative ";
           var disabled = isPast;
           if (isPast) {
-            cls += "text-[#34383D]/25 cursor-not-allowed";
+            cls += "text-[#282824]/25 cursor-not-allowed";
           } else if (isSelected) {
-            cls += "bg-[#12B896] text-white shadow-sm";
+            cls += "bg-[#244B3B] text-white shadow-sm";
           } else if (hasSlots) {
-            cls += "bg-[#E8F8F4]/70 hover:bg-[#12B896]/15 border border-[#12B896]/40 text-[#0D967A]";
+            cls += "bg-[#ECF2EF]/70 hover:bg-[#244B3B]/15 border border-[#244B3B]/40 text-[#244B3B]";
           } else if (isClosed) {
-            cls += "bg-[#F5F1EB] text-[#34383D]/35 cursor-not-allowed";
+            cls += "bg-[#F7F4EE] text-[#282824]/35 cursor-not-allowed";
             disabled = true;
           } else {
-            cls += "bg-[#FAF8F4] text-[#34383D]/45 hover:border-[#D8C5B5] border border-transparent";
+            cls += "bg-[#FCFBF8] text-[#282824]/45 hover:border-[#E8E0D4] border border-transparent";
           }
 
           html.push(
             '<button type="button" data-bk-date="' + iso + '"' + (disabled ? " disabled" : "") + ' class="' + cls + '">' +
             '<span>' + d + "</span>" +
-            (hasSlots && !isSelected ? '<span class="w-1 h-1 rounded-full bg-[#12B896] mt-0.5"></span>' : "") +
+            (hasSlots && !isSelected ? '<span class="w-1 h-1 rounded-full bg-[#244B3B] mt-0.5"></span>' : "") +
             "</button>"
           );
         }
@@ -2058,22 +2160,22 @@
         }
 
         if (state.bookingLoadingSlots) {
-          grid.innerHTML = '<div class="col-span-full py-6 text-center text-[12px] text-[#34383D]/60">' + U.escapeHtml(I18n.t("booking_loading_slots")) + "</div>";
+          grid.innerHTML = '<div class="col-span-full py-6 text-center text-[12px] text-[#282824]/60">' + U.escapeHtml(I18n.t("booking_loading_slots")) + "</div>";
           return;
         }
 
         if (!state.bookingSelectedDate) {
-          grid.innerHTML = '<div class="col-span-full py-6 text-center text-[12px] text-[#34383D]/60">' + U.escapeHtml(I18n.t("booking_no_slots")) + "</div>";
+          grid.innerHTML = '<div class="col-span-full py-6 text-center text-[12px] text-[#282824]/60">' + U.escapeHtml(I18n.t("booking_no_slots")) + "</div>";
           return;
         }
 
         if (state.bookingClosedToday) {
-          grid.innerHTML = '<div class="col-span-full py-6 text-center text-[12px] text-[#34383D]/60">' + U.escapeHtml(I18n.t("booking_closed_day")) + "</div>";
+          grid.innerHTML = '<div class="col-span-full py-6 text-center text-[12px] text-[#282824]/60">' + U.escapeHtml(I18n.t("booking_closed_day")) + "</div>";
           return;
         }
 
         if (!state.bookingSlots || state.bookingSlots.length === 0) {
-          grid.innerHTML = '<div class="col-span-full py-6 text-center text-[12px] text-[#34383D]/60">' + U.escapeHtml(I18n.t("booking_no_slots")) + "</div>";
+          grid.innerHTML = '<div class="col-span-full py-6 text-center text-[12px] text-[#282824]/60">' + U.escapeHtml(I18n.t("booking_no_slots")) + "</div>";
           return;
         }
 
@@ -2086,7 +2188,7 @@
             var active = sl.time === state.bookingSelectedTime;
             return (
               '<button type="button" data-bk-slot="' + U.escapeHtml(sl.time) + '" class="py-2.5 px-2 rounded-xl border text-[13px] font-bold tabular-nums transition ' +
-              (active ? "bg-[#23262A] border-[#23262A] text-white shadow-sm" : "bg-[#FAF8F4] border-[#D8C5B5]/70 text-[#23262A] hover:border-[#12B896]") +
+              (active ? "bg-[#282824] border-[#282824] text-white shadow-sm" : "bg-[#FCFBF8] border-[#E8E0D4]/70 text-[#282824] hover:border-[#244B3B]") +
               '">' + U.escapeHtml(sl.time) + "</button>"
             );
           })
@@ -2239,9 +2341,9 @@
           document.getElementById("bookingSuccessDetails").innerHTML = detailItems
             .map(function (item) {
               return (
-                '<div class="rounded-xl bg-[#FAF8F4] border border-[#D8C5B5]/55 p-3">' +
-                '  <div class="text-[11px] uppercase tracking-wider text-[#34383D]/55 font-bold">' + U.escapeHtml(item.lbl) + "</div>" +
-                '  <div class="text-[13px] font-bold text-[#23262A] mt-0.5 tabular-nums">' + U.escapeHtml(item.val) + "</div>" +
+                '<div class="rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]/55 p-3">' +
+                '  <div class="text-[11px] uppercase tracking-wider text-[#282824]/55 font-bold">' + U.escapeHtml(item.lbl) + "</div>" +
+                '  <div class="text-[13px] font-bold text-[#282824] mt-0.5 tabular-nums">' + U.escapeHtml(item.val) + "</div>" +
                 "</div>"
               );
             })
@@ -2281,9 +2383,9 @@
           document.getElementById("heroRatingVal").textContent = avgNum;
           document.getElementById("heroReviewCount").textContent = String(totalNum);
           document.getElementById("reviewsSummary").innerHTML =
-            '<span class="text-[#C6A468] mr-1">★★★★★</span> <strong class="text-[#23262A]">' +
+            '<span class="text-[#B69A69] mr-1">★★★★★</span> <strong class="text-[#282824]">' +
             U.escapeHtml(avgNum) +
-            '</strong> · <span class="text-[#34383D]/70">' +
+            '</strong> · <span class="text-[#282824]/70">' +
             U.escapeHtml(I18n.t("reviews_based_on")) + " " + U.escapeHtml(totalNum) + " " + U.escapeHtml(I18n.t("reviews_count_label")) +
             "</span>";
         } else {
@@ -2293,7 +2395,7 @@
 
         if (!state.reviews || state.reviews.length === 0) {
           grid.innerHTML =
-            '<div class="col-span-full p-8 rounded-2xl border border-[#D8C5B5]/60 bg-white text-center text-[14px] text-[#34383D]/70">' +
+            '<div class="col-span-full p-8 rounded-2xl border border-[#E8E0D4]/60 bg-white text-center text-[14px] text-[#282824]/70">' +
             U.escapeHtml(I18n.t("no_reviews_yet")) +
             "</div>";
           return;
@@ -2302,8 +2404,8 @@
         grid.innerHTML = state.reviews
           .map(function (r) {
             var stars = Math.max(1, Math.min(5, Number(r.rating || 5)));
-            var starsHtml = '<span class="text-[#C6A468] tracking-wider">' + "★".repeat(stars) + "</span>" +
-              (stars < 5 ? '<span class="text-[#D8C5B5]">' + "★".repeat(5 - stars) + "</span>" : "");
+            var starsHtml = '<span class="text-[#B69A69] tracking-wider">' + "★".repeat(stars) + "</span>" +
+              (stars < 5 ? '<span class="text-[#E8E0D4]">' + "★".repeat(5 - stars) + "</span>" : "");
             var dateStr = String(r.created_at || "").slice(0, 10);
             var safeImg = r.image_url ? U.sanitizeUrl(r.image_url) : "";
 
@@ -2312,22 +2414,22 @@
               '  <div class="space-y-3">' +
               '    <div class="flex items-center justify-between gap-2">' +
               '      <div class="text-sm">' + starsHtml + "</div>" +
-              '      <span class="text-[11px] text-[#34383D]/50 tabular-nums">' + U.escapeHtml(dateStr) + "</span>" +
+              '      <span class="text-[11px] text-[#282824]/50 tabular-nums">' + U.escapeHtml(dateStr) + "</span>" +
               "    </div>" +
-              '    <p class="text-[14px] text-[#34383D]/85 leading-relaxed">“' + U.escapeHtml(r.comment) + '”</p>' +
+              '    <p class="text-[14px] text-[#282824]/85 leading-relaxed">“' + U.escapeHtml(r.comment) + '”</p>' +
               "  </div>" +
-              '  <div class="pt-3 border-t border-[#D8C5B5]/45 flex items-center justify-between gap-3">' +
+              '  <div class="pt-3 border-t border-[#E8E0D4]/45 flex items-center justify-between gap-3">' +
               '    <div class="flex items-center gap-3 min-w-0">' +
               (safeImg
-                ? '<button type="button" data-review-img="' + U.escapeHtml(safeImg) + '" data-review-cap="' + U.escapeHtml(r.client_name) + '" class="w-11 h-11 rounded-xl overflow-hidden border border-[#D8C5B5]/70 shrink-0">' +
+                ? '<button type="button" data-review-img="' + U.escapeHtml(safeImg) + '" data-review-cap="' + U.escapeHtml(r.client_name) + '" class="w-11 h-11 rounded-xl overflow-hidden border border-[#E8E0D4]/70 shrink-0">' +
                   '  <img src="' + U.escapeHtml(safeImg) + '" alt="' + U.escapeHtml(r.client_name) + '" loading="lazy" class="w-full h-full object-cover">' +
                   "</button>"
-                : '<div class="w-9 h-9 rounded-full bg-[#F5F1EB] border border-[#D8C5B5]/70 flex items-center justify-center font-editorial font-bold text-[#0D967A] text-sm shrink-0">' +
+                : '<div class="w-9 h-9 rounded-full bg-[#F7F4EE] border border-[#E8E0D4]/70 flex items-center justify-center font-editorial font-bold text-[#244B3B] text-sm shrink-0">' +
                   U.escapeHtml(String(r.client_name || "C").slice(0, 1).toUpperCase()) +
                   "</div>") +
               '      <div class="min-w-0">' +
-              '        <div class="text-[13px] font-bold text-[#23262A] truncate">' + U.escapeHtml(r.client_name) + "</div>" +
-              (r.staff_name ? '<div class="text-[11px] text-[#0D967A] truncate">' + U.escapeHtml(r.staff_name) + "</div>" : "") +
+              '        <div class="text-[13px] font-bold text-[#282824] truncate">' + U.escapeHtml(r.client_name) + "</div>" +
+              (r.staff_name ? '<div class="text-[11px] text-[#244B3B] truncate">' + U.escapeHtml(r.staff_name) + "</div>" : "") +
               "      </div>" +
               "    </div>" +
               "  </div>" +
@@ -2411,7 +2513,7 @@
               "cf-turnstile-response": tsToken,
             },
           });
-          msg.className = "text-xs font-semibold text-[#0D967A]";
+          msg.className = "text-xs font-semibold text-[#244B3B]";
           msg.dataset.msgKey = "promo_success";
           msg.textContent = I18n.t("promo_success");
           msg.classList.remove("hidden");
@@ -2485,14 +2587,14 @@
         listEl.innerHTML = items
           .map(function (it, idx) {
             return (
-              '<details class="group rounded-2xl bg-white border border-[#D8C5B5]/65 px-5 py-4 shadow-sm transition"' +
+              '<details class="group rounded-2xl bg-white border border-[#E8E0D4]/65 px-5 py-4 shadow-sm transition"' +
               (idx === 0 ? " open" : "") +
               ">" +
-              '  <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-semibold text-[14px] sm:text-[15px] text-[#23262A]">' +
+              '  <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-semibold text-[14px] sm:text-[15px] text-[#282824]">' +
               "    <span>" + U.escapeHtml(it.q) + "</span>" +
-              '    <span class="w-6 h-6 rounded-full bg-[#F5F1EB] text-[#0D967A] flex items-center justify-center text-sm font-bold shrink-0 group-open:rotate-45 transition-transform">+</span>' +
+              '    <span class="w-6 h-6 rounded-full bg-[#F7F4EE] text-[#244B3B] flex items-center justify-center text-sm font-bold shrink-0 group-open:rotate-45 transition-transform">+</span>' +
               "  </summary>" +
-              '  <p class="pt-3 text-[13px] sm:text-[14px] text-[#34383D]/80 leading-relaxed border-t border-[#D8C5B5]/35 mt-3">' +
+              '  <p class="pt-3 text-[13px] sm:text-[14px] text-[#282824]/80 leading-relaxed border-t border-[#E8E0D4]/35 mt-3">' +
               U.escapeHtml(it.a) +
               "  </p>" +
               "</details>"
@@ -2544,6 +2646,9 @@
         if (results[0].status === "fulfilled") {
           state.settings = results[0].value.settings || {};
           state.turnstileSiteKey = results[0].value.turnstile_site_key || "";
+          if (!localStorage.getItem("kamelia_lang") && state.settings.default_lang) {
+            I18n.setLang(state.settings.default_lang);
+          }
           renderSettings();
         }
         if (results[1].status === "fulfilled") {
@@ -2561,6 +2666,7 @@
           state.reviews = results[3].value.reviews || [];
           state.reviewStats = results[3].value.stats || { total_count: 0, average_rating: null };
           renderReviews();
+          updateSchemaJsonLd();
         }
         if (results[4].status === "fulfilled") {
           var pv = results[4].value || {};
