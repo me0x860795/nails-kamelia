@@ -139,9 +139,9 @@
 </head>
 <body data-i18n-title="page_title_home" class="min-h-screen antialiased selection:bg-[#244B3B]/20 selection:text-[#282824]">
 
-  <!-- Sticky Luxury Navigation -->
-  <header id="topNav" class="sticky top-0 z-40 bg-[#F7F4EE]/95 backdrop-blur-md border-b border-[#E8E0D4] transition-shadow duration-300">
-    <div class="max-w-[1240px] mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-[78px] flex items-center justify-between gap-2 sm:gap-4">
+  <!-- Sticky Translucent Emerald Header + Forest Dark Accent -->
+  <header id="topNav" class="sticky top-0 z-40 bg-[#12B896]/20 backdrop-blur-md border-b border-[#12B896]/30 transition-shadow duration-300">
+    <div class="max-w-[1240px] mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-[78px] flex items-center justify-between gap-2 sm:gap-3">
       <!-- Brand Wordmark -->
       <a href="#top" class="flex items-center gap-2 sm:gap-3 shrink-0 group min-w-0" aria-label="Kamelia Nail Studio">
         <img src="/assets/brand-mark.svg" alt="Kamelia Crest" class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl transition-transform duration-300 group-hover:scale-105 shrink-0">
@@ -149,21 +149,21 @@
           <div class="font-editorial text-[18px] sm:text-[25px] font-bold tracking-[0.08em] sm:tracking-[0.1em] text-[#282824] group-hover:text-[#244B3B] transition-colors">
             KAMELIA
           </div>
-          <div class="text-[8px] sm:text-[10px] font-semibold uppercase tracking-[0.2em] sm:tracking-[0.28em] text-[#5A5952] mt-0.5">
+          <div class="text-[8px] sm:text-[10px] font-semibold uppercase tracking-[0.2em] sm:tracking-[0.28em] text-[#282824]/70 mt-0.5 whitespace-nowrap">
             Nail Studio
           </div>
         </div>
       </a>
 
-      <!-- Desktop Links -->
-      <nav class="hidden lg:flex items-center gap-6 text-[13px] font-medium text-[#282824]" aria-label="Navigare principală">
-        <a href="#top" data-nav-sec="top" data-i18n="nav_home" class="lux-nav-link active">Acasă</a>
-        <a href="#services" data-nav-sec="services" data-i18n="nav_services" class="lux-nav-link">Servicii</a>
-        <a href="#gallery" data-nav-sec="gallery" data-i18n="nav_gallery" class="lux-nav-link">Portofoliu</a>
-        <a href="#team" data-nav-sec="team" data-i18n="nav_team" class="lux-nav-link">Echipa</a>
-        <a href="#about" data-nav-sec="about" data-i18n="nav_about" class="lux-nav-link">Despre noi</a>
-        <a href="#reviews" data-nav-sec="reviews" data-i18n="nav_reviews" class="lux-nav-link">Recenzii</a>
-        <a href="#contact" data-nav-sec="contact" data-i18n="nav_contact" class="lux-nav-link">Contact</a>
+      <!-- Desktop Links (Single-Row Strict nowrap) -->
+      <nav class="hidden lg:flex items-center gap-4 xl:gap-6 text-[13px] font-medium text-[#282824] whitespace-nowrap" aria-label="Navigare principală">
+        <a href="#top" data-nav-sec="top" data-i18n="nav_home" class="lux-nav-link whitespace-nowrap active">Acasă</a>
+        <a href="#services" data-nav-sec="services" data-i18n="nav_services" class="lux-nav-link whitespace-nowrap">Servicii</a>
+        <a href="#gallery" data-nav-sec="gallery" data-i18n="nav_gallery" class="lux-nav-link whitespace-nowrap">Portofoliu</a>
+        <a href="#team" data-nav-sec="team" data-i18n="nav_team" class="lux-nav-link whitespace-nowrap">Echipa</a>
+        <a href="#about" data-nav-sec="about" data-i18n="nav_about" class="lux-nav-link whitespace-nowrap">Despre noi</a>
+        <a href="#reviews" data-nav-sec="reviews" data-i18n="nav_reviews" class="lux-nav-link whitespace-nowrap">Recenzii</a>
+        <a href="#contact" data-nav-sec="contact" data-i18n="nav_contact" class="lux-nav-link whitespace-nowrap">Contact</a>
       </nav>
 
       <!-- Right Controls: Chisinau Clock + Circular Flag Language Switcher + Book CTA -->
@@ -907,11 +907,11 @@
             </div>
 
             <!-- Direct Call, WhatsApp & Navigate Action Buttons -->
-            <div class="grid grid-cols-2 sm:grid-cols-12 gap-2.5 pt-2">
+            <div class="flex flex-wrap gap-2.5 pt-2">
               <a
                 id="contactCallCta"
                 href="tel:"
-                class="col-span-1 sm:col-span-4 inline-flex items-center justify-center gap-1.5 px-3 py-3 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[12px] sm:text-[13px] font-semibold whitespace-nowrap transition"
+                class="flex-1 min-w-[130px] inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[13px] font-semibold whitespace-nowrap transition"
               >
                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/>
@@ -923,7 +923,7 @@
                 href="#"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="hidden col-span-1 sm:col-span-4 inline-flex items-center justify-center gap-1.5 px-3 py-3 rounded-full bg-[#ECF2EF] border border-[#244B3B]/50 text-[#244B3B] hover:bg-[#244B3B] hover:text-white text-[12px] sm:text-[13px] font-semibold whitespace-nowrap transition"
+                class="hidden flex-1 min-w-[120px] inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-full bg-[#ECF2EF] border border-[#244B3B]/50 text-[#244B3B] hover:bg-[#244B3B] hover:text-white text-[13px] font-semibold whitespace-nowrap transition"
               >
                 <span>WhatsApp</span>
               </a>
@@ -932,12 +932,12 @@
                 href="#"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="col-span-2 sm:col-span-4 inline-flex items-center justify-center gap-1.5 px-3 py-3 rounded-full bg-white border border-[#E8E0D4] text-[12px] sm:text-[13px] font-semibold text-[#282824] hover:border-[#244B3B] hover:text-[#244B3B] whitespace-nowrap transition"
+                class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-white border border-[#E8E0D4] text-[13px] font-semibold text-[#282824] hover:border-[#244B3B] hover:text-[#244B3B] whitespace-nowrap transition"
               >
                 <svg class="w-4 h-4 text-[#244B3B] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/>
                 </svg>
-                <span data-i18n="contact_navigate">Navighează</span>
+                <span data-i18n="contact_navigate">Navighează către salon</span>
               </a>
             </div>
           </div>

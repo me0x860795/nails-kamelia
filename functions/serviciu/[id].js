@@ -309,7 +309,7 @@ export async function onRequestGet({ request, params, env }) {
   </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
-  <header class="sticky top-0 z-40 bg-[#F7F4EE]/95 backdrop-blur border-b border-[#E8E0D4]">
+  <header class="sticky top-0 z-40 bg-[#12B896]/20 backdrop-blur-md border-b border-[#12B896]/30">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <a href="/?lang=${lang}" class="flex items-center gap-2.5 min-w-0">
         <img src="/assets/brand-mark.svg" alt="Kamelia" class="w-8 h-8 shrink-0">
