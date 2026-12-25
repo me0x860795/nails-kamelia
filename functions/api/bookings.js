@@ -1,5 +1,6 @@
 import { logAudit } from "./utils/audit.js";
 import { requireAdminAccess } from "./utils/auth.js";
+import { ensureBookingInspirationColumns } from "./utils/booking-schema.js";
 import {
   addDaysToDateStr,
   addMinutesUtcIso,
@@ -10,23 +11,35 @@ import {
   utcIsoToChisinauParts,
 } from "./utils/chisinau.js";
 import { sendBookingConfirmationEmail } from "./utils/email.js";
+import { deleteImagesFromGitHub, uploadSingleImageToGitHub } from "./utils/github.js";
 import {
   NO_STORE_HEADERS,
   isSameOriginMutation,
   jsonErr,
   jsonOk,
   normalizeLang,
+  parseFormOrJson,
   readPositiveInt,
   safeJson,
+  sanitizeOptionalImageUrl,
   sanitizeText,
+  validateImageFile,
 } from "./utils/http.js";
 import { computeDayAvailability, isSlotFreeForStaff } from "./utils/scheduling.js";
 import { notifyTelegramBooking } from "./utils/telegram.js";
 
 const VALID_STATUSES = new Set(["pending", "confirmed", "completed", "cancelled", "no_show"]);
 const VALID_PAYMENT_STATUSES = new Set(["unpaid", "paid", "partial"]);
+const VALID_INSPO_TYPES = new Set(["", "work", "review", "custom", "canvas"]);
 const PHONE_RE = /^\+?[\d\s\-().]{7,20}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i;
+
+function sanitizeBookingInspirationUrl(rawUrl) {
+  const safe = sanitizeOptionalImageUrl(rawUrl, 320);
+  if (!safe) return "";
+  if (safe.startsWith("/uploads/") || safe.startsWith("/assets/")) return safe;
+  return "";
+}
 
 function serializeBookingRow(row) {
   if (!row) return null;
@@ -155,6 +168,7 @@ export async function onRequestGet(context) {
     }
 
     const whereSql = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+    await ensureBookingInspirationColumns(env.DB);
     const sql = `
       SELECT b.*,
              s.name AS staff_name, s.photo_url AS staff_photo, s.is_active AS staff_is_active,
@@ -193,9 +207,10 @@ export async function onRequestPost(context) {
     return jsonErr("Cerere respinsă: origine invalidă.", 403, NO_STORE_HEADERS);
   }
 
-  const parsed = await safeJson(request);
-  if (!parsed.ok) return jsonErr("Corp JSON invalid.", 400, NO_STORE_HEADERS);
-  const b = parsed.body;
+  const parsed = await parseFormOrJson(request, ["inspiration_photo", "image", "photo", "file"]);
+  if (!parsed.ok) return jsonErr("Date programare invalide.", 400, NO_STORE_HEADERS);
+  const b = parsed.fields;
+  const customInspoFile = parsed.file;
 
   // Honeypot anti-bot check on public forms
   if (b.website && String(b.website).trim() !== "") {
@@ -222,6 +237,11 @@ export async function onRequestPost(context) {
   const clientEmail = sanitizeText(b.client_email || "", 160).toLowerCase();
   const clientLang = normalizeLang(b.client_lang || "ro");
   const notes = isAdminMode ? sanitizeText(b.notes || "", 500, { multiline: true }) : "";
+  const rawInspoType = sanitizeText(b.inspiration_type || "", 20).toLowerCase();
+  const inspoType = VALID_INSPO_TYPES.has(rawInspoType) ? rawInspoType : "";
+  const inspoId = readPositiveInt(b.inspiration_id);
+  const inspoNote = sanitizeText(b.inspiration_note || "", 300, { multiline: true });
+  let inspoImageUrl = sanitizeBookingInspirationUrl(b.inspiration_image_url || "");
 
   if (!serviceId) return jsonErr("Selectați un serviciu.", 400, NO_STORE_HEADERS);
   if (!isValidDateStr(dateStr) || !isValidTimeStr(timeStr)) {
@@ -236,6 +256,12 @@ export async function onRequestPost(context) {
   if (clientEmail && !EMAIL_RE.test(clientEmail)) {
     return jsonErr("Adresa de email introdusă nu este validă.", 400, NO_STORE_HEADERS);
   }
+  if (customInspoFile) {
+    const fileCheck = await validateImageFile(env, customInspoFile);
+    if (!fileCheck.ok) {
+      return jsonErr(fileCheck.error || "Imaginea modelului nu este validă.", fileCheck.status || 400, NO_STORE_HEADERS);
+    }
+  }
 
   const now = getChisinauNow();
   const maxDate = addDaysToDateStr(now.date, 90);
@@ -248,7 +274,9 @@ export async function onRequestPost(context) {
     }
   }
 
+  let uploadedInspoKey = "";
   try {
+    await ensureBookingInspirationColumns(env.DB);
     const service = await env.DB.prepare(
       `SELECT id, name_ro, name_ru, name_en, duration_min, price_mdl, is_active
        FROM services WHERE id = ?1`
@@ -286,6 +314,21 @@ export async function onRequestPost(context) {
       candidateStaffIds = matchedSlot.staff_ids;
     }
 
+    if (customInspoFile) {
+      const up = await uploadSingleImageToGitHub(
+        env,
+        customInspoFile,
+        "bookings",
+        `booking-inspo: ${clientName} (${dateStr} ${timeStr})`,
+        context
+      );
+      if (!up.ok) {
+        return jsonErr(up.error || "Nu s-a putut salva poza modelului.", up.status || 400, NO_STORE_HEADERS);
+      }
+      uploadedInspoKey = up.key;
+      inspoImageUrl = up.url;
+    }
+
     const startUtc = chisinauLocalToUtcIso(dateStr, timeStr);
     const endUtc = addMinutesUtcIso(startUtc, durationMin);
     const reqStatus = isAdminMode && VALID_STATUSES.has(b.status) ? b.status : "pending";
@@ -309,13 +352,17 @@ export async function onRequestPost(context) {
         `INSERT INTO bookings (
            cal_booking_id, staff_id, service_id, client_name, client_email, client_phone,
            client_lang, service, booking_time, duration_min, end_time, local_date,
-           staff_name_snapshot, price_mdl, source, notes, any_staff_requested,
+           staff_name_snapshot, price_mdl, source, notes,
+           inspiration_type, inspiration_id, inspiration_image_url, inspiration_note,
+           any_staff_requested,
            staff_confirmed, owner_confirmed, status, email_sent, notification_status, updated_at
          )
          SELECT
            ?1, ?2, ?3, ?4, ?5, ?6,
            ?7, ?8, ?9, ?10, ?11, ?12,
-           ?13, ?14, ?15, ?16, ?17,
+           ?13, ?14, ?15, ?16,
+           ?20, ?21, ?22, ?23,
+           ?17,
            ?18, ?18, ?19, 0, 'not_configured', datetime('now')
          WHERE NOT EXISTS (
            SELECT 1 FROM bookings bk
@@ -348,7 +395,11 @@ export async function onRequestPost(context) {
           notes,
           anyStaffRequested ? 1 : 0,
           isConfirmed,
-          reqStatus
+          reqStatus,
+          inspoType,
+          inspoId,
+          inspoImageUrl,
+          inspoNote
         )
         .run();
 
@@ -367,6 +418,9 @@ export async function onRequestPost(context) {
     }
 
     if (!insertedBooking) {
+      if (uploadedInspoKey) {
+        deleteImagesFromGitHub(env, [uploadedInspoKey], "cleanup: conflict booking", context).catch(() => {});
+      }
       return jsonErr(
         "Intervalul tocmai a fost rezervat. Te rugăm să alegi o altă oră.",
         409,
@@ -402,6 +456,9 @@ export async function onRequestPost(context) {
       NO_STORE_HEADERS
     );
   } catch (err) {
+    if (uploadedInspoKey) {
+      deleteImagesFromGitHub(env, [uploadedInspoKey], "cleanup: error booking", context).catch(() => {});
+    }
     console.error(JSON.stringify({ route: "api/bookings", method: "POST", error: err?.message }));
     return jsonErr("Nu s-a putut înregistra programarea.", 500, NO_STORE_HEADERS);
   }

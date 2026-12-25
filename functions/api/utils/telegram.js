@@ -39,6 +39,17 @@ export function buildBookingTelegramPayload(booking, staff) {
     `<b>Data & ora:</b> ${escapeHtml(booking.booking_time)}`
   ];
 
+  if (booking.inspiration_note) {
+    lines.push(`<b>Stil / Preferință:</b> ${escapeHtml(booking.inspiration_note)}`);
+  }
+  if (booking.inspiration_image_url) {
+    const rawUrl = String(booking.inspiration_image_url || "").trim();
+    const absUrl = rawUrl.startsWith("/") ? `https://nails.kamelia.md${rawUrl}` : rawUrl;
+    if (absUrl.startsWith("https://")) {
+      lines.push(`<b>Poză model:</b> <a href="${escapeHtml(absUrl)}">Vezi modelul ales</a>`);
+    }
+  }
+
   if (!isOwnerBooking && booking.status === "pending") {
     lines.push(
       ``,

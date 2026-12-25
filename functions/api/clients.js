@@ -1,4 +1,5 @@
 import { requireAdminAccess } from "./utils/auth.js";
+import { ensureBookingInspirationColumns } from "./utils/booking-schema.js";
 import { utcIsoToChisinauParts } from "./utils/chisinau.js";
 import { NO_STORE_HEADERS, jsonErr, jsonOk, sanitizeText } from "./utils/http.js";
 
@@ -20,10 +21,12 @@ export async function onRequestGet(context) {
   const q = sanitizeText(url.searchParams.get("q") || "", 100).toLowerCase();
 
   try {
+    await ensureBookingInspirationColumns(env.DB);
     const { results } = await env.DB.prepare(
       `SELECT b.id, b.client_name, b.client_phone, b.client_email, b.client_lang,
               b.service, b.booking_time, b.local_date, b.duration_min, b.status,
               b.payment_status, b.paid_amount_mdl, b.price_mdl, b.notes,
+              b.inspiration_type, b.inspiration_id, b.inspiration_image_url, b.inspiration_note,
               b.staff_id, COALESCE(s.name, b.staff_name_snapshot) AS staff_name,
               b.created_at
        FROM bookings b
@@ -91,6 +94,10 @@ export async function onRequestGet(context) {
         payment_status: r.payment_status,
         paid_amount_mdl: r.paid_amount_mdl,
         notes: r.notes || "",
+        inspiration_type: r.inspiration_type || "",
+        inspiration_id: r.inspiration_id || null,
+        inspiration_image_url: r.inspiration_image_url || "",
+        inspiration_note: r.inspiration_note || "",
       });
     }
 

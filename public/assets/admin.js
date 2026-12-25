@@ -130,6 +130,38 @@
     return Number.isNaN(d.getTime()) ? "" : d.toISOString();
   }
 
+  // Photo lightbox preview helper
+  function openAdminPhotoModal(url, caption) {
+    var modal = document.getElementById("modalAdminPhoto");
+    var img = document.getElementById("adminPhotoImg");
+    var cap = document.getElementById("adminPhotoCap");
+    if (!modal || !img || !url) return;
+    img.src = url;
+    img.alt = caption || "Previzualizare imagine";
+    if (cap) cap.textContent = caption || "";
+    modal.classList.remove("hidden");
+  }
+
+  document.getElementById("modalAdminPhoto")?.addEventListener("click", function (ev) {
+    if (ev.target === this) this.classList.add("hidden");
+  });
+
+  function renderInspoBadgeHtml(bk) {
+    var hasImg = Boolean(bk.inspiration_image_url);
+    var hasNote = Boolean(bk.inspiration_note);
+    if (!hasImg && !hasNote) return "";
+    var safeImg = hasImg ? U.sanitizeUrl(bk.inspiration_image_url, "") : "";
+    var label = bk.inspiration_note || "Model de stil atașat";
+    return (
+      '<div class="mt-1.5 flex items-center gap-2 pt-1.5 border-t border-[#E8E0D4]/60">' +
+      (safeImg
+        ? '<img src="' + U.escapeHtml(safeImg) + '" alt="Model" class="w-8 h-8 rounded-lg object-cover border border-[#E8E0D4] bg-white shrink-0">'
+        : '<span class="w-6 h-6 rounded-md bg-[#ECF2EF] text-[#244B3B] flex items-center justify-center text-[11px] shrink-0">💅</span>') +
+      '  <span class="text-[11px] text-[#244B3B] font-semibold truncate">' + U.escapeHtml(label) + "</span>" +
+      "</div>"
+    );
+  }
+
   // Modal close helpers
   document.querySelectorAll("[data-close-modal]").forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -472,7 +504,7 @@
               return (
                 '<button type="button" data-dash-edit-bk="' + b.id + '" class="w-full text-left px-2 py-1.5 rounded-lg border text-[11px] leading-tight transition hover:shadow-sm ' + colColors[idx % colColors.length] + '">' +
                 '  <div class="font-bold truncate">' + U.escapeHtml(b.local_time) + " · " + U.escapeHtml(b.client_name) + "</div>" +
-                '  <div class="opacity-80 truncate">' + U.escapeHtml(b.service) + "</div>" +
+                '  <div class="opacity-80 truncate">' + U.escapeHtml(b.service) + (b.inspiration_image_url || b.inspiration_note ? " · 💅 Model" : "") + "</div>" +
                 "</button>"
               );
             }).join("");
@@ -517,6 +549,7 @@
               "    <span>" + U.escapeHtml(b.local_date + " · " + b.local_time) + " · " + U.escapeHtml(b.staff_name || b.staff_name_snapshot || "") + "</span>" +
               (Number(b.paid_amount_mdl) > 0 ? '<strong class="text-[#282824]">' + Number(b.paid_amount_mdl) + " MDL</strong>" : "") +
               "  </div>" +
+              renderInspoBadgeHtml(b) +
               "</button>"
             );
           }).join("")
@@ -750,7 +783,7 @@
       '    <span class="text-[10px] font-bold uppercase">' + U.escapeHtml(sb.label) + "</span>" +
       "  </div>" +
       '  <div class="text-[12px] font-bold text-[#282824] truncate mt-0.5">' + U.escapeHtml(bk.client_name) + "</div>" +
-      (compact ? "" : '<div class="text-[11px] opacity-85 truncate">' + U.escapeHtml(bk.service) + " · " + U.escapeHtml(bk.staff_name || bk.staff_name_snapshot || "") + "</div>") +
+      (compact ? (bk.inspiration_image_url || bk.inspiration_note ? '<div class="text-[10px] font-semibold text-[#244B3B] truncate">💅 Model</div>' : "") : '<div class="text-[11px] opacity-85 truncate">' + U.escapeHtml(bk.service) + " · " + U.escapeHtml(bk.staff_name || bk.staff_name_snapshot || "") + "</div>" + renderInspoBadgeHtml(bk)) +
       "</button>"
     );
   }
@@ -987,6 +1020,31 @@
     document.getElementById("ebPayStatus").value = bk.payment_status || "unpaid";
     document.getElementById("ebPaidAmt").value = bk.paid_amount_mdl !== null && bk.paid_amount_mdl !== undefined ? String(bk.paid_amount_mdl) : "";
     document.getElementById("ebNotes").value = bk.notes || "";
+    var inspoBox = document.getElementById("ebInspirationBox");
+    var inspoBtn = document.getElementById("ebInspoImgBtn");
+    var inspoImg = document.getElementById("ebInspoImg");
+    var inspoNote = document.getElementById("ebInspoNote");
+    var safeInspoUrl = bk.inspiration_image_url ? U.sanitizeUrl(bk.inspiration_image_url, "") : "";
+    if (inspoBox) {
+      if (safeInspoUrl || bk.inspiration_note) {
+        inspoBox.classList.remove("hidden");
+        if (inspoNote) inspoNote.textContent = bk.inspiration_note || "Clienta a selectat acest model ca inspirație.";
+        if (inspoBtn && inspoImg) {
+          if (safeInspoUrl) {
+            inspoImg.src = safeInspoUrl;
+            inspoBtn.classList.remove("hidden");
+            inspoBtn.onclick = function () {
+              openAdminPhotoModal(safeInspoUrl, (bk.client_name || "Clientă") + " — " + (bk.inspiration_note || "Model dorit"));
+            };
+          } else {
+            inspoBtn.classList.add("hidden");
+            inspoImg.src = "";
+          }
+        }
+      } else {
+        inspoBox.classList.add("hidden");
+      }
+    }
     document.getElementById("ebNotifStatus").textContent =
       "Status notificare: " + (bk.notification_status || "not_configured") +
       (bk.notification_error ? " (" + bk.notification_error + ")" : "");
@@ -1738,16 +1796,26 @@
     if (!box) return;
     box.innerHTML = state.reviews.length
       ? state.reviews.map(function (r) {
+          var safeImg = r.image_url ? U.sanitizeUrl(r.image_url, "") : "";
           return (
             '<div class="adm-card p-4 flex flex-wrap items-start justify-between gap-3">' +
-            '  <div class="space-y-1 max-w-2xl">' +
-            '    <div class="flex items-center gap-2">' +
-            '      <strong class="text-[14px]">' + U.escapeHtml(r.client_name) + "</strong>" +
-            '      <span class="text-[#B69A69] text-sm">' + "★".repeat(r.rating || 5) + "</span>" +
-            '      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ' + (r.status === "approved" ? "bg-[#ECF2EF] text-[#244B3B]" : (r.status === "rejected" ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-800")) + '">' + U.escapeHtml(r.status) + "</span>" +
+            '  <div class="flex items-start gap-3.5 max-w-2xl min-w-0">' +
+            (safeImg
+              ? '<button type="button" data-adm-photo="' + U.escapeHtml(safeImg) + '" data-adm-photo-cap="' + U.escapeHtml("Recenzie · " + (r.client_name || "Clientă")) + '" class="relative w-20 h-20 rounded-2xl overflow-hidden border border-[#E8E0D4] bg-[#FCFBF8] shrink-0 group hover:border-[#244B3B] transition">' +
+                '  <img src="' + U.escapeHtml(safeImg) + '" alt="Poză recenzie" class="w-full h-full object-cover">' +
+                '  <span class="absolute inset-x-0 bottom-0 bg-[#282824]/70 text-white text-[9px] font-semibold text-center py-0.5">Vezi foto</span>' +
+                "</button>"
+              : "") +
+            '    <div class="space-y-1 min-w-0">' +
+            '      <div class="flex flex-wrap items-center gap-2">' +
+            '        <strong class="text-[14px]">' + U.escapeHtml(r.client_name) + "</strong>" +
+            '        <span class="text-[#B69A69] text-sm">' + "★".repeat(r.rating || 5) + "</span>" +
+            '        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ' + (r.status === "approved" ? "bg-[#ECF2EF] text-[#244B3B]" : (r.status === "rejected" ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-800")) + '">' + U.escapeHtml(r.status) + "</span>" +
+            (safeImg ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F7F4EE] text-[#282824] border border-[#E8E0D4]">Cu poză</span>' : "") +
+            "      </div>" +
+            '      <p class="text-[13px] text-[#282824]/85">' + U.escapeHtml(r.comment) + "</p>" +
+            '      <div class="text-[11px] text-[#282824]/55">' + U.escapeHtml(r.created_at) + (r.staff_name ? " · " + U.escapeHtml(r.staff_name) : "") + "</div>" +
             "    </div>" +
-            '    <p class="text-[13px] text-[#282824]/85">' + U.escapeHtml(r.comment) + "</p>" +
-            '    <div class="text-[11px] text-[#282824]/55">' + U.escapeHtml(r.created_at) + "</div>" +
             "  </div>" +
             '  <div class="flex gap-1.5">' +
             (r.status !== "approved" ? '<button type="button" data-rev-act="approved" data-rev-id="' + r.id + '" class="px-3.5 py-1.5 rounded-full bg-[#244B3B] text-white text-[11px] font-semibold">Aprobă</button>' : "") +
@@ -1758,6 +1826,12 @@
           );
         }).join("")
       : '<p class="text-[13px] text-[#282824]/60">Nicio recenzie.</p>';
+
+    box.querySelectorAll("[data-adm-photo]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        openAdminPhotoModal(b.getAttribute("data-adm-photo"), b.getAttribute("data-adm-photo-cap") || "");
+      });
+    });
 
     box.querySelectorAll("[data-rev-act]").forEach(function (b) {
       b.addEventListener("click", async function () {
@@ -2252,6 +2326,16 @@
         '    <span>Specialist: ' + U.escapeHtml(h.staff_name || "—") + "</span>" +
         (Number(h.paid_amount_mdl) > 0 ? '<strong class="text-[#282824]">' + Number(h.paid_amount_mdl) + " MDL</strong>" : "") +
         "  </div>" +
+        (h.inspiration_image_url || h.inspiration_note
+          ? '<div class="flex items-center gap-2 pt-1.5 border-t border-[#E8E0D4]/60">' +
+            (h.inspiration_image_url
+              ? '<button type="button" data-hist-photo="' + U.escapeHtml(U.sanitizeUrl(h.inspiration_image_url, "")) + '" data-hist-cap="' + U.escapeHtml(cl.client_name + " — " + (h.inspiration_note || h.service)) + '" class="w-10 h-10 rounded-lg overflow-hidden border border-[#E8E0D4] shrink-0">' +
+                '  <img src="' + U.escapeHtml(U.sanitizeUrl(h.inspiration_image_url, "")) + '" alt="Model" class="w-full h-full object-cover">' +
+                "</button>"
+              : "") +
+            '  <div class="text-[11px] text-[#244B3B] font-medium min-w-0 break-words">' + U.escapeHtml(h.inspiration_note || "Model de stil ales") + "</div>" +
+            "</div>"
+          : "") +
         (h.notes ? '<div class="text-[11px] italic text-[#5A5952] pt-0.5">Notă: ' + U.escapeHtml(h.notes) + "</div>" : "") +
         "</div>"
       );
@@ -2267,6 +2351,11 @@
       "</div>" +
       '<div class="space-y-2 max-h-[480px] overflow-y-auto pr-0.5">' + (histHtml || '<p class="text-[12px] text-[#5A5952]">Fără istoric.</p>') + "</div>";
 
+    box.querySelectorAll("[data-hist-photo]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        openAdminPhotoModal(btn.getAttribute("data-hist-photo"), btn.getAttribute("data-hist-cap") || "");
+      });
+    });
     document.getElementById("rebookClientBtn")?.addEventListener("click", function () {
       openManualBookingModal(getChisinauTodayIso(), "");
       document.getElementById("mbClientName").value = cl.client_name || "";
