@@ -1,6 +1,7 @@
 import { addMinutesUtcIso } from "./chisinau.js";
 
-const CAL_V2_VERSION = "2024-08-13";
+const CAL_V2_EVENT_TYPES_VERSION = "2024-06-14";
+const CAL_V2_BOOKINGS_VERSION = "2024-08-13";
 let _calEventTypesCache = { key: "", at: 0, items: [] };
 
 function parseCalLinkSlug(rawLink) {
@@ -31,7 +32,7 @@ async function fetchCalEventTypes(apiKey) {
     const resV2 = await fetch("https://api.cal.com/v2/event-types", {
       headers: {
         Authorization: `Bearer ${apiKey}`,
-        "cal-api-version": CAL_V2_VERSION,
+        "cal-api-version": CAL_V2_EVENT_TYPES_VERSION,
         Accept: "application/json",
       },
       signal: AbortSignal.timeout(8000),
@@ -140,7 +141,7 @@ export async function syncBookingToCalCom(env, booking, staff) {
         method: "POST",
         headers: {
           Authorization: `Bearer ${apiKey}`,
-          "cal-api-version": CAL_V2_VERSION,
+          "cal-api-version": CAL_V2_BOOKINGS_VERSION,
           "Content-Type": "application/json",
           Accept: "application/json",
         },
@@ -241,7 +242,7 @@ export async function cancelBookingInCalCom(env, booking) {
           method: "POST",
           headers: {
             Authorization: `Bearer ${apiKey}`,
-            "cal-api-version": CAL_V2_VERSION,
+            "cal-api-version": CAL_V2_BOOKINGS_VERSION,
             "Content-Type": "application/json",
             Accept: "application/json",
           },
