@@ -792,8 +792,8 @@
       var tgEl = document.getElementById("bkIntTgBadge");
       if (tgEl) {
         tgEl.textContent = integ.telegram_configured ? "Telegram: Activ ✓" : "Telegram: Neconfigurat";
-        tgEl.className = "px-2.5 py-1 rounded-full border text-[11px] font-semibold " +
-          (integ.telegram_configured ? "bg-[#ECF2EF] text-[#244B3B] border-[#244B3B]/25" : "bg-stone-100 text-stone-700 border-stone-200");
+        tgEl.className = "px-2.5 py-1 rounded-full border text-[11px] font-semibold cursor-pointer transition " +
+          (integ.telegram_configured ? "bg-[#ECF2EF] text-[#244B3B] border-[#244B3B]/25 hover:border-[#244B3B]" : "bg-stone-100 text-stone-700 border-stone-200 hover:border-[#244B3B]");
       }
       if (rotate) showToast("Link secret Google Calendar regenerat!");
     } catch (_) {
@@ -2665,6 +2665,7 @@
   async function loadTelegramPanel() {
     var detailsEl = document.getElementById("tgWebhookDetails");
     var pillsEl = document.getElementById("tgStatusPills");
+    if (detailsEl) detailsEl.textContent = "Se verifică conexiunea Telegram...";
     try {
       var res = await U.apiFetch("/api/telegram-admin");
       var st = res.status || {};
@@ -2794,16 +2795,16 @@
     try {
       var res = await U.apiFetch("/api/telegram-admin", {
         method: "POST",
-        body: Object.assign({ action: action }, payload || {}),
+        json: Object.assign({ action: action }, payload || {}),
       });
-      if (action === "set_webhook") showToast("Webhook activat pe " + (res.webhook_url || "") + "!", "success");
-      else if (action === "delete_webhook") showToast("Webhook deconectat.", "success");
-      else if (action === "test_connection") showToast("Test reușit! Mesaj trimis către @" + (res.bot?.username || "bot") + " (" + res.sent_count + " destinatari).", "success");
-      else if (action === "save_config") showToast("Configurarea Telegram a fost salvată.", "success");
-      else if (action === "broadcast_promo") showToast("Promoția a fost trimisă la " + res.sent + "/" + res.total_subscribers + " abonate!", "success");
-      else if (action === "delete_waitlist") showToast("Înregistrare ștearsă din lista de așteptare.", "success");
+      if (action === "set_webhook") showToast("Webhook activat pe " + (res.webhook_url || "") + "!", false);
+      else if (action === "delete_webhook") showToast("Webhook deconectat.", false);
+      else if (action === "test_connection") showToast("Test reușit! Mesaj trimis către @" + (res.bot?.username || "bot") + " (" + res.sent_count + " destinatari).", false);
+      else if (action === "save_config") showToast("Configurarea Telegram a fost salvată.", false);
+      else if (action === "broadcast_promo") showToast("Promoția a fost trimisă la " + res.sent + "/" + res.total_subscribers + " abonate!", false);
+      else if (action === "delete_waitlist") showToast("Înregistrare ștearsă din lista de așteptare.", false);
       else if (action === "run_cron") {
-        showToast("Verificările automate au fost executate.", "success");
+        showToast("Verificările automate au fost executate.", false);
         if (outEl) {
           outEl.classList.remove("hidden");
           outEl.innerHTML =
@@ -2814,7 +2815,7 @@
       await loadTelegramPanel();
       await loadCalendarIntegrations(false);
     } catch (err) {
-      showToast(err.message || "Eroare operațiune Telegram.", "error");
+      showToast(err.message || "Eroare operațiune Telegram.", true);
     }
   }
 
@@ -2850,7 +2851,7 @@
       var el = document.getElementById(id);
       if (el && defs[id]) el.value = defs[id];
     });
-    showToast("Șabloanele au fost completate în formular — apasă Salvează pentru aplicare.", "success");
+    showToast("Șabloanele au fost completate în formular — apasă Salvează pentru aplicare.", false);
   });
   document.getElementById("tgConfigForm")?.addEventListener("submit", function (ev) {
     ev.preventDefault();
