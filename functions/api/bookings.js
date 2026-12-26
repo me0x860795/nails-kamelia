@@ -64,11 +64,26 @@ function serializeBookingRow(row, settings = null) {
   const parts = utcIsoToChisinauParts(row.booking_time);
   const localDate = row.local_date || parts?.date || "";
   const localTime = parts?.time || "";
+  const priceMdl = Number(row.price_mdl ?? row.service_price_mdl ?? 0);
+  const paidMdl = Number(row.paid_amount_mdl || 0);
+  const remainingMdl = Math.max(0, priceMdl - paidMdl);
+  const notesText = String(row.notes || "").toLowerCase();
+  const sourceLabel =
+    row.client_telegram_id || notesText.includes("telegram")
+      ? "Telegram"
+      : row.source === "admin"
+        ? "Manual"
+        : row.source === "calcom"
+          ? "Cal.com"
+          : "Site";
   const enriched = {
     ...row,
     local_date: localDate,
     local_time: localTime,
     timezone: "Europe/Chisinau",
+    effective_price_mdl: priceMdl,
+    remaining_mdl: remainingMdl,
+    source_label: sourceLabel,
   };
   enriched.google_calendar_url = buildGoogleCalendarTemplateUrl(enriched, null, settings);
   return enriched;
@@ -240,7 +255,7 @@ export async function onRequestGet(context) {
     const sql = `
       SELECT b.*,
              s.name AS staff_name, s.photo_url AS staff_photo, s.is_active AS staff_is_active,
-             sv.name_ro AS service_name_ro, sv.category AS service_category
+             sv.name_ro AS service_name_ro, sv.category AS service_category, sv.price_mdl AS service_price_mdl
       FROM bookings b
       LEFT JOIN staff s ON s.id = b.staff_id
       LEFT JOIN services sv ON sv.id = b.service_id

@@ -5,7 +5,7 @@ import {
   broadcastActivePromotionTelegram,
   executeAutomatedDispatches,
 } from "./utils/automations.js";
-import { ensureTelegramRuntimeSchema } from "./utils/booking-schema.js";
+import { ensureOwnerErpSchema, ensureTelegramRuntimeSchema } from "./utils/booking-schema.js";
 import { loadSettingsMap } from "./utils/email.js";
 import {
   NO_STORE_HEADERS,
@@ -69,7 +69,7 @@ export async function onRequestGet(context) {
   const auth = await requireAdminAccess(context, { ownerOnly: true });
   if (!auth.ok) return auth.response;
 
-  await ensureTelegramRuntimeSchema(env.DB);
+  await Promise.all([ensureTelegramRuntimeSchema(env.DB), ensureOwnerErpSchema(env.DB)]);
   const settings = await loadSettingsMap(env.DB, { includeSecrets: true });
 
   const botConfigured = Boolean(String(env.TELEGRAM_BOT_TOKEN || "").trim());
@@ -104,7 +104,7 @@ export async function onRequestGet(context) {
     }
   }
 
-  const [staffRes, usersStats, waitlistRes, logsRes] = await Promise.all([
+  const [staffRes, usersStats, waitlistRes, logsRes, msgLogsRes] = await Promise.all([
     env.DB.prepare(
       `SELECT id, name, email, role, telegram_user_id, is_active, can_self_confirm
        FROM staff
@@ -132,6 +132,12 @@ export async function onRequestGet(context) {
        ORDER BY created_at DESC, rowid DESC
        LIMIT 12`
     ).all(),
+    env.DB.prepare(
+      `SELECT id, booking_id, chat_id, event_type, message_text, status, error_message, telegram_message_id, retry_count, created_at
+       FROM telegram_message_log
+       ORDER BY id DESC
+       LIMIT 50`
+    ).all(),
   ]);
 
   return jsonOk(
@@ -154,6 +160,7 @@ export async function onRequestGet(context) {
       },
       waitlist: waitlistRes.results || [],
       dispatch_logs: logsRes.results || [],
+      message_logs: msgLogsRes.results || [],
       templates_defaults: DEFAULT_TG_TEMPLATES,
     },
     200,
@@ -175,7 +182,7 @@ export async function onRequestPost(context) {
     return jsonErr("Payload JSON invalid.", 400, NO_STORE_HEADERS);
   }
 
-  await ensureTelegramRuntimeSchema(env.DB);
+  await Promise.all([ensureTelegramRuntimeSchema(env.DB), ensureOwnerErpSchema(env.DB)]);
   const body = parsed.body;
   const action = sanitizeText(String(body.action || ""), 40);
 
@@ -377,6 +384,41 @@ export async function onRequestPost(context) {
       entityId: wid,
     });
     return jsonOk({ deleted: wid }, 200, NO_STORE_HEADERS);
+  }
+
+  if (action === "resend_log") {
+    await ensureOwnerErpSchema(env.DB);
+    const logId = readPositiveInt(body.id);
+    if (!logId) {
+      return jsonErr("ID jurnal Telegram invalid.", 400, NO_STORE_HEADERS);
+    }
+    const row = await env.DB.prepare("SELECT * FROM telegram_message_log WHERE id = ?1").bind(logId).first();
+    if (!row) {
+      return jsonErr("Înregistrarea din jurnal nu există.", 404, NO_STORE_HEADERS);
+    }
+    const retryRes = await sendTelegramMessage(env, row.chat_id, escapeHtml(row.message_text || ""), {
+      _skipLog: true,
+    });
+    const newStatus = retryRes.ok ? "sent" : "failed";
+    const errText = retryRes.ok ? "" : String(retryRes.error || "Eroare Telegram").slice(0, 300);
+    const msgId = retryRes.result?.message_id ? String(retryRes.result.message_id) : row.telegram_message_id;
+    await env.DB.prepare(
+      `UPDATE telegram_message_log
+       SET status = ?1, error_message = ?2, telegram_message_id = ?3, retry_count = COALESCE(retry_count, 0) + 1
+       WHERE id = ?4`
+    )
+      .bind(newStatus, errText, msgId || null, logId)
+      .run();
+    await logAudit(env.DB, auth.staff, {
+      action: "telegram.resend_log",
+      entityType: "telegram",
+      entityId: logId,
+      after: { status: newStatus, chat_id: row.chat_id },
+    });
+    if (!retryRes.ok) {
+      return jsonErr(errText || "Retrimiterea a eșuat.", 502, NO_STORE_HEADERS);
+    }
+    return jsonOk({ resent: logId, status: newStatus, telegram_message_id: msgId }, 200, NO_STORE_HEADERS);
   }
 
   return jsonErr("Acțiune Telegram necunoscută.", 400, NO_STORE_HEADERS);

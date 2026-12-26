@@ -1,3 +1,4 @@
+import { ensureOwnerErpSchema } from "./booking-schema.js";
 import { utcIsoToChisinauParts } from "./chisinau.js";
 import { escapeHtml } from "./http.js";
 
@@ -21,15 +22,61 @@ export async function callTelegram(env, method, payload = {}) {
   }
 }
 
+function toPlainLogPreview(htmlText) {
+  return String(htmlText || "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 500);
+}
+
+async function logOutgoingTelegramMessage(env, { bookingId = null, chatId = "", eventType = "", htmlText = "", res = {} }) {
+  if (!env?.DB || !chatId) return;
+  try {
+    await ensureOwnerErpSchema(env.DB);
+    await env.DB.prepare(
+      `INSERT INTO telegram_message_log (
+        booking_id, chat_id, event_type, message_text, status, error_message, telegram_message_id
+      ) VALUES (?, ?, ?, ?, ?, ?, ?)`
+    )
+      .bind(
+        bookingId ? Number(bookingId) : null,
+        String(chatId),
+        String(eventType || "general").slice(0, 80),
+        toPlainLogPreview(htmlText),
+        res?.ok ? "sent" : "failed",
+        res?.ok ? "" : String(res?.error || "Eroare necunoscută").slice(0, 300),
+        res?.result?.message_id ? String(res.result.message_id) : null
+      )
+      .run();
+  } catch {
+    // Non-blocking audit logging for Telegram messages
+  }
+}
+
 export async function sendTelegramMessage(env, chatId, htmlText, extra = {}) {
   if (!chatId || !env?.TELEGRAM_BOT_TOKEN) return { ok: false };
-  return callTelegram(env, "sendMessage", {
+  const { _bookingId = null, _eventType = "", _skipLog = false, ...tgExtra } = extra || {};
+  const res = await callTelegram(env, "sendMessage", {
     chat_id: String(chatId),
     text: htmlText,
     parse_mode: "HTML",
     disable_web_page_preview: true,
-    ...extra,
+    ...tgExtra,
   });
+  if (!_skipLog) {
+    await logOutgoingTelegramMessage(env, {
+      bookingId: _bookingId,
+      chatId,
+      eventType: _eventType,
+      htmlText,
+      res,
+    });
+  }
+  return res;
 }
 
 export async function editTelegramMessage(env, chatId, messageId, htmlText, extra = {}) {
@@ -96,7 +143,10 @@ export async function notifyOwnerTelegram(env, settings, flagKey, htmlText, repl
   if (targets.length === 0) return 0;
 
   let sent = 0;
-  const extra = replyMarkup ? { reply_markup: replyMarkup } : {};
+  const extra = {
+    ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
+    _eventType: flagKey || "owner_alert",
+  };
   for (const chatId of targets) {
     const res = await sendTelegramMessage(env, chatId, htmlText, extra);
     if (res.ok) sent += 1;
@@ -225,7 +275,11 @@ export async function notifyTelegramBooking(env, booking, staff, settings = {}) 
   }
 
   if (primaryChatId) {
-    const res = await sendTelegramMessage(env, primaryChatId, text, { reply_markup });
+    const res = await sendTelegramMessage(env, primaryChatId, text, {
+      reply_markup,
+      _bookingId: booking.id,
+      _eventType: "booking_new",
+    });
     if (res.ok) primaryMsgId = String(res.result?.message_id || "");
   }
 
@@ -238,7 +292,11 @@ export async function notifyTelegramBooking(env, booking, staff, settings = {}) 
   }
 
   for (const tid of extraTargets) {
-    await sendTelegramMessage(env, tid, text, { reply_markup }).catch(() => {});
+    await sendTelegramMessage(env, tid, text, {
+      reply_markup,
+      _bookingId: booking.id,
+      _eventType: "booking_new",
+    }).catch(() => {});
   }
 
   return primaryMsgId;
@@ -274,7 +332,10 @@ export async function notifyTelegramReview(env, review) {
 
   let firstMsgId = null;
   for (const chatId of targets) {
-    const res = await sendTelegramMessage(env, chatId, text, { reply_markup: rm });
+    const res = await sendTelegramMessage(env, chatId, text, {
+      reply_markup: rm,
+      _eventType: "review_new",
+    });
     if (!firstMsgId && res.ok) firstMsgId = String(res.result?.message_id || "");
   }
   return firstMsgId;

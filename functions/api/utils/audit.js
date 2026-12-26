@@ -38,15 +38,32 @@ export async function logAudit(db, actor, entry) {
     const entityId = sanitizeText(String(entry.entityId ?? ""), 80);
     const beforeJson = cleanSnapshot(entry.before);
     const afterJson = cleanSnapshot(entry.after);
+    let source = sanitizeText(entry.source || "", 20).toLowerCase();
+    if (!source) {
+      if (action.startsWith("telegram.") || email.startsWith("tg:")) source = "telegram";
+      else if (email === "public" || action.startsWith("review.submit") || action.startsWith("booking.public")) source = "web";
+      else source = "admin";
+    }
 
-    await db
-      .prepare(
-        `INSERT INTO audit_log (
-           actor_email, actor_name, action, entity_type, entity_id, before_json, after_json
-         ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)`
-      )
-      .bind(email, name, action, entityType, entityId, beforeJson, afterJson)
-      .run();
+    try {
+      await db
+        .prepare(
+          `INSERT INTO audit_log (
+             actor_email, actor_name, action, entity_type, entity_id, before_json, after_json, source
+           ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)`
+        )
+        .bind(email, name, action, entityType, entityId, beforeJson, afterJson, source)
+        .run();
+    } catch {
+      await db
+        .prepare(
+          `INSERT INTO audit_log (
+             actor_email, actor_name, action, entity_type, entity_id, before_json, after_json
+           ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)`
+        )
+        .bind(email, name, action, entityType, entityId, beforeJson, afterJson)
+        .run();
+    }
   } catch (err) {
     console.error(JSON.stringify({ route: "audit_log", error: err?.message }));
   }

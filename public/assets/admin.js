@@ -26,13 +26,22 @@
     security: {},
     activeTab: "dashboard",
     dashPeriod: "month",
+    dashChartMode: "daily",
+    dashData: null,
     dashScheduleDate: "",
     dashBookings: [],
     bkView: "day",
     bkAnchorDate: "",
     bookings: [],
+    calView: "day",
+    calDate: "",
+    calBookings: [],
+    dragBookingId: null,
     clients: [],
+    clientSegment: "all",
     activeClientKey: null,
+    finData: null,
+    statsData: null,
     staff: [],
     services: [],
     works: [],
@@ -45,6 +54,10 @@
     translations: [],
     settings: {},
     auditLogs: [],
+    auditPage: 1,
+    auditPages: 1,
+    tgSubtab: "conn",
+    tgMessageLogs: [],
     // Form media buffers
     stPhotoFile: null,
     stRemovePhoto: false,
@@ -191,7 +204,7 @@
     document.querySelectorAll(".admin-nav").forEach(function (btn) {
       var on = btn.getAttribute("data-tab") === tab;
       btn.className =
-        "admin-nav w-full text-left px-3.5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between transition " +
+        "admin-nav w-full text-left px-3.5 py-2 rounded-xl text-[13px] font-semibold flex items-center justify-between transition " +
         (on ? "bg-[#244B3B] text-white shadow-sm" : "text-[#282824] hover:bg-[#FCFBF8]");
     });
     document.querySelectorAll(".tab-panel").forEach(function (sec) {
@@ -203,6 +216,7 @@
 
     if (tab === "dashboard") loadDashboard();
     else if (tab === "bookings") loadBookings();
+    else if (tab === "calendar") loadMultiCalendar();
     else if (tab === "clients") loadClients();
     else if (tab === "staff") { renderStaffChecklist(); renderStaffList(); }
     else if (tab === "services") { renderServiceStaffChecklist(); renderServicesList(); }
@@ -210,6 +224,8 @@
     else if (tab === "reviews") loadAdminReviews();
     else if (tab === "promos") loadPromos();
     else if (tab === "translations") loadTranslations();
+    else if (tab === "finance") loadFinancePanel();
+    else if (tab === "stats") loadStatsPanel();
     else if (tab === "settings") loadSettings();
     else if (tab === "security") loadSecurityPanel();
     else if (tab === "audit") loadAuditLogs();
@@ -577,6 +593,68 @@
     });
   }
 
+  function renderRealSvgBarChart(items, labelKey, valKey, emptyMsg) {
+    var rows = Array.isArray(items) ? items : [];
+    if (!rows.length) {
+      return '<div class="rounded-2xl bg-[#FCFBF8] border border-[#E8E0D4] p-4 text-[12px] text-[#5A5952] text-center">' + U.escapeHtml(emptyMsg || "Nicio încasare reală înregistrată în această perioadă.") + "</div>";
+    }
+    var ordered = rows.slice().reverse();
+    var maxVal = ordered.reduce(function (m, r) { return Math.max(m, Number(r[valKey] || 0)); }, 0) || 1;
+    var w = Math.max(420, ordered.length * 64);
+    var h = 155;
+    var padX = 20;
+    var barAreaW = w - padX * 2;
+    var step = barAreaW / ordered.length;
+    var bw = Math.min(34, Math.max(14, step * 0.54));
+
+    var bars = ordered.map(function (r, idx) {
+      var val = Number(r[valKey] || 0);
+      var lbl = String(r[labelKey] || "").slice(-5);
+      var barH = Math.max(4, Math.round((val / maxVal) * 92));
+      var x = Math.round(padX + idx * step + (step - bw) / 2);
+      var y = 118 - barH;
+      var cx = Math.round(x + bw / 2);
+      return (
+        "<g>" +
+        '  <rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + barH + '" rx="6" fill="#244B3B"></rect>' +
+        '  <text x="' + cx + '" y="' + (y - 5) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#282824">' + U.escapeHtml(String(Math.round(val))) + "</text>" +
+        '  <text x="' + cx + '" y="138" text-anchor="middle" font-size="10" fill="#5A5952">' + U.escapeHtml(lbl) + "</text>" +
+        "</g>"
+      );
+    }).join("");
+
+    return (
+      '<div class="overflow-x-auto"><svg viewBox="0 0 ' + w + " " + h + '" class="w-full min-w-[380px] h-40">' +
+      '  <line x1="12" y1="118" x2="' + (w - 12) + '" y2="118" stroke="#E8E0D4" stroke-width="1" />' +
+      bars +
+      "</svg></div>"
+    );
+  }
+
+  function renderDashRevenueChart() {
+    var box = document.getElementById("dashRevenueChartBox");
+    if (!box || !state.dashData) return;
+    var fin = state.dashData.financials || {};
+    if (state.dashChartMode === "monthly") {
+      box.innerHTML = renderRealSvgBarChart(fin.monthly || [], "month", "total_mdl", "Nicio încasare lunară înregistrată.");
+    } else if (state.dashChartMode === "weekly") {
+      box.innerHTML = renderRealSvgBarChart(fin.weekly || [], "week", "total_mdl", "Nicio încasare săptămânală înregistrată.");
+    } else {
+      box.innerHTML = renderRealSvgBarChart(fin.daily || [], "day", "total_mdl", "Nicio încasare zilnică înregistrată.");
+    }
+  }
+
+  document.querySelectorAll("[data-dash-chart]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.dashChartMode = btn.getAttribute("data-dash-chart") || "daily";
+      document.querySelectorAll("[data-dash-chart]").forEach(function (b) {
+        var on = b === btn;
+        b.className = "dash-chart-btn px-3 py-1 rounded-full text-[11px] font-semibold " + (on ? "bg-[#244B3B] text-white" : "bg-white border border-[#E8E0D4]");
+      });
+      renderDashRevenueChart();
+    });
+  });
+
   async function loadDashboard() {
     try {
       var today = getChisinauTodayIso();
@@ -596,6 +674,7 @@
         U.apiFetch("/api/bookings?" + schedQs.toString()),
       ]);
       var res = results[0] || {};
+      state.dashData = res;
       state.dashBookings = (results[1] && results[1].bookings) || [];
       var sum = res.summary || {};
       var fin = res.financials || {};
@@ -609,7 +688,7 @@
       var heroCards = [
         { lbl: "Programări Azi", val: sum.today_bookings || 0, sub: res.today || today, bg: "bg-[#244B3B] text-white" },
         { lbl: "Viitoare Active", val: sum.upcoming_bookings || 0, sub: (sum.pending || 0) + " în așteptare · " + (sum.confirmed || 0) + " conf.", bg: "bg-[#B69A69] text-[#282824]" },
-        { lbl: "Cliente Unice", val: sum.unique_clients || 0, sub: "Contacte distincte (perioadă)", bg: "bg-[#282824] text-white" },
+        { lbl: "Clienți Noi / Fideli", val: (sum.new_clients || 0) + " / " + (sum.returning_clients || 0), sub: (sum.unique_clients || 0) + " clienți unici", bg: "bg-[#282824] text-white" },
         { lbl: "Grad Ocupare", val: (sum.occupancy_pct || 0) + "%", sub: (sum.booked_minutes || 0) + " / " + (sum.scheduled_minutes || 0) + " min", bg: "bg-gradient-to-br from-[#244B3B] to-[#3B6E59] text-white" },
       ];
       var heroEl = document.getElementById("dashHeroCards");
@@ -618,8 +697,27 @@
           return (
             '<div class="rounded-[20px] p-4 sm:p-5 shadow-sm space-y-1 ' + c.bg + '">' +
             '  <div class="text-[11px] font-bold uppercase tracking-wider opacity-85">' + U.escapeHtml(c.lbl) + "</div>" +
-            '  <div class="font-editorial text-[34px] font-bold leading-none tabular-nums pt-0.5">' + U.escapeHtml(String(c.val)) + "</div>" +
+            '  <div class="font-editorial text-[32px] font-bold leading-none tabular-nums pt-0.5">' + U.escapeHtml(String(c.val)) + "</div>" +
             '  <div class="text-[11px] opacity-80 pt-1">' + U.escapeHtml(c.sub) + "</div>" +
+            "</div>"
+          );
+        }).join("");
+      }
+
+      var finSummaryEl = document.getElementById("dashFinSummaryCards");
+      if (finSummaryEl) {
+        var finCards = [
+          { lbl: "Încasări Astăzi", val: (fin.today_paid_mdl || 0) + " MDL", sub: "Din plăți reale" },
+          { lbl: "Încasări Luna Curentă", val: (fin.month_paid_mdl || 0) + " MDL", sub: (fin.paid_entries_count || 0) + " chitanțe (perioadă)" },
+          { lbl: "Avansuri Primite", val: (fin.advances_mdl || 0) + " MDL", sub: "Plăți tip avans" },
+          { lbl: "Plăți Restante", val: (fin.outstanding_mdl || 0) + " MDL", sub: (fin.outstanding_count || 0) + " programări neachitate" },
+        ];
+        finSummaryEl.innerHTML = finCards.map(function (c) {
+          return (
+            '<div class="adm-card p-4 space-y-0.5 border-l-4 border-l-[#B69A69]">' +
+            '  <div class="text-[10px] font-bold uppercase tracking-wider text-[#5A5952]">' + U.escapeHtml(c.lbl) + "</div>" +
+            '  <div class="font-editorial text-[24px] font-bold text-[#282824] tabular-nums">' + U.escapeHtml(c.val) + "</div>" +
+            '  <div class="text-[10px] text-[#5A5952]">' + U.escapeHtml(c.sub) + "</div>" +
             "</div>"
           );
         }).join("");
@@ -646,6 +744,7 @@
         .join("");
 
       renderDashScheduleAndUpcoming();
+      renderDashRevenueChart();
 
       var topSvcs = res.top_services || [];
       document.getElementById("dashTopServices").innerHTML = topSvcs.length
@@ -666,9 +765,15 @@
         ? staffAct
             .map(function (st) {
               return (
-                '<div class="flex items-center justify-between gap-3 py-2 border-b border-[#E8E0D4]/60 last:border-0">' +
-                '  <span class="font-semibold text-[#282824]">' + U.escapeHtml(st.staff_name) + (st.is_active ? "" : " (inactiv)") + "</span>" +
-                '  <span class="shrink-0 text-[12px] tabular-nums text-[#5A5952]">' + st.total_bookings + " total · " + st.completed_bookings + " finaliz. · " + st.booked_minutes + " min" + (st.revenue_mdl > 0 ? " · " + st.revenue_mdl + " MDL" : "") + "</span>" +
+                '<div class="py-2 border-b border-[#E8E0D4]/60 last:border-0 space-y-0.5">' +
+                '  <div class="flex items-center justify-between gap-2">' +
+                '    <span class="font-semibold text-[#282824]">' + U.escapeHtml(st.staff_name) + (st.is_active ? "" : " (inactiv)") + "</span>" +
+                '    <span class="px-2 py-0.5 rounded-full bg-[#ECF2EF] text-[#244B3B] text-[10px] font-bold tabular-nums">Ocupare ' + (st.occupancy_pct || 0) + "%</span>" +
+                "  </div>" +
+                '  <div class="text-[11px] tabular-nums text-[#5A5952]">' +
+                st.total_bookings + " total · " + st.completed_bookings + " finaliz. · " + (st.worked_hours || 0) + "h lucrate · " + (st.free_slots_today || 0) + " locuri azi" +
+                (st.revenue_mdl > 0 ? " · <strong>" + st.revenue_mdl + " MDL</strong>" : "") +
+                "  </div>" +
                 "</div>"
               );
             })
@@ -679,15 +784,16 @@
       if (!fin.has_payment_data) {
         finBox.innerHTML =
           '<div class="rounded-2xl bg-[#FCFBF8] border border-[#E8E0D4] p-4 text-[#5A5952]">' +
-          "Nicio încasare reală înregistrată încă. Veniturile financiare sunt calculate exclusiv din programările marcate ca „Achitat” sau „Avans” cu suma reală introdusă." +
+          "Nicio încasare reală înregistrată încă. Programările confirmate neachitate sunt evidențiate la <strong>Plăți Restante</strong> și nu sunt numărate ca venit." +
           "</div>";
       } else {
+        var bm = fin.by_method || {};
         finBox.innerHTML =
           '<div class="grid sm:grid-cols-3 gap-4">' +
           '  <div class="rounded-2xl bg-[#ECF2EF] border border-[#244B3B]/30 p-4">' +
           '    <div class="text-[11px] uppercase font-bold text-[#244B3B]">Total încasări reale (perioadă)</div>' +
-          '    <div class="font-editorial text-[32px] font-bold text-[#282824] tabular-nums">' + U.escapeHtml(String(fin.total_paid_mdl || 0)) + " MDL</div>" +
-          '    <div class="text-[11px] text-[#5A5952]">' + (fin.paid_entries_count || 0) + " programări achitate</div>" +
+          '    <div class="font-editorial text-[30px] font-bold text-[#282824] tabular-nums">' + U.escapeHtml(String(fin.total_paid_mdl || 0)) + " MDL</div>" +
+          '    <div class="text-[11px] text-[#5A5952]">Numerar: ' + (bm.cash || 0) + " · Card: " + (bm.card || 0) + " · Transfer: " + (bm.transfer || 0) + "</div>" +
           "  </div>" +
           '  <div class="rounded-2xl bg-[#FCFBF8] border border-[#E8E0D4] p-4 space-y-1">' +
           '    <div class="text-[11px] uppercase font-bold text-[#5A5952]">Încasări zilnice recente</div>' +
@@ -1006,10 +1112,13 @@
     }).join("");
   }
 
-  function openManualBookingModal(prefDate, prefTime) {
+  function openManualBookingModal(prefDate, prefTime, prefStaffId) {
     populateBookingModalSelects();
     document.getElementById("mbDate").value = prefDate || state.bkAnchorDate || getChisinauTodayIso();
     document.getElementById("mbTime").value = prefTime || "10:00";
+    if (prefStaffId && document.getElementById("mbStaffId")) {
+      document.getElementById("mbStaffId").value = String(prefStaffId);
+    }
     document.getElementById("mbSlotsHint").innerHTML = "";
     document.getElementById("modalBookingCreate").classList.remove("hidden");
   }
@@ -1069,6 +1178,8 @@
       document.getElementById("modalBookingCreate").classList.add("hidden");
       loadBookings();
       loadDashboard();
+      if (state.activeTab === "calendar") loadMultiCalendar();
+      if (state.activeTab === "finance") loadFinancePanel();
     } catch (err) {
       showToast(err.message || "Eroare la salvare.", true);
     } finally {
@@ -1117,12 +1228,101 @@
     URL.revokeObjectURL(url);
   }
 
+  function formatWhatsappUrl(rawPhone, clientName) {
+    var digits = String(rawPhone || "").replace(/\D+/g, "");
+    if (!digits) return "#";
+    if (digits.length === 8) digits = "373" + digits;
+    else if (digits.length === 9 && digits[0] === "0") digits = "373" + digits.slice(1);
+    var msg = clientName ? "Bună ziua, " + clientName + "! Kamelia Nail Studio vă contactează privind programarea." : "";
+    return "https://wa.me/" + digits + (msg ? "?text=" + encodeURIComponent(msg) : "");
+  }
+
+  async function loadBookingSheetPayments(bookingId, effectivePrice) {
+    var box = document.getElementById("ebBookingPaymentsBox");
+    var paidLbl = document.getElementById("ebPaidSumLabel");
+    var balLbl = document.getElementById("ebBalanceLabel");
+    if (!box) return;
+    box.innerHTML = '<div class="text-[11px] text-[#5A5952]">Se încarcă chitanțele...</div>';
+    try {
+      var res = await U.apiFetch("/api/payments?booking_id=" + encodeURIComponent(String(bookingId)));
+      var rows = (res.payments || []).filter(function (p) { return Number(p.is_voided) !== 1; });
+      var paidSum = rows.reduce(function (acc, p) {
+        return acc + (p.payment_type === "refund" ? -Math.abs(Number(p.amount_mdl || 0)) : Number(p.amount_mdl || 0));
+      }, 0);
+      var bal = Math.max(0, Number(effectivePrice || 0) - paidSum);
+      if (paidLbl) paidLbl.textContent = paidSum + " MDL";
+      if (balLbl) balLbl.textContent = bal + " MDL";
+      var amtInput = document.getElementById("ebPaidAmt");
+      if (amtInput && rows.length > 0) amtInput.value = String(paidSum);
+
+      box.innerHTML = rows.length
+        ? rows.map(function (p) {
+            var mLbl = p.method === "card" ? "Card" : (p.method === "transfer" ? "Transfer" : "Numerar");
+            var tLbl = p.payment_type === "advance" ? "Avans" : (p.payment_type === "final" ? "Diferență" : (p.payment_type === "refund" ? "Restituire" : "Integral"));
+            return (
+              '<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]">' +
+              '  <div class="min-w-0">' +
+              '    <strong class="tabular-nums text-[#282824]">' + (p.payment_type === "refund" ? "-" : "+") + Number(p.amount_mdl) + " MDL</strong> · " +
+              '    <span class="text-[#244B3B] font-semibold">' + tLbl + " (" + mLbl + ")</span>" +
+              (p.note ? ' · <span class="text-[#5A5952]">' + U.escapeHtml(p.note) + "</span>" : "") +
+              '    <div class="text-[10px] text-[#5A5952] tabular-nums">' + U.escapeHtml(formatUtcToChisinau(p.paid_at || p.created_at)) + "</div>" +
+              "  </div>" +
+              '  <button type="button" data-void-sheet-pay="' + p.id + '" class="shrink-0 px-2.5 py-1 rounded-full border border-rose-200 text-rose-700 text-[10px] font-semibold">Anulează</button>' +
+              "</div>"
+            );
+          }).join("")
+        : '<div class="text-[11px] text-[#5A5952] py-1">Nicio încasare înregistrată încă pentru această programare.</div>';
+
+      box.querySelectorAll("[data-void-sheet-pay]").forEach(function (btn) {
+        btn.addEventListener("click", async function () {
+          var reason = window.prompt("Motivul anulării acestei încasări (obligatoriu minim 3 caractere):");
+          if (!reason || reason.trim().length < 3) return;
+          try {
+            await U.apiFetch("/api/payments?id=" + encodeURIComponent(btn.getAttribute("data-void-sheet-pay")) + "&reason=" + encodeURIComponent(reason.trim()), { method: "DELETE" });
+            showToast("Încasare anulată cu audit.", false);
+            await loadBookingSheetPayments(bookingId, effectivePrice);
+            loadBookings();
+            loadDashboard();
+            if (state.activeTab === "calendar") loadMultiCalendar();
+          } catch (err) {
+            showToast(err.message || "Eroare la anulare.", true);
+          }
+        });
+      });
+    } catch (_) {
+      box.innerHTML = '<div class="text-[11px] text-rose-700">Nu s-au putut încărca plățile.</div>';
+    }
+  }
+
   function openEditBookingModal(id) {
-    var bk = state.bookings.find(function (b) { return Number(b.id) === Number(id); });
+    var bk = state.bookings.find(function (b) { return Number(b.id) === Number(id); }) ||
+      state.calBookings.find(function (b) { return Number(b.id) === Number(id); }) ||
+      state.dashBookings.find(function (b) { return Number(b.id) === Number(id); });
     if (!bk) return;
     populateBookingModalSelects();
     document.getElementById("ebId").value = bk.id;
     document.getElementById("ebIdBadge").textContent = "#" + bk.id;
+    var srcEl = document.getElementById("ebSourceBadge");
+    if (srcEl) srcEl.textContent = bk.source_label || "Site";
+    var effPrice = Number(bk.effective_price_mdl || bk.price_mdl || bk.service_price_mdl || 0);
+    var paidNow = Number(bk.paid_amount_mdl || 0);
+    var priceEl = document.getElementById("ebPriceLabel");
+    var paidEl = document.getElementById("ebPaidSumLabel");
+    var balEl = document.getElementById("ebBalanceLabel");
+    if (priceEl) priceEl.textContent = effPrice + " MDL";
+    if (paidEl) paidEl.textContent = paidNow + " MDL";
+    if (balEl) balEl.textContent = Math.max(0, effPrice - paidNow) + " MDL";
+
+    var waBtn = document.getElementById("ebWhatsappBtn");
+    if (waBtn) waBtn.href = formatWhatsappUrl(bk.client_phone, bk.client_name);
+    var callBtn = document.getElementById("ebPhoneCallBtn");
+    if (callBtn) callBtn.href = bk.client_phone ? "tel:" + String(bk.client_phone).replace(/\s+/g, "") : "#";
+
+    var quickCompleteBtn = document.getElementById("ebQuickCompleteBtn");
+    if (quickCompleteBtn) {
+      quickCompleteBtn.onclick = function () { saveBookingEdit("completed"); };
+    }
+
     document.getElementById("ebStaffId").value = String(bk.staff_id);
     document.getElementById("ebServiceId").value = bk.service_id ? String(bk.service_id) : "";
     document.getElementById("ebDate").value = bk.local_date || "";
@@ -1134,6 +1334,40 @@
     document.getElementById("ebPayStatus").value = bk.payment_status || "unpaid";
     document.getElementById("ebPaidAmt").value = bk.paid_amount_mdl !== null && bk.paid_amount_mdl !== undefined ? String(bk.paid_amount_mdl) : "";
     document.getElementById("ebNotes").value = bk.notes || "";
+
+    var inlineAmt = document.getElementById("ebInlinePayAmt");
+    var inlineBtn = document.getElementById("ebInlinePayBtn");
+    if (inlineAmt) inlineAmt.value = Math.max(0, effPrice - paidNow) > 0 ? String(Math.max(0, effPrice - paidNow)) : (effPrice > 0 ? String(effPrice) : "");
+    if (inlineBtn) {
+      inlineBtn.onclick = async function () {
+        var val = Number(document.getElementById("ebInlinePayAmt")?.value || 0);
+        if (!val || val <= 0) return showToast("Introdu o sumă validă (MDL).", true);
+        inlineBtn.disabled = true;
+        try {
+          await U.apiFetch("/api/payments", {
+            method: "POST",
+            json: {
+              booking_id: bk.id,
+              amount_mdl: val,
+              payment_type: document.getElementById("ebInlinePayType")?.value || "full",
+              method: document.getElementById("ebInlinePayMethod")?.value || "cash",
+              note: document.getElementById("ebInlinePayNote")?.value.trim() || "",
+            },
+          });
+          showToast("Încasare înregistrată!", false);
+          if (document.getElementById("ebInlinePayNote")) document.getElementById("ebInlinePayNote").value = "";
+          await loadBookingSheetPayments(bk.id, effPrice);
+          loadBookings();
+          loadDashboard();
+          if (state.activeTab === "calendar") loadMultiCalendar();
+        } catch (err) {
+          showToast(err.message || "Eroare la înregistrarea plății.", true);
+        } finally {
+          inlineBtn.disabled = false;
+        }
+      };
+    }
+
     var inspoBox = document.getElementById("ebInspirationBox");
     var inspoBtn = document.getElementById("ebInspoImgBtn");
     var inspoImg = document.getElementById("ebInspoImg");
@@ -1184,6 +1418,7 @@
       icsBtn.onclick = function () { downloadSingleBookingIcs(bk); };
     }
 
+    loadBookingSheetPayments(bk.id, effPrice);
     document.getElementById("modalBookingEdit").classList.remove("hidden");
   }
 
@@ -1243,6 +1478,8 @@
       document.getElementById("modalBookingEdit").classList.add("hidden");
       loadBookings();
       loadDashboard();
+      if (state.activeTab === "calendar") loadMultiCalendar();
+      if (state.activeTab === "finance") loadFinancePanel();
     } catch (err) {
       showToast(err.message || "Eroare la actualizare.", true);
     } finally {
@@ -2496,13 +2733,51 @@
     loadSecurityPanel();
   });
 
-  // ======================== 3. CLIENȚI & ISTORIC ========================
+  // ======================== 3. CLIENȚI & CRM ========================
+  var CLIENT_SEGMENT_META = {
+    new: { label: "Client nou", cls: "bg-sky-50 text-sky-800 border-sky-200" },
+    active: { label: "Client activ", cls: "bg-[#ECF2EF] text-[#244B3B] border-[#244B3B]/30" },
+    loyal: { label: "Client fidel", cls: "bg-amber-50 text-amber-800 border-amber-300" },
+    inactive: { label: "Revenire recomandată", cls: "bg-stone-100 text-stone-700 border-stone-300" },
+  };
+
+  document.querySelectorAll("[data-client-segment]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.clientSegment = btn.getAttribute("data-client-segment") || "all";
+      updateClientSegmentButtons();
+      loadClients();
+    });
+  });
+
+  function updateClientSegmentButtons(counts) {
+    var labels = {
+      all: "Toți",
+      new: "Client nou",
+      active: "Client activ",
+      loyal: "Client fidel",
+      inactive: "Revenire recomandată",
+    };
+    document.querySelectorAll("[data-client-segment]").forEach(function (b) {
+      var seg = b.getAttribute("data-client-segment") || "all";
+      var on = seg === state.clientSegment;
+      b.className = "client-seg-btn px-3.5 py-1.5 rounded-full font-semibold text-[12px] transition " +
+        (on ? "bg-[#244B3B] text-white" : "bg-white border border-[#E8E0D4] text-[#282824]");
+      if (counts && counts[seg] !== undefined) {
+        b.textContent = labels[seg] + " (" + Number(counts[seg] || 0) + ")";
+      }
+    });
+  }
+
   async function loadClients() {
     var q = document.getElementById("clientsSearchQ")?.value.trim() || "";
-    var qs = q ? "?q=" + encodeURIComponent(q) : "";
+    var qs = new URLSearchParams();
+    if (q) qs.set("q", q);
+    if (state.clientSegment && state.clientSegment !== "all") qs.set("segment", state.clientSegment);
+    var suffix = qs.toString() ? "?" + qs.toString() : "";
     try {
-      var res = await U.apiFetch("/api/clients" + qs);
+      var res = await U.apiFetch("/api/clients" + suffix);
       state.clients = res.clients || [];
+      updateClientSegmentButtons(res.segment_counts || null);
       renderClients();
     } catch (err) {
       showToast(err.message || "Eroare încărcare clienți.", true);
@@ -2518,18 +2793,22 @@
     box.innerHTML = state.clients.length
       ? state.clients.map(function (c) {
           var isSel = state.activeClientKey === c.client_key;
+          var seg = CLIENT_SEGMENT_META[c.segment] || CLIENT_SEGMENT_META.active;
           return (
             '<div class="adm-card p-4 flex flex-wrap items-center justify-between gap-3 ' + (isSel ? "border-[#244B3B] ring-1 ring-[#244B3B]" : "") + '">' +
-            '  <div class="min-w-0 space-y-0.5">' +
-            '    <div class="font-bold text-[14px] text-[#282824] truncate">' + U.escapeHtml(c.client_name) + "</div>" +
+            '  <div class="min-w-0 space-y-1 flex-1">' +
+            '    <div class="flex flex-wrap items-center gap-2">' +
+            '      <span class="font-bold text-[14px] text-[#282824] truncate">' + U.escapeHtml(c.client_name) + "</span>" +
+            '      <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ' + seg.cls + '">' + U.escapeHtml(seg.label) + "</span>" +
+            "    </div>" +
             '    <div class="text-[12px] text-[#5A5952] tabular-nums">' + U.escapeHtml(c.client_phone || "—") + (c.client_email ? " · " + U.escapeHtml(c.client_email) : "") + "</div>" +
-            '    <div class="flex flex-wrap gap-1.5 pt-1 text-[11px] font-semibold">' +
+            '    <div class="flex flex-wrap gap-1.5 pt-0.5 text-[11px] font-semibold">' +
             '      <span class="px-2 py-0.5 rounded-full bg-[#ECF2EF] text-[#244B3B]">' + c.total_bookings + " vizite (" + c.completed_bookings + " fin.)</span>" +
             (c.total_paid_mdl > 0 ? '<span class="px-2 py-0.5 rounded-full bg-[#F7F4EE] border border-[#E8E0D4] text-[#282824]">' + c.total_paid_mdl + " MDL achitat</span>" : "") +
-            (c.last_booking_date ? '<span class="text-[#5A5952]">Ultima: ' + U.escapeHtml(c.last_booking_date) + "</span>" : "") +
+            (c.last_visit_date ? '<span class="text-[#5A5952]">Ultima: ' + U.escapeHtml(c.last_visit_date) + "</span>" : "") +
             "    </div>" +
             "  </div>" +
-            '  <button type="button" data-client-key="' + U.escapeHtml(c.client_key) + '" class="px-3.5 py-2 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[11px] font-semibold shrink-0">Vezi istoric</button>' +
+            '  <button type="button" data-client-key="' + U.escapeHtml(c.client_key) + '" class="px-3.5 py-2 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[11px] font-semibold shrink-0">Profil &amp; Istoric</button>' +
             "</div>"
           );
         }).join("")
@@ -2550,6 +2829,26 @@
     var box = document.getElementById("clientHistoryBox");
     var cl = state.clients.find(function (c) { return c.client_key === key; });
     if (!box || !cl) return;
+
+    var seg = CLIENT_SEGMENT_META[cl.segment] || CLIENT_SEGMENT_META.active;
+    var waHref = formatWhatsappUrl(cl.client_phone, cl.client_name);
+    var favSvcsHtml = (cl.favorite_services || []).length
+      ? cl.favorite_services.map(function (sv) {
+          return '<span class="px-2.5 py-1 rounded-full bg-[#FCFBF8] border border-[#E8E0D4] text-[11px] font-semibold text-[#282824]">' + U.escapeHtml(sv.name) + " (" + sv.count + ")</span>";
+        }).join("")
+      : '<span class="text-[11px] text-[#5A5952]">Fără istoric servicii.</span>';
+
+    var paysHtml = (cl.payments || []).length
+      ? cl.payments.map(function (p) {
+          var mLbl = p.method === "card" ? "Card" : (p.method === "transfer" ? "Transfer" : "Numerar");
+          return (
+            '<div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]/70 text-[11px]">' +
+            '  <span class="tabular-nums text-[#5A5952]">' + U.escapeHtml(formatUtcToChisinau(p.paid_at || p.created_at)) + " · " + mLbl + "</span>" +
+            '  <strong class="tabular-nums text-[#244B3B]">' + (p.payment_type === "refund" ? "-" : "+") + Number(p.amount_mdl || 0) + " MDL</strong>" +
+            "</div>"
+          );
+        }).join("")
+      : '<p class="text-[11px] text-[#5A5952]">Nicio plată înregistrată.</p>';
 
     var histHtml = (cl.history || []).map(function (h) {
       var st = STATUS_BADGES[h.status] || STATUS_BADGES.pending;
@@ -2580,14 +2879,33 @@
     }).join("");
 
     box.innerHTML =
-      '<div class="flex items-start justify-between gap-2 pb-3 border-b border-[#E8E0D4]">' +
-      '  <div class="min-w-0">' +
-      '    <h3 class="font-editorial text-[24px] font-bold text-[#282824] truncate">' + U.escapeHtml(cl.client_name) + "</h3>" +
+      '<div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-[#E8E0D4]">' +
+      '  <div class="min-w-0 space-y-1">' +
+      '    <div class="flex flex-wrap items-center gap-2">' +
+      '      <h3 class="font-editorial text-[24px] font-bold text-[#282824] truncate">' + U.escapeHtml(cl.client_name) + "</h3>" +
+      '      <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ' + seg.cls + '">' + U.escapeHtml(seg.label) + "</span>" +
+      "    </div>" +
       '    <div class="text-[12px] text-[#5A5952] tabular-nums">' + U.escapeHtml(cl.client_phone || "—") + (cl.client_email ? " · " + U.escapeHtml(cl.client_email) : "") + "</div>" +
       "  </div>" +
-      '  <button id="rebookClientBtn" type="button" class="shrink-0 px-3 py-1.5 rounded-full bg-[#244B3B] text-white text-[11px] font-semibold">+ Programează</button>' +
+      '  <div class="flex flex-wrap gap-1.5">' +
+      '    <a href="' + U.escapeHtml(waHref) + '" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-[#ECF2EF] text-[#244B3B] border border-[#244B3B]/25 text-[11px] font-semibold">💬 WhatsApp</a>' +
+      '    <button id="rebookClientBtn" type="button" class="px-3 py-1.5 rounded-full bg-[#244B3B] text-white text-[11px] font-semibold">+ Programează</button>' +
+      "  </div>" +
       "</div>" +
-      '<div class="space-y-2 max-h-[480px] overflow-y-auto pr-0.5">' + (histHtml || '<p class="text-[12px] text-[#5A5952]">Fără istoric.</p>') + "</div>";
+      '<div class="grid grid-cols-2 gap-2 text-[11px]">' +
+      '  <div class="p-2.5 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]"><div class="text-[#5A5952]">Prima vizită</div><strong class="text-[#282824] tabular-nums">' + U.escapeHtml(cl.first_visit_date || "—") + "</strong></div>" +
+      '  <div class="p-2.5 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]"><div class="text-[#5A5952]">Ultima vizită</div><strong class="text-[#282824] tabular-nums">' + U.escapeHtml(cl.last_visit_date || "—") + "</strong></div>" +
+      '  <div class="p-2.5 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]"><div class="text-[#5A5952]">Total vizite</div><strong class="text-[#282824] tabular-nums">' + cl.total_bookings + " (" + cl.completed_bookings + " fin.)</strong></div>" +
+      '  <div class="p-2.5 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]"><div class="text-[#5A5952]">Total achitat</div><strong class="text-[#244B3B] tabular-nums">' + (cl.total_paid_mdl || 0) + " MDL</strong></div>" +
+      "</div>" +
+      '<div class="space-y-1"><div class="text-[11px] font-bold uppercase tracking-wider text-[#5A5952]">Servicii preferate</div><div class="flex flex-wrap gap-1.5">' + favSvcsHtml + "</div></div>" +
+      '<div class="space-y-1.5">' +
+      '  <label class="text-[11px] font-bold uppercase tracking-wider text-[#5A5952]" for="crmNoteInput">Note interne (vizibile doar OWNER)</label>' +
+      '  <textarea id="crmNoteInput" rows="2" class="adm-input !text-[12px]" placeholder="Preferințe formă, culoare, alergii...">' + U.escapeHtml(cl.internal_notes || "") + "</textarea>" +
+      '  <div class="flex justify-end"><button id="crmSaveNoteBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-[#282824] text-white text-[11px] font-semibold">Salvează nota</button></div>' +
+      "</div>" +
+      '<div class="space-y-1.5"><div class="text-[11px] font-bold uppercase tracking-wider text-[#5A5952]">Istoric plăți reale</div><div class="space-y-1 max-h-32 overflow-y-auto">' + paysHtml + "</div></div>" +
+      '<div class="space-y-1.5"><div class="text-[11px] font-bold uppercase tracking-wider text-[#5A5952]">Istoric programări</div><div class="space-y-2 max-h-[340px] overflow-y-auto pr-0.5">' + (histHtml || '<p class="text-[12px] text-[#5A5952]">Fără istoric.</p>') + "</div></div>";
 
     box.querySelectorAll("[data-hist-photo]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -2600,35 +2918,824 @@
       document.getElementById("mbClientPhone").value = cl.client_phone || "";
       document.getElementById("mbClientEmail").value = cl.client_email || "";
     });
+    document.getElementById("crmSaveNoteBtn")?.addEventListener("click", async function () {
+      var btn = this;
+      btn.disabled = true;
+      try {
+        await U.apiFetch("/api/clients", {
+          method: "PUT",
+          json: {
+            client_key: cl.client_key,
+            display_name: cl.client_name || "",
+            phone: cl.client_phone || "",
+            email: cl.client_email || "",
+            internal_notes: document.getElementById("crmNoteInput")?.value || "",
+          },
+        });
+        cl.internal_notes = document.getElementById("crmNoteInput")?.value || "";
+        showToast("Nota internă a clientei a fost salvată.", false);
+      } catch (err) {
+        showToast(err.message || "Eroare la salvare notă.", true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
   }
 
   document.getElementById("clientsSearchQ")?.addEventListener("input", function () {
-    loadClients();
+    window.clearTimeout(this._t);
+    this._t = window.setTimeout(loadClients, 240);
   });
 
-  // ======================== 12. AUDIT LOG ========================
-  async function loadAuditLogs() {
-    var ent = document.getElementById("auditEntityFilter")?.value || "";
-    var res = await U.apiFetch("/api/audit?limit=100" + (ent ? "&entity_type=" + encodeURIComponent(ent) : ""));
-    state.auditLogs = res.logs || [];
-    document.getElementById("auditLogList").innerHTML = state.auditLogs.length
-      ? state.auditLogs.map(function (l) {
+  // ======================== CALENDAR MULTI-SPECIALIST ========================
+  function getStaffDayScheduleState(staffMember, dateIso, timeSlot) {
+    var absList = Array.isArray(staffMember.absences) ? staffMember.absences : [];
+    for (var i = 0; i < absList.length; i++) {
+      var a = absList[i];
+      if (dateIso >= a.start_date && dateIso <= a.end_date) {
+        if (!a.start_time || !a.end_time) return { state: "absence", label: a.type || "Indisponibil" };
+        if (timeSlot >= a.start_time && timeSlot < a.end_time) return { state: "absence", label: a.type || "Indisponibil" };
+      }
+    }
+    var dow = new Date(dateIso + "T12:00:00Z").getUTCDay();
+    var sched = (staffMember.schedules || []).find(function (s) { return Number(s.day_of_week) === dow; });
+    if (sched) {
+      if (Number(sched.is_working) === 0) return { state: "off", label: "Zi liberă" };
+      if (sched.start_time && timeSlot < sched.start_time) return { state: "off", label: "Înainte de program" };
+      if (sched.end_time && timeSlot >= sched.end_time) return { state: "off", label: "După program" };
+      if (sched.break_start && sched.break_end && timeSlot >= sched.break_start && timeSlot < sched.break_end) {
+        return { state: "break", label: "Pauză" };
+      }
+    }
+    return { state: "open", label: "Disponibil" };
+  }
+
+  function bucketTimeToHalfHour(t) {
+    var m = String(t || "").match(/^(\d{2}):(\d{2})/);
+    if (!m) return "09:00";
+    var hh = m[1];
+    var mm = Number(m[2]) >= 30 ? "30" : "00";
+    return hh + ":" + mm;
+  }
+
+  function wireCalendarDragDrop(gridEl) {
+    if (!gridEl) return;
+    gridEl.querySelectorAll("[data-drag-bk-id]").forEach(function (card) {
+      card.addEventListener("dragstart", function (ev) {
+        var bid = card.getAttribute("data-drag-bk-id");
+        state.dragBookingId = bid;
+        if (ev.dataTransfer) {
+          ev.dataTransfer.setData("text/plain", bid);
+          ev.dataTransfer.effectAllowed = "move";
+        }
+        card.classList.add("opacity-60");
+      });
+      card.addEventListener("dragend", function () {
+        card.classList.remove("opacity-60");
+        state.dragBookingId = null;
+      });
+      card.addEventListener("click", function () {
+        openEditBookingModal(Number(card.getAttribute("data-drag-bk-id")));
+      });
+    });
+
+    gridEl.querySelectorAll("[data-cal-drop]").forEach(function (cell) {
+      cell.addEventListener("dragover", function (ev) {
+        ev.preventDefault();
+        if (ev.dataTransfer) ev.dataTransfer.dropEffect = "move";
+        cell.classList.add("ring-2", "ring-[#244B3B]/50", "bg-[#ECF2EF]/60");
+      });
+      cell.addEventListener("dragleave", function () {
+        cell.classList.remove("ring-2", "ring-[#244B3B]/50", "bg-[#ECF2EF]/60");
+      });
+      cell.addEventListener("drop", async function (ev) {
+        ev.preventDefault();
+        cell.classList.remove("ring-2", "ring-[#244B3B]/50", "bg-[#ECF2EF]/60");
+        var bid = (ev.dataTransfer && ev.dataTransfer.getData("text/plain")) || state.dragBookingId;
+        var bk = state.calBookings.find(function (b) { return String(b.id) === String(bid); });
+        if (!bk) return;
+
+        var targetStaffId = cell.getAttribute("data-staff-id");
+        var targetDate = cell.getAttribute("data-date");
+        var targetTime = cell.getAttribute("data-time") || bk.local_time || "10:00";
+        var finalStaffId = targetStaffId ? Number(targetStaffId) : Number(bk.staff_id);
+        if (finalStaffId === Number(bk.staff_id) && targetDate === bk.local_date && targetTime === bk.local_time) return;
+
+        try {
+          await U.apiFetch("/api/bookings", {
+            method: "PUT",
+            json: {
+              id: bk.id,
+              staff_id: finalStaffId,
+              date: targetDate,
+              time: targetTime,
+            },
+          });
+          showToast("Reprogramat cu succes pentru " + targetDate + " la " + targetTime + "!", false);
+          await loadMultiCalendar();
+          loadDashboard();
+        } catch (err) {
+          showToast(err.message || "Interval indisponibil sau suprapus!", true);
+        }
+      });
+    });
+
+    gridEl.querySelectorAll("[data-cal-new-slot]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        openManualBookingModal(
+          btn.getAttribute("data-date"),
+          btn.getAttribute("data-time"),
+          btn.getAttribute("data-staff-id")
+        );
+      });
+    });
+  }
+
+  async function loadMultiCalendar() {
+    var gridEl = document.getElementById("calMultiGrid");
+    if (!gridEl) return;
+    var anchor = document.getElementById("calMultiDate")?.value || state.calDate || getChisinauTodayIso();
+    state.calDate = anchor;
+    if (document.getElementById("calMultiDate")) document.getElementById("calMultiDate").value = anchor;
+
+    var stFilter = document.getElementById("calMultiStaffFilter");
+    if (stFilter) {
+      var prevVal = stFilter.value;
+      stFilter.innerHTML = '<option value="">Toți specialiștii activi</option>' +
+        state.staff.filter(function (s) { return Number(s.is_active) === 1; }).map(function (s) {
+          return '<option value="' + s.id + '">' + U.escapeHtml(s.name) + "</option>";
+        }).join("");
+      if (prevVal) stFilter.value = prevVal;
+    }
+
+    var dateFrom = anchor;
+    var dateTo = anchor;
+    if (state.calView === "week") {
+      var dow = new Date(anchor + "T12:00:00Z").getUTCDay();
+      dateFrom = addDaysIso(anchor, dow === 0 ? -6 : 1 - dow);
+      dateTo = addDaysIso(dateFrom, 6);
+    } else if (state.calView === "month") {
+      var ym = anchor.slice(0, 7);
+      var y = Number(ym.slice(0, 4));
+      var m = Number(ym.slice(5, 7));
+      dateFrom = ym + "-01";
+      dateTo = ym + "-" + String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, "0");
+    }
+
+    var qs = new URLSearchParams({ date_from: dateFrom, date_to: dateTo });
+    var sf = document.getElementById("calMultiStaffFilter")?.value || "";
+    var stf = document.getElementById("calMultiStatusFilter")?.value || "";
+    if (sf) qs.set("staff_id", sf);
+    if (stf) qs.set("status", stf);
+
+    try {
+      var res = await U.apiFetch("/api/bookings?" + qs.toString());
+      state.calBookings = res.bookings || [];
+      var activeBks = stf ? state.calBookings : state.calBookings.filter(function (b) { return b.status !== "cancelled"; });
+      var staffCols = state.staff.filter(function (s) { return Number(s.is_active) === 1; });
+      if (sf) staffCols = staffCols.filter(function (s) { return String(s.id) === String(sf); });
+      if (!staffCols.length) staffCols = state.staff.slice(0, 4);
+
+      if (state.calView === "day") {
+        var halfHours = [];
+        for (var h = 9; h <= 19; h++) {
+          var hh = String(h).padStart(2, "0");
+          halfHours.push(hh + ":00", hh + ":30");
+        }
+        if (!staffCols.length) {
+          gridEl.innerHTML = '<p class="text-[13px] text-[#5A5952] p-4">Adaugă cel puțin un specialist activ.</p>';
+          return;
+        }
+        var headerHtml = staffCols.map(function (st) {
+          var dayCnt = activeBks.filter(function (b) { return Number(b.staff_id) === Number(st.id) && b.local_date === anchor; }).length;
           return (
-            '<div class="adm-card p-3.5 text-[12px] space-y-1">' +
-            '  <div class="flex flex-wrap items-center justify-between gap-2">' +
-            '    <span><strong class="text-[#244B3B]">' + U.escapeHtml(l.action) + "</strong> · " + U.escapeHtml(l.entity_type + "#" + l.entity_id) + "</span>" +
-            '    <span class="text-[#282824]/60 tabular-nums">' + U.escapeHtml(formatUtcToChisinau(l.created_at)) + " · " + U.escapeHtml(l.actor_email) + "</span>" +
+            '<div class="px-3 py-2.5 border-l border-[#E8E0D4] flex items-center justify-between gap-2 bg-[#FCFBF8]">' +
+            '  <div class="flex items-center gap-2 min-w-0">' +
+            '    <img src="' + U.escapeHtml(st.photo_url ? U.sanitizeUrl(st.photo_url) : "/assets/brand-mark.svg") + '" alt="" class="w-6 h-6 rounded-full object-cover border border-[#E8E0D4] shrink-0">' +
+            '    <span class="font-bold text-[12px] text-[#282824] truncate">' + U.escapeHtml(st.name) + "</span>" +
             "  </div>" +
-            (l.after_json ? '<pre class="text-[11px] bg-[#FCFBF8] p-2 rounded-xl overflow-x-auto text-[#282824]/80">' + U.escapeHtml(l.after_json) + "</pre>" : "") +
+            '  <span class="px-2 py-0.5 rounded-full bg-[#ECF2EF] text-[#244B3B] text-[10px] font-bold tabular-nums">' + dayCnt + "</span>" +
             "</div>"
           );
-        }).join("")
-      : '<p class="text-[13px] text-[#282824]/60">Nu există înregistrări în jurnal.</p>';
-  }
-  document.getElementById("auditEntityFilter")?.addEventListener("change", loadAuditLogs);
-  document.getElementById("auditRefreshBtn")?.addEventListener("click", loadAuditLogs);
+        }).join("");
 
-  // ======================== 13. TELEGRAM & AUTOMATIZĂRI ========================
+        var rowsHtml = halfHours.map(function (slot) {
+          var cells = staffCols.map(function (st) {
+            var schedInfo = getStaffDayScheduleState(st, anchor, slot);
+            var cellBks = activeBks.filter(function (b) {
+              return Number(b.staff_id) === Number(st.id) && b.local_date === anchor && bucketTimeToHalfHour(b.local_time) === slot;
+            });
+            var cellBg = schedInfo.state === "absence"
+              ? "bg-rose-50/75"
+              : schedInfo.state === "break"
+                ? "bg-amber-50/60"
+                : schedInfo.state === "off"
+                  ? "bg-[#EFEAE0]/50"
+                  : "bg-white hover:bg-[#FCFBF8]";
+            var cards = cellBks.map(function (b) {
+              var badge = STATUS_BADGES[b.status] || STATUS_BADGES.pending;
+              var chipCls = b.status === "confirmed"
+                ? "bg-[#ECF2EF] border-[#244B3B]/40 text-[#244B3B]"
+                : b.status === "completed"
+                  ? "bg-emerald-50 border-emerald-300 text-emerald-900"
+                  : b.status === "cancelled"
+                    ? "bg-rose-50 border-rose-200 text-rose-800"
+                    : "bg-amber-50 border-amber-300 text-amber-900";
+              return (
+                '<div draggable="true" data-drag-bk-id="' + b.id + '" class="cursor-grab active:cursor-grabbing rounded-xl border p-2 text-[11px] leading-snug shadow-sm hover:shadow transition ' + chipCls + '">' +
+                '  <div class="flex items-center justify-between gap-1 font-bold tabular-nums">' +
+                '    <span>' + U.escapeHtml(b.local_time) + " (" + Number(b.duration_min || 60) + "m)</span>" +
+                '    <span class="text-[9px] uppercase">' + U.escapeHtml(badge.label) + "</span>" +
+                "  </div>" +
+                '  <div class="font-bold text-[#282824] truncate">' + U.escapeHtml(b.client_name) + "</div>" +
+                '  <div class="opacity-80 truncate">' + U.escapeHtml(b.service) + (Number(b.paid_amount_mdl) > 0 ? " · 💳 " + b.paid_amount_mdl + " MDL" : "") + "</div>" +
+                "</div>"
+              );
+            }).join("");
+
+            var emptyHint = "";
+            if (!cellBks.length) {
+              if (schedInfo.state === "break") {
+                emptyHint = '<span class="text-[10px] text-amber-700 font-semibold">☕ Pauză</span>';
+              } else if (schedInfo.state === "absence") {
+                emptyHint = '<span class="text-[10px] text-rose-700 font-semibold">' + U.escapeHtml(schedInfo.label) + "</span>";
+              } else if (schedInfo.state === "open") {
+                emptyHint = '<button type="button" data-cal-new-slot="1" data-staff-id="' + st.id + '" data-date="' + anchor + '" data-time="' + slot + '" class="opacity-0 hover:opacity-100 focus:opacity-100 w-full text-left text-[10px] font-semibold text-[#244B3B] py-1">+ Adaugă</button>';
+              }
+            }
+
+            return (
+              '<div data-cal-drop="1" data-staff-id="' + st.id + '" data-date="' + anchor + '" data-time="' + slot + '" class="p-1.5 border-l border-[#E8E0D4] min-h-[42px] space-y-1 transition ' + cellBg + '">' +
+              (cards || emptyHint) +
+              "</div>"
+            );
+          }).join("");
+
+          return (
+            '<div class="grid border-t border-[#E8E0D4]/65" style="grid-template-columns:64px repeat(' + staffCols.length + ', minmax(170px, 1fr))">' +
+            '  <div class="py-2 pr-2.5 text-right text-[11px] font-bold text-[#5A5952] tabular-nums bg-[#FCFBF8]">' + slot + "</div>" +
+            cells +
+            "</div>"
+          );
+        }).join("");
+
+        gridEl.innerHTML =
+          '<div class="min-w-[680px] rounded-2xl border border-[#E8E0D4] overflow-hidden">' +
+          '  <div class="grid bg-[#FCFBF8]" style="grid-template-columns:64px repeat(' + staffCols.length + ', minmax(170px, 1fr))">' +
+          '    <div class="py-2.5 text-center text-[10px] font-bold uppercase text-[#5A5952]">Oră</div>' +
+          headerHtml +
+          "  </div>" +
+          rowsHtml +
+          "</div>";
+        wireCalendarDragDrop(gridEl);
+      } else if (state.calView === "week") {
+        var weekCols = [];
+        for (var d = 0; d < 7; d++) {
+          var iso = addDaysIso(dateFrom, d);
+          var wdName = new Intl.DateTimeFormat("ro-RO", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(iso + "T12:00:00Z"));
+          var dayBks = activeBks.filter(function (b) { return b.local_date === iso; });
+          weekCols.push(
+            '<div data-cal-drop="1" data-date="' + iso + '" class="rounded-2xl border border-[#E8E0D4] bg-[#FCFBF8] p-2.5 min-h-[280px] space-y-2">' +
+            '  <div class="flex items-center justify-between pb-1.5 border-b border-[#E8E0D4]">' +
+            '    <strong class="text-[12px] text-[#282824]">' + U.escapeHtml(wdName) + "</strong>" +
+            '    <span class="text-[10px] font-bold text-[#244B3B] tabular-nums">' + dayBks.length + "</span>" +
+            "  </div>" +
+            '  <div class="space-y-1.5">' +
+            (dayBks.length ? dayBks.map(function (b) {
+              var stBadge = STATUS_BADGES[b.status] || STATUS_BADGES.pending;
+              return (
+                '<div draggable="true" data-drag-bk-id="' + b.id + '" class="cursor-grab rounded-xl bg-white border border-[#E8E0D4] p-2 text-[11px] hover:border-[#244B3B] transition space-y-0.5">' +
+                '  <div class="flex justify-between font-bold tabular-nums"><span>' + U.escapeHtml(b.local_time) + '</span><span class="text-[9px]">' + U.escapeHtml(stBadge.label) + "</span></div>" +
+                '  <div class="font-bold text-[#282824] truncate">' + U.escapeHtml(b.client_name) + "</div>" +
+                '  <div class="text-[#5A5952] truncate">' + U.escapeHtml(b.staff_name || "") + " · " + U.escapeHtml(b.service) + "</div>" +
+                "</div>"
+              );
+            }).join("") : '<p class="text-[11px] text-[#5A5952] text-center py-6">Fără programări</p>') +
+            "  </div>" +
+            "</div>"
+          );
+        }
+        gridEl.innerHTML = '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5">' + weekCols.join("") + "</div>";
+        wireCalendarDragDrop(gridEl);
+      } else {
+        var ymM = anchor.slice(0, 7);
+        var yrM = Number(ymM.slice(0, 4));
+        var moM = Number(ymM.slice(5, 7));
+        var firstDow = new Date(Date.UTC(yrM, moM - 1, 1)).getUTCDay();
+        var lead = firstDow === 0 ? 6 : firstDow - 1;
+        var daysInM = new Date(Date.UTC(yrM, moM, 0)).getUTCDate();
+        var mCells = [];
+        for (var e = 0; e < lead; e++) mCells.push('<div class="min-h-[96px] rounded-xl bg-[#FCFBF8]/50 border border-[#E8E0D4]/40"></div>');
+        for (var dn = 1; dn <= daysInM; dn++) {
+          var isoM = ymM + "-" + String(dn).padStart(2, "0");
+          var bksM = activeBks.filter(function (b) { return b.local_date === isoM; });
+          mCells.push(
+            '<div data-cal-drop="1" data-date="' + isoM + '" class="min-h-[96px] rounded-xl bg-white border border-[#E8E0D4] p-2 space-y-1">' +
+            '  <div class="flex items-center justify-between text-[11px] font-bold"><span>' + dn + '</span><span class="text-[#244B3B] tabular-nums">' + (bksM.length || "") + "</span></div>" +
+            bksM.slice(0, 3).map(function (b) {
+              return '<div draggable="true" data-drag-bk-id="' + b.id + '" class="cursor-grab px-1.5 py-0.5 rounded bg-[#ECF2EF] text-[#244B3B] text-[10px] font-semibold truncate">' + U.escapeHtml(b.local_time + " " + b.client_name) + "</div>";
+            }).join("") +
+            (bksM.length > 3 ? '<div class="text-[10px] text-[#5A5952] font-semibold">+' + (bksM.length - 3) + " mai multe</div>" : "") +
+            "</div>"
+          );
+        }
+        gridEl.innerHTML =
+          '<div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold uppercase text-[#5A5952] pb-2"><div>Lu</div><div>Ma</div><div>Mi</div><div>Jo</div><div>Vi</div><div>Sâ</div><div>Du</div></div>' +
+          '<div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">' + mCells.join("") + "</div>";
+        wireCalendarDragDrop(gridEl);
+      }
+    } catch (err) {
+      gridEl.innerHTML = '<p class="text-[13px] text-rose-700 p-4">' + U.escapeHtml(err.message || "Eroare la încărcarea calendarului.") + "</p>";
+    }
+  }
+
+  document.querySelectorAll("[data-cal-view]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.calView = btn.getAttribute("data-cal-view") || "day";
+      document.querySelectorAll("[data-cal-view]").forEach(function (b) {
+        var on = b === btn;
+        b.className = "cal-view-btn px-3 py-1.5 rounded-full text-[12px] font-semibold " + (on ? "bg-[#282824] text-white" : "text-[#5A5952]");
+      });
+      loadMultiCalendar();
+    });
+  });
+  document.getElementById("calPrevBtn")?.addEventListener("click", function () {
+    var d = state.calDate || getChisinauTodayIso();
+    state.calDate = state.calView === "day" ? addDaysIso(d, -1) : (state.calView === "week" ? addDaysIso(d, -7) : addDaysIso(d.slice(0, 7) + "-15", -28).slice(0, 7) + "-01");
+    if (document.getElementById("calMultiDate")) document.getElementById("calMultiDate").value = state.calDate;
+    loadMultiCalendar();
+  });
+  document.getElementById("calNextBtn")?.addEventListener("click", function () {
+    var d = state.calDate || getChisinauTodayIso();
+    state.calDate = state.calView === "day" ? addDaysIso(d, 1) : (state.calView === "week" ? addDaysIso(d, 7) : addDaysIso(d.slice(0, 7) + "-15", 28).slice(0, 7) + "-01");
+    if (document.getElementById("calMultiDate")) document.getElementById("calMultiDate").value = state.calDate;
+    loadMultiCalendar();
+  });
+  document.getElementById("calTodayBtn")?.addEventListener("click", function () {
+    state.calDate = getChisinauTodayIso();
+    if (document.getElementById("calMultiDate")) document.getElementById("calMultiDate").value = state.calDate;
+    loadMultiCalendar();
+  });
+  document.getElementById("calMultiDate")?.addEventListener("change", loadMultiCalendar);
+  document.getElementById("calMultiStaffFilter")?.addEventListener("change", loadMultiCalendar);
+  document.getElementById("calMultiStatusFilter")?.addEventListener("change", loadMultiCalendar);
+  document.getElementById("calQuickCreateBtn")?.addEventListener("click", function () {
+    openManualBookingModal(state.calDate || getChisinauTodayIso(), "10:00");
+  });
+
+  // ======================== FINANCIAR ========================
+  async function loadFinancePanel() {
+    var f = document.getElementById("finFrom")?.value || "";
+    var t = document.getElementById("finTo")?.value || "";
+    var m = document.getElementById("finMethodFilter")?.value || "";
+    var st = document.getElementById("finStaffFilter")?.value || "";
+
+    var stSel = document.getElementById("finStaffFilter");
+    if (stSel && stSel.options.length <= 1) {
+      stSel.innerHTML = '<option value="">Toți specialiștii</option>' +
+        state.staff.map(function (s) { return '<option value="' + s.id + '">' + U.escapeHtml(s.name) + "</option>"; }).join("");
+    }
+
+    var qs = new URLSearchParams();
+    if (f) qs.set("from", f);
+    if (t) qs.set("to", t);
+    if (m) qs.set("method", m);
+    if (st) qs.set("staff_id", st);
+
+    var csvEl = document.getElementById("finExportCsvBtn");
+    if (csvEl) {
+      var csvQs = new URLSearchParams(qs);
+      csvQs.set("format", "csv");
+      csvEl.href = "/api/payments?" + csvQs.toString();
+    }
+
+    try {
+      var res = await U.apiFetch("/api/payments" + (qs.toString() ? "?" + qs.toString() : ""));
+      state.finData = res;
+      var s = res.summary || {};
+
+      var kpiCards = [
+        { lbl: "Încasări Astăzi", val: (s.today_mdl || 0) + " MDL", sub: "Chitanțe emise azi", bg: "bg-[#244B3B] text-white" },
+        { lbl: "Încasări Luna Curentă", val: (s.month_mdl || 0) + " MDL", sub: "Total filtru: " + (s.total_mdl || 0) + " MDL", bg: "bg-[#282824] text-white" },
+        { lbl: "Avansuri Primite", val: (s.advances_mdl || 0) + " MDL", sub: "Plăți tip avans", bg: "bg-[#B69A69] text-[#282824]" },
+        { lbl: "Plăți Restante", val: (s.outstanding_mdl || 0) + " MDL", sub: (s.outstanding_count || 0) + " programări active", bg: "bg-white border border-[#E8E0D4] text-[#282824]" },
+      ];
+      document.getElementById("finKpiCards").innerHTML = kpiCards.map(function (c) {
+        return (
+          '<div class="rounded-[20px] p-4 sm:p-5 shadow-sm space-y-1 ' + c.bg + '">' +
+          '  <div class="text-[11px] font-bold uppercase tracking-wider opacity-85">' + U.escapeHtml(c.lbl) + "</div>" +
+          '  <div class="font-editorial text-[30px] font-bold leading-none tabular-nums pt-0.5">' + U.escapeHtml(c.val) + "</div>" +
+          '  <div class="text-[11px] opacity-80 pt-1">' + U.escapeHtml(c.sub) + "</div>" +
+          "</div>"
+        );
+      }).join("");
+
+      var bm = s.by_method || {};
+      document.getElementById("finByMethodBox").innerHTML =
+        '<div class="flex justify-between py-2 border-b border-[#E8E0D4]/60"><span>💵 Numerar</span><strong class="tabular-nums">' + (bm.cash || 0) + " MDL</strong></div>" +
+        '<div class="flex justify-between py-2 border-b border-[#E8E0D4]/60"><span>💳 Card bancar</span><strong class="tabular-nums">' + (bm.card || 0) + " MDL</strong></div>" +
+        '<div class="flex justify-between py-2"><span>🏦 Transfer bancar</span><strong class="tabular-nums">' + (bm.transfer || 0) + " MDL</strong></div>";
+
+      var bs = res.by_staff || [];
+      document.getElementById("finByStaffBox").innerHTML = bs.length
+        ? bs.map(function (r) {
+            return '<div class="flex justify-between py-2 border-b border-[#E8E0D4]/60 last:border-0"><span>' + U.escapeHtml(r.staff_name) + ' <span class="text-[11px] text-[#5A5952]">(' + r.count + ")</span></span><strong class="tabular-nums text-[#244B3B]">" + r.total_mdl + " MDL</strong></div>";
+          }).join("")
+        : '<p class="text-[#5A5952] text-[12px]">Nicio încasare înregistrată.</p>';
+
+      var bsv = res.by_service || [];
+      document.getElementById("finByServiceBox").innerHTML = bsv.length
+        ? bsv.map(function (r) {
+            return '<div class="flex justify-between gap-2 py-2 border-b border-[#E8E0D4]/60 last:border-0"><span class="truncate">' + U.escapeHtml(r.service) + ' <span class="text-[11px] text-[#5A5952]">(' + r.count + ")</span></span><strong class="shrink-0 tabular-nums text-[#244B3B]">" + r.total_mdl + " MDL</strong></div>";
+          }).join("")
+        : '<p class="text-[#5A5952] text-[12px]">Nicio încasare înregistrată.</p>';
+
+      var ledger = res.payments || [];
+      var ledgerEl = document.getElementById("finLedgerList");
+      ledgerEl.innerHTML = ledger.length
+        ? ledger.map(function (p) {
+            var voided = Number(p.is_voided) === 1;
+            var mLbl = p.method === "card" ? "Card" : (p.method === "transfer" ? "Transfer" : "Numerar");
+            var tLbl = p.payment_type === "advance" ? "Avans" : (p.payment_type === "final" ? "Diferență" : (p.payment_type === "refund" ? "Restituire" : "Integral"));
+            return (
+              '<div class="p-3.5 rounded-2xl border flex flex-wrap items-center justify-between gap-3 text-[12px] ' + (voided ? "bg-stone-50 border-stone-200 opacity-65" : "bg-[#FCFBF8] border-[#E8E0D4]") + '">' +
+              '  <div class="min-w-0 space-y-0.5">' +
+              '    <div class="flex flex-wrap items-center gap-2">' +
+              '      <strong class="text-[14px] tabular-nums ' + (voided ? "line-through text-stone-500" : "text-[#244B3B]") + '">' + (p.payment_type === "refund" ? "-" : "+") + Number(p.amount_mdl || 0) + " MDL</strong>" +
+              '      <span class="px-2 py-0.5 rounded-full bg-white border border-[#E8E0D4] text-[10px] font-bold">' + tLbl + " · " + mLbl + "</span>" +
+              (voided ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-bold">ANULATĂ: ' + U.escapeHtml(p.void_reason || "") + "</span>" : "") +
+              "    </div>" +
+              '    <div class="font-semibold text-[#282824]">Programare #' + p.booking_id + " · " + U.escapeHtml(p.client_name || "Clientă") + " · " + U.escapeHtml(p.service || "") + "</div>" +
+              '    <div class="text-[11px] text-[#5A5952] tabular-nums">Specialist: ' + U.escapeHtml(p.staff_name || "—") + " · " + U.escapeHtml(formatUtcToChisinau(p.paid_at || p.created_at)) + (p.note ? " · " + U.escapeHtml(p.note) : "") + "</div>" +
+              "  </div>" +
+              (!voided
+                ? '<button type="button" data-void-pay-id="' + p.id + '" class="px-3.5 py-1.5 rounded-full border border-rose-300 text-rose-700 hover:bg-rose-50 text-[11px] font-semibold">Anulează</button>'
+                : '<span class="text-[11px] text-stone-500">Anulată de ' + U.escapeHtml(p.voided_by || "OWNER") + "</span>") +
+              "</div>"
+            );
+          }).join("")
+        : '<p class="text-[13px] text-[#5A5952] py-4 text-center">Nu există plăți înregistrate în acest interval.</p>';
+
+      ledgerEl.querySelectorAll("[data-void-pay-id]").forEach(function (btn) {
+        btn.addEventListener("click", async function () {
+          var reason = window.prompt("Introdu motivul anulării chitanței (minim 3 caractere):");
+          if (!reason || reason.trim().length < 3) return;
+          try {
+            await U.apiFetch("/api/payments?id=" + encodeURIComponent(btn.getAttribute("data-void-pay-id")) + "&reason=" + encodeURIComponent(reason.trim()), { method: "DELETE" });
+            showToast("Chitanță anulată în registru.", false);
+            loadFinancePanel();
+            loadDashboard();
+          } catch (err) {
+            showToast(err.message || "Eroare la anulare chitanță.", true);
+          }
+        });
+      });
+    } catch (err) {
+      showToast(err.message || "Eroare la încărcarea datelor financiare.", true);
+    }
+  }
+
+  document.getElementById("finApplyBtn")?.addEventListener("click", loadFinancePanel);
+  document.getElementById("finTogglePayFormBtn")?.addEventListener("click", async function () {
+    var form = document.getElementById("finQuickPayForm");
+    if (!form) return;
+    form.classList.toggle("hidden");
+    if (!form.classList.contains("hidden")) {
+      try {
+        var today = getChisinauTodayIso();
+        var bRes = await U.apiFetch("/api/bookings?date_from=" + addDaysIso(today, -30) + "&date_to=" + addDaysIso(today, 30));
+        var list = (bRes.bookings || []).filter(function (b) { return b.status !== "cancelled"; });
+        var sel = document.getElementById("finPayBookingId");
+        if (sel) {
+          sel.innerHTML = list.length
+            ? list.map(function (b) {
+                var rem = Number(b.remaining_mdl ?? Math.max(0, Number(b.effective_price_mdl || 0) - Number(b.paid_amount_mdl || 0)));
+                return '<option value="' + b.id + '" data-rem="' + rem + '">' + U.escapeHtml("#" + b.id + " · " + b.local_date + " " + b.local_time + " · " + b.client_name + " (" + b.service + ") — Rest: " + rem + " MDL") + "</option>";
+              }).join("")
+            : '<option value="">Nicio programare activă</option>';
+          sel.onchange = function () {
+            var opt = sel.options[sel.selectedIndex];
+            if (opt && opt.getAttribute("data-rem")) {
+              var r = Number(opt.getAttribute("data-rem"));
+              if (r > 0) document.getElementById("finPayAmount").value = String(r);
+            }
+          };
+          sel.onchange();
+        }
+      } catch (_) {}
+    }
+  });
+  document.getElementById("finClosePayFormBtn")?.addEventListener("click", function () {
+    document.getElementById("finQuickPayForm")?.classList.add("hidden");
+  });
+  document.getElementById("finQuickPayForm")?.addEventListener("submit", async function (ev) {
+    ev.preventDefault();
+    var bid = Number(document.getElementById("finPayBookingId")?.value || 0);
+    var amt = Number(document.getElementById("finPayAmount")?.value || 0);
+    if (!bid || !amt || amt <= 0) return showToast("Selectează programarea și suma validă.", true);
+    try {
+      await U.apiFetch("/api/payments", {
+        method: "POST",
+        json: {
+          booking_id: bid,
+          amount_mdl: amt,
+          payment_type: document.getElementById("finPayType")?.value || "full",
+          method: document.getElementById("finPayMethod")?.value || "cash",
+          note: document.getElementById("finPayNote")?.value.trim() || "",
+        },
+      });
+      showToast("Încasare înregistrată!", false);
+      this.reset();
+      this.classList.add("hidden");
+      loadFinancePanel();
+      loadDashboard();
+    } catch (err) {
+      showToast(err.message || "Eroare la înregistrare plată.", true);
+    }
+  });
+
+  // ======================== STATISTICI & PERFORMANȚĂ ========================
+  async function loadStatsPanel() {
+    var f = document.getElementById("statsFrom")?.value || "";
+    var t = document.getElementById("statsTo")?.value || "";
+    var qs = f && t ? "?period=custom&from=" + encodeURIComponent(f) + "&to=" + encodeURIComponent(t) : "?period=month";
+    try {
+      var res = await U.apiFetch("/api/dashboard" + qs);
+      state.statsData = res;
+      var sum = res.summary || {};
+      var fin = res.financials || {};
+      document.getElementById("statsSummaryCards").innerHTML = [
+        { lbl: "Programări perioadă", val: sum.period_total || 0, sub: (sum.completed || 0) + " finalizate · " + (sum.cancelled || 0) + " anulate" },
+        { lbl: "Grad Ocupare Salon", val: (sum.occupancy_pct || 0) + "%", sub: (sum.booked_minutes || 0) + " / " + (sum.scheduled_minutes || 0) + " min" },
+        { lbl: "Clienți Noi / Fideli", val: (sum.new_clients || 0) + " / " + (sum.returning_clients || 0), sub: (sum.unique_clients || 0) + " clienți unici" },
+        { lbl: "Încasări Reale", val: (fin.total_paid_mdl || 0) + " MDL", sub: "Restanțe active: " + (fin.outstanding_mdl || 0) + " MDL" },
+      ].map(function (c) {
+        return (
+          '<div class="adm-card p-4 space-y-0.5">' +
+          '  <div class="text-[10px] font-bold uppercase tracking-wider text-[#5A5952]">' + U.escapeHtml(c.lbl) + "</div>" +
+          '  <div class="font-editorial text-[26px] font-bold text-[#282824] tabular-nums">' + U.escapeHtml(String(c.val)) + "</div>" +
+          '  <div class="text-[11px] text-[#5A5952]">' + U.escapeHtml(c.sub) + "</div>" +
+          "</div>"
+        );
+      }).join("");
+
+      document.getElementById("statsMonthlyChartBox").innerHTML = renderRealSvgBarChart(
+        fin.monthly || [],
+        "month",
+        "total_mdl",
+        "Încă nu există încasări lunare înregistrate."
+      );
+
+      var staffRows = res.staff_activity || [];
+      document.getElementById("statsStaffPerfBox").innerHTML = staffRows.length
+        ? '<table class="w-full text-[12px] text-left">' +
+          '<thead><tr class="border-b border-[#E8E0D4] text-[10px] uppercase text-[#5A5952]">' +
+          '  <th class="py-2 pr-3">Specialist</th><th class="py-2 px-2">Prog.</th><th class="py-2 px-2">Fin.</th><th class="py-2 px-2">Ore</th><th class="py-2 px-2">Ocupare</th><th class="py-2 px-2">Liber azi</th><th class="py-2 pl-2 text-right">Încasări</th>' +
+          "</tr></thead><tbody>" +
+          staffRows.map(function (st) {
+            return (
+              '<tr class="border-b border-[#E8E0D4]/50">' +
+              '  <td class="py-2.5 pr-3 font-semibold text-[#282824]">' + U.escapeHtml(st.staff_name) + "</td>" +
+              '  <td class="py-2 px-2 tabular-nums">' + st.total_bookings + "</td>" +
+              '  <td class="py-2 px-2 tabular-nums text-[#244B3B] font-bold">' + st.completed_bookings + "</td>" +
+              '  <td class="py-2 px-2 tabular-nums">' + (st.worked_hours || 0) + "h</td>" +
+              '  <td class="py-2 px-2 tabular-nums">' + (st.occupancy_pct || 0) + "%</td>" +
+              '  <td class="py-2 px-2 tabular-nums">' + (st.free_slots_today || 0) + " sloturi</td>" +
+              '  <td class="py-2 pl-2 text-right font-bold tabular-nums text-[#244B3B]">' + (st.revenue_mdl || 0) + " MDL</td>" +
+              "</tr>"
+            );
+          }).join("") +
+          "</tbody></table>"
+        : '<p class="text-[12px] text-[#5A5952]">Nicio activitate în această perioadă.</p>';
+
+      var svcRows = res.services_breakdown || res.top_services || [];
+      document.getElementById("statsServicesPerfBox").innerHTML = svcRows.length
+        ? svcRows.map(function (sv) {
+            return (
+              '<div class="flex items-center justify-between gap-2 py-2 border-b border-[#E8E0D4]/60 last:border-0 text-[12px]">' +
+              '  <div class="min-w-0"><strong class="text-[#282824] truncate block">' + U.escapeHtml(sv.name) + '</strong><span class="text-[11px] text-[#5A5952]">' + sv.bookings_count + " programări</span></div>" +
+              '  <strong class="shrink-0 tabular-nums text-[#244B3B]">' + (sv.revenue_mdl || 0) + " MDL</strong>" +
+              "</div>"
+            );
+          }).join("")
+        : '<p class="text-[12px] text-[#5A5952]">Niciun serviciu înregistrat.</p>';
+    } catch (err) {
+      showToast(err.message || "Eroare la încărcarea statisticilor.", true);
+    }
+  }
+  document.getElementById("statsApplyBtn")?.addEventListener("click", loadStatsPanel);
+
+  // ======================== 12. AUDIT LOG UMANIZAT ========================
+  var AUDIT_ACTION_LABELS = {
+    booking_create: "Programare nouă creată",
+    booking_update: "Programare modificată",
+    booking_confirm: "Programare confirmată",
+    booking_cancel: "Programare anulată",
+    booking_email_confirm: "Email confirmare trimis",
+    booking_email_cancel: "Email anulare trimis",
+    "telegram.booking_confirm": "Programare confirmată din Telegram",
+    "telegram.booking_cancel": "Programare anulată din Telegram",
+    "telegram.booking_reject": "Programare respinsă din Telegram",
+    "telegram.booking_reschedule": "Programare reprogramată din Telegram",
+    "telegram.client_booking_create": "Programare creată prin Bot Telegram",
+    "telegram.promo_broadcast": "Promoție trimisă abonaților Telegram",
+    "telegram.resend_log": "Mesaj Telegram retrimis",
+    "telegram.cron_run": "Verificări automate Telegram executate",
+    "telegram.config_update": "Configurare Telegram actualizată",
+    "telegram.set_webhook": "Webhook Telegram activat",
+    "telegram.delete_webhook": "Webhook Telegram deconectat",
+    "telegram.test_connection": "Mesaj test Telegram trimis",
+    "telegram.waitlist_delete": "Cerere listă așteptare ștearsă",
+    "payment.create": "Încasare înregistrată",
+    "payment.void": "Chitanță / încasare anulată",
+    "client.update_notes": "Note interne clientă actualizate",
+    staff_create: "Specialist adăugat",
+    staff_update: "Profil specialist modificat",
+    staff_delete: "Specialist dezactivat",
+    service_create: "Serviciu creat",
+    service_update: "Serviciu actualizat",
+    service_delete: "Serviciu șters",
+    settings_update: "Setări salon salvate",
+    work_create: "Lucrare adăugată în galerie",
+    work_update: "Lucrare galerie modificată",
+    work_delete: "Lucrare galerie ștearsă",
+    review_moderate: "Recenzie moderată",
+    promotion_create: "Promoție creată",
+    promotion_update: "Promoție modificată",
+    promotion_delete: "Promoție ștearsă",
+  };
+
+  function maskSensitiveValue(val) {
+    var s = String(val || "");
+    if (!s) return "";
+    if (/^\+?\d{7,15}$/.test(s.replace(/\s+/g, ""))) {
+      var clean = s.replace(/\s+/g, "");
+      return clean.slice(0, 4) + "***" + clean.slice(-2);
+    }
+    if (s.indexOf("@") > 1) {
+      var parts = s.split("@");
+      return parts[0].slice(0, 2) + "***@" + parts[1];
+    }
+    return s;
+  }
+
+  function safeParseJson(raw) {
+    if (!raw) return null;
+    try { return JSON.parse(raw); } catch (_) { return null; }
+  }
+
+  function humanizeAuditSummary(logRow) {
+    var after = safeParseJson(logRow.after_json);
+    var before = safeParseJson(logRow.before_json);
+    var pieces = [];
+    var obj = after || before;
+    if (obj && typeof obj === "object") {
+      if (obj.client_name) pieces.push("Client: " + obj.client_name);
+      if (obj.client_phone) pieces.push("Tel: " + maskSensitiveValue(obj.client_phone));
+      if (obj.amount_mdl !== undefined) pieces.push("Sumă: " + obj.amount_mdl + " MDL");
+      if (obj.local_date || obj.date) pieces.push("Data: " + (obj.local_date || obj.date) + (obj.local_time || obj.time ? " " + (obj.local_time || obj.time) : ""));
+      if (before && after && before.status && after.status && before.status !== after.status) {
+        pieces.push("Statut: " + before.status + " → " + after.status);
+      } else if (obj.status) {
+        pieces.push("Statut: " + obj.status);
+      }
+      if (obj.reason) pieces.push("Motiv: " + obj.reason);
+    }
+    return pieces.join(" · ");
+  }
+
+  function openAuditDetailModal(logId) {
+    var l = state.auditLogs.find(function (x) { return Number(x.id) === Number(logId); });
+    if (!l) return;
+    var title = AUDIT_ACTION_LABELS[l.action] || String(l.action || "").replace(/[._]/g, " ");
+    document.getElementById("auditDetTitle").textContent = title + (l.entity_id ? " (#" + l.entity_id + ")" : "");
+    var srcLabel = l.resolved_source === "telegram" ? "Telegram" : (l.resolved_source === "web" ? "Site Public" : "Admin");
+    document.getElementById("auditDetMeta").textContent = formatUtcToChisinau(l.created_at) + " · " + maskSensitiveValue(l.actor_email || "sistem") + " · Sursă: " + srcLabel;
+
+    var beforeObj = safeParseJson(l.before_json);
+    var afterObj = safeParseJson(l.after_json);
+    var keys = new Set([
+      ...(beforeObj && typeof beforeObj === "object" ? Object.keys(beforeObj) : []),
+      ...(afterObj && typeof afterObj === "object" ? Object.keys(afterObj) : []),
+    ]);
+    var diffRows = [];
+    keys.forEach(function (k) {
+      var bVal = beforeObj && beforeObj[k] !== undefined ? String(beforeObj[k]) : "—";
+      var aVal = afterObj && afterObj[k] !== undefined ? String(afterObj[k]) : "—";
+      if (beforeObj && afterObj && bVal === aVal) return;
+      diffRows.push(
+        '<div class="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]">' +
+        '  <div class="font-bold text-[#5A5952]">' + U.escapeHtml(k) + "</div>" +
+        '  <div class="text-[#5A5952] break-words">' + U.escapeHtml(bVal) + "</div>" +
+        '  <div class="text-[#244B3B] font-semibold break-words">' + U.escapeHtml(aVal) + "</div>" +
+        "</div>"
+      );
+    });
+    document.getElementById("auditDetChanges").innerHTML = diffRows.length
+      ? '<div class="grid grid-cols-3 gap-2 px-2 text-[10px] font-bold uppercase text-[#5A5952]"><div>Câmp</div><div>Înainte</div><div>După</div></div>' + diffRows.join("")
+      : '<p class="text-[#5A5952]">Fără diferențe structurate înregistrate.</p>';
+
+    document.getElementById("auditDetJson").textContent = JSON.stringify({ before: beforeObj, after: afterObj }, null, 2);
+    document.getElementById("modalAuditDetail").classList.remove("hidden");
+  }
+
+  async function loadAuditLogs(pageArg) {
+    if (typeof pageArg === "number" && pageArg >= 1) state.auditPage = pageArg;
+    var qs = new URLSearchParams({
+      page: String(state.auditPage || 1),
+      limit: "25",
+    });
+    var fromVal = document.getElementById("auditFrom")?.value || "";
+    var toVal = document.getElementById("auditTo")?.value || "";
+    var srcVal = document.getElementById("auditSourceFilter")?.value || "";
+    var entVal = document.getElementById("auditEntityFilter")?.value || "";
+    var actVal = document.getElementById("auditActorFilter")?.value || "";
+    var qVal = document.getElementById("auditSearchQ")?.value.trim() || "";
+    if (fromVal) qs.set("from", fromVal);
+    if (toVal) qs.set("to", toVal);
+    if (srcVal) qs.set("source", srcVal);
+    if (entVal) qs.set("entity_type", entVal);
+    if (actVal) qs.set("actor", actVal);
+    if (qVal) qs.set("q", qVal);
+
+    var csvEl = document.getElementById("auditExportCsvBtn");
+    if (csvEl) {
+      var csvQs = new URLSearchParams(qs);
+      csvQs.set("format", "csv");
+      csvEl.href = "/api/audit?" + csvQs.toString();
+    }
+
+    try {
+      var res = await U.apiFetch("/api/audit?" + qs.toString());
+      state.auditLogs = res.logs || [];
+      state.auditPage = Number(res.page || 1);
+      state.auditPages = Number(res.pages || 1);
+
+      var actorSel = document.getElementById("auditActorFilter");
+      if (actorSel && Array.isArray(res.actors) && actorSel.options.length <= 1) {
+        actorSel.innerHTML = '<option value="">Toți utilizatorii</option>' +
+          res.actors.map(function (a) { return '<option value="' + U.escapeHtml(a) + '">' + U.escapeHtml(maskSensitiveValue(a)) + "</option>"; }).join("");
+      }
+
+      var listEl = document.getElementById("auditLogList");
+      listEl.innerHTML = state.auditLogs.length
+        ? state.auditLogs.map(function (l) {
+            var title = AUDIT_ACTION_LABELS[l.action] || String(l.action || "").replace(/[._]/g, " ");
+            var summary = humanizeAuditSummary(l);
+            var srcLbl = l.resolved_source === "telegram" ? "Telegram" : (l.resolved_source === "web" ? "Site" : "Admin");
+            var srcCls = l.resolved_source === "telegram"
+              ? "bg-sky-50 text-sky-800 border-sky-200"
+              : l.resolved_source === "web"
+                ? "bg-amber-50 text-amber-800 border-amber-200"
+                : "bg-[#ECF2EF] text-[#244B3B] border-[#244B3B]/30";
+            return (
+              '<button type="button" data-open-audit="' + l.id + '" class="adm-card w-full text-left p-4 hover:border-[#244B3B] transition space-y-1">' +
+              '  <div class="flex flex-wrap items-center justify-between gap-2">' +
+              '    <div class="flex flex-wrap items-center gap-2">' +
+              '      <strong class="text-[14px] text-[#282824]">' + U.escapeHtml(title) + "</strong>" +
+              (l.entity_id ? '<span class="text-[11px] font-bold text-[#244B3B]">#' + U.escapeHtml(String(l.entity_id)) + "</span>" : "") +
+              '      <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ' + srcCls + '">' + srcLbl + "</span>" +
+              "    </div>" +
+              '    <span class="text-[11px] text-[#5A5952] tabular-nums">' + U.escapeHtml(formatUtcToChisinau(l.created_at)) + " · " + U.escapeHtml(maskSensitiveValue(l.actor_email || "")) + "</span>" +
+              "  </div>" +
+              (summary ? '<div class="text-[12px] text-[#5A5952]">' + U.escapeHtml(summary) + "</div>" : "") +
+              "</button>"
+            );
+          }).join("")
+        : '<div class="adm-card p-6 text-center text-[13px] text-[#5A5952]">Nu există înregistrări în jurnal conform filtrelor.</div>';
+
+      listEl.querySelectorAll("[data-open-audit]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          openAuditDetailModal(b.getAttribute("data-open-audit"));
+        });
+      });
+
+      var pagEl = document.getElementById("auditPagination");
+      if (pagEl) {
+        pagEl.innerHTML =
+          '<div class="text-[12px] text-[#5A5952]">Total: <strong>' + Number(res.total || 0) + "</strong> evenimente · Pagina " + state.auditPage + " / " + state.auditPages + "</div>" +
+          '<div class="flex gap-2">' +
+          '  <button type="button" id="auditPrevBtn" ' + (state.auditPage <= 1 ? "disabled" : "") + ' class="px-3.5 py-1.5 rounded-full border border-[#E8E0D4] bg-white text-[12px] font-semibold disabled:opacity-40">&lsaquo; Înapoi</button>' +
+          '  <button type="button" id="auditNextBtn" ' + (state.auditPage >= state.auditPages ? "disabled" : "") + ' class="px-3.5 py-1.5 rounded-full border border-[#E8E0D4] bg-white text-[12px] font-semibold disabled:opacity-40">Înainte &rsaquo;</button>' +
+          "</div>";
+        document.getElementById("auditPrevBtn")?.addEventListener("click", function () { loadAuditLogs(state.auditPage - 1); });
+        document.getElementById("auditNextBtn")?.addEventListener("click", function () { loadAuditLogs(state.auditPage + 1); });
+      }
+    } catch (err) {
+      showToast(err.message || "Eroare la încărcarea jurnalului.", true);
+    }
+  }
+
+  ["auditFrom", "auditTo", "auditSourceFilter", "auditEntityFilter", "auditActorFilter"].forEach(function (id) {
+    document.getElementById(id)?.addEventListener("change", function () { loadAuditLogs(1); });
+  });
+  document.getElementById("auditSearchQ")?.addEventListener("input", function () {
+    window.clearTimeout(this._t);
+    this._t = window.setTimeout(function () { loadAuditLogs(1); }, 250);
+  });
+  document.getElementById("auditRefreshBtn")?.addEventListener("click", function () { loadAuditLogs(state.auditPage || 1); });
+
+  // ======================== 13. TELEGRAM & AUTOMATIZĂRI (5 SUBTAB-URI) ========================
   var TG_BOOL_IDS = [
     "tg_notify_new_booking",
     "tg_notify_cancel",
@@ -2651,6 +3758,68 @@
     "tg_tpl_promo_prefix",
   ];
 
+  function switchTgSubtab(sub) {
+    state.tgSubtab = sub || "conn";
+    document.querySelectorAll("[data-tg-subtab]").forEach(function (btn) {
+      var on = btn.getAttribute("data-tg-subtab") === state.tgSubtab;
+      btn.className = "tg-subtab-btn px-3.5 py-2 rounded-full text-[12px] font-semibold transition " +
+        (on ? "bg-[#244B3B] text-white" : "bg-[#FCFBF8] border border-[#E8E0D4] text-[#282824]");
+    });
+    document.querySelectorAll("[data-tg-panel]").forEach(function (pnl) {
+      pnl.classList.toggle("hidden", pnl.getAttribute("data-tg-panel") !== state.tgSubtab);
+    });
+    var saveWrap = document.getElementById("tgSaveWrap");
+    if (saveWrap) {
+      var showSave = state.tgSubtab === "conn" || state.tgSubtab === "owner" || state.tgSubtab === "client";
+      saveWrap.classList.toggle("hidden", !showSave);
+    }
+  }
+
+  document.querySelectorAll("[data-tg-subtab]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      switchTgSubtab(btn.getAttribute("data-tg-subtab"));
+    });
+  });
+
+  function renderTgMessageLogs() {
+    var box = document.getElementById("tgMsgLogsBox");
+    if (!box) return;
+    var f = document.getElementById("tgMsgStatusFilter")?.value || "";
+    var rows = state.tgMessageLogs.filter(function (r) { return !f || r.status === f; });
+    box.innerHTML = rows.length
+      ? rows.map(function (r) {
+          var isErr = r.status !== "sent";
+          return (
+            '<div class="p-3 rounded-2xl border space-y-1 ' + (isErr ? "bg-rose-50/70 border-rose-200" : "bg-[#FCFBF8] border-[#E8E0D4]") + '">' +
+            '  <div class="flex flex-wrap items-center justify-between gap-2">' +
+            '    <div class="flex flex-wrap items-center gap-1.5">' +
+            '      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ' + (isErr ? "bg-rose-100 text-rose-800" : "bg-[#ECF2EF] text-[#244B3B]") + '">' + (isErr ? "Eșuat" : "Trimis") + "</span>" +
+            '      <span class="font-bold text-[#282824]">' + U.escapeHtml(r.event_type || "general") + "</span>" +
+            (r.booking_id ? '<span class="text-[#244B3B] font-semibold">· Prog. #' + r.booking_id + "</span>" : "") +
+            '      <span class="text-[#5A5952] tabular-nums">· Chat ' + U.escapeHtml(String(r.chat_id || "")) + "</span>" +
+            "    </div>" +
+            '    <div class="flex items-center gap-2">' +
+            '      <span class="text-[11px] text-[#5A5952] tabular-nums">' + U.escapeHtml(formatUtcToChisinau(r.created_at)) + (Number(r.retry_count) > 0 ? " (×" + r.retry_count + ")" : "") + "</span>" +
+            '      <button type="button" data-tg-resend-log="' + r.id + '" class="px-2.5 py-1 rounded-full bg-white border border-[#E8E0D4] hover:border-[#244B3B] text-[11px] font-semibold">↻ Retrimite</button>' +
+            "    </div>" +
+            "  </div>" +
+            '  <div class="text-[12px] text-[#282824]/85 break-words">' + U.escapeHtml(r.message_text || "") + "</div>" +
+            (r.error_message ? '<div class="text-[11px] text-rose-700 font-semibold">Eroare: ' + U.escapeHtml(r.error_message) + "</div>" : "") +
+            "</div>"
+          );
+        }).join("")
+      : '<p class="text-[#5A5952]">Niciun mesaj înregistrat încă în jurnalul Telegram.</p>';
+
+    box.querySelectorAll("[data-tg-resend-log]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = Number(btn.getAttribute("data-tg-resend-log"));
+        if (id) postTelegramAction("resend_log", { id: id });
+      });
+    });
+  }
+
+  document.getElementById("tgMsgStatusFilter")?.addEventListener("change", renderTgMessageLogs);
+
   document.getElementById("bkIntTgBadge")?.addEventListener("click", function () {
     switchTab("telegram");
   });
@@ -2663,6 +3832,7 @@
   });
 
   async function loadTelegramPanel() {
+    switchTgSubtab(state.tgSubtab || "conn");
     var detailsEl = document.getElementById("tgWebhookDetails");
     var pillsEl = document.getElementById("tgStatusPills");
     if (detailsEl) detailsEl.textContent = "Se verifică conexiunea Telegram...";
@@ -2672,6 +3842,7 @@
       var cfg = res.config || {};
       var uStats = res.users_stats || {};
       state.tgDefaults = res.templates_defaults || {};
+      state.tgMessageLogs = res.message_logs || [];
 
       if (pillsEl) {
         var botOk = st.bot_configured && st.bot_info;
@@ -2773,6 +3944,8 @@
             }).join("")
           : '<p class="text-[#5A5952]">Nicio notificare automată executată încă.</p>';
       }
+
+      renderTgMessageLogs();
     } catch (err) {
       if (detailsEl) {
         detailsEl.innerHTML = '<span class="text-rose-700">' + U.escapeHtml(err.message || "Eroare la încărcare Telegram.") + "</span>";
@@ -2803,6 +3976,7 @@
       else if (action === "save_config") showToast("Configurarea Telegram a fost salvată.", false);
       else if (action === "broadcast_promo") showToast("Promoția a fost trimisă la " + res.sent + "/" + res.total_subscribers + " abonate!", false);
       else if (action === "delete_waitlist") showToast("Înregistrare ștearsă din lista de așteptare.", false);
+      else if (action === "resend_log") showToast("Mesaj Telegram retrimis cu succes!", false);
       else if (action === "run_cron") {
         showToast("Verificările automate au fost executate.", false);
         if (outEl) {
