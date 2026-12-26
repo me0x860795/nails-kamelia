@@ -1,22 +1,107 @@
 import { utcIsoToChisinauParts } from "./chisinau.js";
 import { escapeHtml } from "./http.js";
 
-async function callTelegram(env, method, payload) {
-  const token = env.TELEGRAM_BOT_TOKEN;
+export async function callTelegram(env, method, payload = {}) {
+  const token = String(env?.TELEGRAM_BOT_TOKEN || "").trim();
   if (!token) return { ok: false, error: "TELEGRAM_BOT_TOKEN lipsă" };
 
   try {
     const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      signal: AbortSignal.timeout(8000),
-      body: JSON.stringify(payload)
+      signal: AbortSignal.timeout(10000),
+      body: JSON.stringify(payload),
     });
     const data = await res.json().catch(() => ({}));
-    return res.ok && data.ok ? { ok: true, result: data.result } : { ok: false, error: data.description || `HTTP ${res.status}` };
+    return res.ok && data.ok
+      ? { ok: true, result: data.result }
+      : { ok: false, error: data.description || `HTTP ${res.status}`, code: data.error_code || res.status };
   } catch (err) {
-    return { ok: false, error: String(err) };
+    return { ok: false, error: String(err?.message || err) };
   }
+}
+
+export async function sendTelegramMessage(env, chatId, htmlText, extra = {}) {
+  if (!chatId || !env?.TELEGRAM_BOT_TOKEN) return { ok: false };
+  return callTelegram(env, "sendMessage", {
+    chat_id: String(chatId),
+    text: htmlText,
+    parse_mode: "HTML",
+    disable_web_page_preview: true,
+    ...extra,
+  });
+}
+
+export async function editTelegramMessage(env, chatId, messageId, htmlText, extra = {}) {
+  if (!chatId || !messageId || !env?.TELEGRAM_BOT_TOKEN) return { ok: false };
+  return callTelegram(env, "editMessageText", {
+    chat_id: String(chatId),
+    message_id: Number(messageId),
+    text: htmlText,
+    parse_mode: "HTML",
+    disable_web_page_preview: true,
+    ...extra,
+  });
+}
+
+export function isTgFlagEnabled(settings, key, defaultOn = true) {
+  const v = settings?.[key];
+  if (v === undefined || v === null || v === "") return defaultOn;
+  return String(v) === "1" || String(v).toLowerCase() === "true";
+}
+
+export function parseNumericTgIds(raw) {
+  return String(raw || "")
+    .split(/[,\s;]+/)
+    .map((x) => x.trim())
+    .filter((x) => /^\d{5,20}$/.test(x));
+}
+
+/**
+ * Resolves all authorized OWNER Telegram chat IDs (from active staff role='owner',
+ * settings.tg_owner_ids, and optional env.TELEGRAM_CHAT_ID).
+ * Never resolves usernames — numeric Telegram User IDs only.
+ */
+export async function getOwnerTelegramTargets(env, settings = {}) {
+  const ids = new Set();
+  const groupOrChat = String(env?.TELEGRAM_CHAT_ID || "").trim();
+  if (/^-?\d{5,20}$/.test(groupOrChat)) ids.add(groupOrChat);
+
+  for (const id of parseNumericTgIds(settings?.tg_owner_ids)) {
+    ids.add(id);
+  }
+
+  if (env?.DB) {
+    try {
+      const { results } = await env.DB.prepare(
+        "SELECT telegram_user_id FROM staff WHERE role = 'owner' AND is_active = 1 AND telegram_user_id IS NOT NULL"
+      ).all();
+      for (const r of results || []) {
+        const tid = String(r.telegram_user_id || "").trim();
+        if (/^\d{5,20}$/.test(tid)) ids.add(tid);
+      }
+    } catch {
+      // ignore if schema unavailable
+    }
+  }
+
+  return Array.from(ids);
+}
+
+export async function notifyOwnerTelegram(env, settings, flagKey, htmlText, replyMarkup = null) {
+  if (!env?.TELEGRAM_BOT_TOKEN) return 0;
+  if (flagKey && !isTgFlagEnabled(settings, flagKey, true)) return 0;
+
+  const targets = await getOwnerTelegramTargets(env, settings);
+  if (targets.length === 0) return 0;
+
+  let sent = 0;
+  const extra = replyMarkup ? { reply_markup: replyMarkup } : {};
+  for (const chatId of targets) {
+    const res = await sendTelegramMessage(env, chatId, htmlText, extra);
+    if (res.ok) sent += 1;
+  }
+  return sent;
 }
 
 export function buildBookingTelegramPayload(booking, staff) {
@@ -27,7 +112,9 @@ export function buildBookingTelegramPayload(booking, staff) {
       ? "✅ CONFIRMATĂ"
       : booking.status === "cancelled"
         ? "❌ ANULATĂ"
-        : "⏳ ÎN AȘTEPTARE";
+        : booking.status === "completed"
+          ? "✨ FINALIZATĂ"
+          : "⏳ ÎN AȘTEPTARE";
 
   const localParts = utcIsoToChisinauParts(booking.booking_time);
   const localLabel =
@@ -38,15 +125,14 @@ export function buildBookingTelegramPayload(booking, staff) {
         : booking.booking_time;
 
   const lines = [
-    `<b>💅 Programare (${statusIcon})</b>`,
+    `<b>💅 Programare #${escapeHtml(String(booking.id))} (${statusIcon})</b>`,
     ``,
     `<b>Clientă:</b> ${escapeHtml(booking.client_name)}`,
     `<b>Telefon:</b> ${escapeHtml(booking.client_phone || "—")}`,
     `<b>Email:</b> ${escapeHtml(booking.client_email || "—")}`,
-    `<b>Limbă:</b> ${escapeHtml((booking.client_lang || "ro").toUpperCase())}`,
-    `<b>Serviciu:</b> ${escapeHtml(booking.service)}`,
-    `<b>Meșter:</b> ${escapeHtml(staff?.name || "Salon")}${isOwnerBooking ? " (Owner)" : ""}`,
-    `<b>Data & ora:</b> ${escapeHtml(localLabel)}`
+    `<b>Serviciu:</b> ${escapeHtml(booking.service)} (${Number(booking.duration_min || 60)} min)`,
+    `<b>Specialist:</b> ${escapeHtml(staff?.name || booking.staff_name || "Salon")}${isOwnerBooking ? " (Owner)" : ""}`,
+    `<b>Data &amp; ora:</b> ${escapeHtml(localLabel)}`,
   ];
 
   if (booking.inspiration_note) {
@@ -62,10 +148,7 @@ export function buildBookingTelegramPayload(booking, staff) {
 
   if (!isOwnerBooking && booking.status === "pending") {
     if (canSelfConfirm) {
-      lines.push(
-        ``,
-        `🔓 <i>Confirmare autonomă activă (meșterul poate confirma fără acord Principal)</i>`
-      );
+      lines.push(``, `🔓 <i>Confirmare autonomă activă (meșterul poate confirma fără acord Principal)</i>`);
     } else {
       lines.push(
         ``,
@@ -83,17 +166,21 @@ export function buildBookingTelegramPayload(booking, staff) {
     if (isOwnerBooking) {
       keyboard = [
         [
-          { text: "✅ Confirmă Programarea", callback_data: `bk:oc:${booking.id}` },
-          { text: "❌ Anulează", callback_data: `bk:ca:${booking.id}` }
-        ]
+          { text: "✅ Confirmă", callback_data: `bk:oc:${booking.id}` },
+          { text: "✏️ Reprogramează", callback_data: `bk:rs:${booking.id}` },
+        ],
+        [{ text: "❌ Respinge / Anulează", callback_data: `bk:ca:${booking.id}` }],
       ];
     } else if (canSelfConfirm) {
       keyboard = [
         [
           { text: "✅ Confirmă Meșter", callback_data: `bk:sc:${booking.id}` },
-          { text: "👑 Confirmă Principal", callback_data: `bk:oc:${booking.id}` }
+          { text: "👑 Confirmă Principal", callback_data: `bk:oc:${booking.id}` },
         ],
-        [{ text: "❌ Anulează", callback_data: `bk:ca:${booking.id}` }]
+        [
+          { text: "✏️ Reprogramează", callback_data: `bk:rs:${booking.id}` },
+          { text: "❌ Anulează", callback_data: `bk:ca:${booking.id}` },
+        ],
       ];
     } else {
       const row1 = [];
@@ -104,82 +191,105 @@ export function buildBookingTelegramPayload(booking, staff) {
         row1.push({ text: "👑 Confirmă Principal", callback_data: `bk:oa:${booking.id}` });
       }
       if (row1.length) keyboard.push(row1);
-      keyboard.push([{ text: "❌ Anulează", callback_data: `bk:ca:${booking.id}` }]);
+      keyboard.push([
+        { text: "✏️ Reprogramează", callback_data: `bk:rs:${booking.id}` },
+        { text: "❌ Anulează", callback_data: `bk:ca:${booking.id}` },
+      ]);
     }
+  } else if (booking.status === "confirmed") {
+    keyboard = [
+      [
+        { text: "✏️ Reprogramează", callback_data: `bk:rs:${booking.id}` },
+        { text: "❌ Anulează", callback_data: `bk:ca:${booking.id}` },
+      ],
+    ];
   }
 
   return {
     text: lines.join("\n"),
-    reply_markup: { inline_keyboard: keyboard }
+    reply_markup: { inline_keyboard: keyboard },
   };
 }
 
-export async function notifyTelegramBooking(env, booking, staff) {
-  if (!env.TELEGRAM_CHAT_ID || !env.TELEGRAM_BOT_TOKEN) return null;
+export async function notifyTelegramBooking(env, booking, staff, settings = {}) {
+  if (!env?.TELEGRAM_BOT_TOKEN) return null;
+  if (!isTgFlagEnabled(settings, "tg_notify_new_booking", true)) return null;
+
   const { text, reply_markup } = buildBookingTelegramPayload(booking, staff);
-  const res = await callTelegram(env, "sendMessage", {
-    chat_id: env.TELEGRAM_CHAT_ID,
-    text,
-    parse_mode: "HTML",
-    disable_web_page_preview: true,
-    reply_markup
-  });
-  return res.ok ? String(res.result?.message_id || "") : null;
+  let primaryChatId = String(env.TELEGRAM_CHAT_ID || "").trim();
+  let primaryMsgId = null;
+
+  const targets = await getOwnerTelegramTargets(env, settings);
+  if (!primaryChatId && targets.length > 0) {
+    primaryChatId = targets[0];
+  }
+
+  if (primaryChatId) {
+    const res = await sendTelegramMessage(env, primaryChatId, text, { reply_markup });
+    if (res.ok) primaryMsgId = String(res.result?.message_id || "");
+  }
+
+  // Send additional notifications to other owners + assigned staff personal Telegram ID
+  const extraTargets = new Set(targets);
+  if (primaryChatId) extraTargets.delete(primaryChatId);
+  if (staff?.telegram_user_id && /^\d{5,20}$/.test(String(staff.telegram_user_id))) {
+    const stTg = String(staff.telegram_user_id);
+    if (stTg !== primaryChatId) extraTargets.add(stTg);
+  }
+
+  for (const tid of extraTargets) {
+    await sendTelegramMessage(env, tid, text, { reply_markup }).catch(() => {});
+  }
+
+  return primaryMsgId;
 }
 
 export async function updateTelegramBookingMessage(env, chatId, messageId, booking, staff) {
   if (!chatId || !messageId) return { ok: false };
   const { text, reply_markup } = buildBookingTelegramPayload(booking, staff);
-  return callTelegram(env, "editMessageText", {
-    chat_id: chatId,
-    message_id: Number(messageId),
-    text,
-    parse_mode: "HTML",
-    disable_web_page_preview: true,
-    reply_markup
-  });
+  return editTelegramMessage(env, chatId, messageId, text, { reply_markup });
 }
 
 export async function notifyTelegramReview(env, review) {
-  if (!env.TELEGRAM_CHAT_ID || !env.TELEGRAM_BOT_TOKEN) return null;
+  if (!env.TELEGRAM_BOT_TOKEN) return null;
+  const targets = await getOwnerTelegramTargets(env, {});
+  if (targets.length === 0) return null;
+
   const stars = "⭐".repeat(Math.max(1, Math.min(5, Number(review.rating || 5))));
   const text = [
     `<b>🌟 Recenzie nouă în așteptare</b>`,
     `<b>Clientă:</b> ${escapeHtml(review.client_name)}`,
     `<b>Rating:</b> ${stars} (${review.rating}/5)`,
-    `<b>Mesaj:</b> ${escapeHtml(review.comment)}`
+    `<b>Mesaj:</b> ${escapeHtml(review.comment)}`,
   ].join("\n");
 
-  const res = await callTelegram(env, "sendMessage", {
-    chat_id: env.TELEGRAM_CHAT_ID,
-    text,
-    parse_mode: "HTML",
-    reply_markup: {
-      inline_keyboard: [
-        [
-          { text: "✅ Aprobă recenzia", callback_data: `rv:ap:${review.id}` },
-          { text: "🗑️ Respinge", callback_data: `rv:rj:${review.id}` }
-        ]
-      ]
-    }
-  });
-  return res.ok ? String(res.result?.message_id || "") : null;
+  const rm = {
+    inline_keyboard: [
+      [
+        { text: "✅ Aprobă recenzia", callback_data: `rv:ap:${review.id}` },
+        { text: "🗑️ Respinge", callback_data: `rv:rj:${review.id}` },
+      ],
+    ],
+  };
+
+  let firstMsgId = null;
+  for (const chatId of targets) {
+    const res = await sendTelegramMessage(env, chatId, text, { reply_markup: rm });
+    if (!firstMsgId && res.ok) firstMsgId = String(res.result?.message_id || "");
+  }
+  return firstMsgId;
 }
 
 export async function editTelegramTextSimple(env, chatId, messageId, htmlText) {
-  return callTelegram(env, "editMessageText", {
-    chat_id: chatId,
-    message_id: Number(messageId),
-    text: htmlText,
-    parse_mode: "HTML",
-    reply_markup: { inline_keyboard: [] }
+  return editTelegramMessage(env, chatId, messageId, htmlText, {
+    reply_markup: { inline_keyboard: [] },
   });
 }
 
 export async function answerTelegramCallback(env, callbackQueryId, text = "", showAlert = false) {
   return callTelegram(env, "answerCallbackQuery", {
     callback_query_id: callbackQueryId,
-    text: text.slice(0, 190),
-    show_alert: showAlert
+    text: String(text || "").slice(0, 190),
+    show_alert: showAlert,
   });
 }

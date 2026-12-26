@@ -95,6 +95,25 @@ export function isEmailConfigured(env) {
   );
 }
 
+export function htmlToPlainText(html) {
+  return String(html || "")
+    .replace(/<head[\s\S]*?<\/head>/gi, "")
+    .replace(/<style[\s\S]*?<\/style>/gi, "")
+    .replace(/<\/(tr|p|div|h1|h2|h3|li|br)>/gi, "\n")
+    .replace(/<td[^>]*>/gi, " ")
+    .replace(/<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, "$2 ($1)")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/\n{3,}/g, "\n\n")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
+
 export async function sendTransactionalEmail(env, toEmail, toName, subject, htmlBody, opts = {}) {
   const to = String(toEmail || "").trim();
   if (!to) {
@@ -104,6 +123,7 @@ export async function sendTransactionalEmail(env, toEmail, toName, subject, html
   const gmailUrl = String(env?.GMAIL_WEBHOOK_URL || "").trim();
   if (gmailUrl) {
     try {
+      const textBody = String(opts.textBody || htmlToPlainText(htmlBody)).slice(0, 8000);
       const res = await fetch(gmailUrl, {
         method: "POST",
         headers: {
@@ -117,6 +137,7 @@ export async function sendTransactionalEmail(env, toEmail, toName, subject, html
           to,
           toName: toName || to,
           subject,
+          textBody,
           htmlBody,
           senderName: opts.senderName || "Kamelia Nail Studio",
           replyTo: String(opts.replyTo || ""),
@@ -211,6 +232,7 @@ const PRIVATE_SETTING_KEYS = new Set([
   "calendar_feed_token",
   "booking_action_secret",
   "owner_notify_email",
+  "tg_owner_ids",
 ]);
 
 export async function loadSettingsMap(db, opts = {}) {
@@ -461,9 +483,7 @@ export async function sendStaffAndOwnerNewBookingEmails(env, booking, staff, act
       actionUrls,
       recipientRole: isAlsoOwner ? "owner" : "staff",
     });
-    const res = await sendTransactionalEmail(env, staffEmail, staff?.name || "Meșter", subject, html, {
-      replyTo: booking.client_email || "",
-    });
+    const res = await sendTransactionalEmail(env, staffEmail, staff?.name || "Meșter", subject, html);
     if (res.ok) sent += 1;
     ownerEmails.delete(staffEmail);
   }
@@ -473,13 +493,30 @@ export async function sendStaffAndOwnerNewBookingEmails(env, booking, staff, act
       actionUrls,
       recipientRole: "owner",
     });
-    const res = await sendTransactionalEmail(env, ownerEmail, "OWNER Kamelia", subject, html, {
-      replyTo: booking.client_email || "",
-    });
+    const res = await sendTransactionalEmail(env, ownerEmail, "OWNER Kamelia", subject, html);
     if (res.ok) sent += 1;
   }
 
   return { sent };
+}
+
+export async function sendBookingModifiedEmail(env, booking, staff) {
+  if (!booking?.client_email || !isEmailConfigured(env)) {
+    return { ok: false, skipped: true };
+  }
+  const lang = normalizeLang(booking.client_lang);
+  const formattedTime = formatBookingDateTime(booking.booking_time, lang);
+  const prefix =
+    lang === "ru"
+      ? "Изменение записи • Kamelia Nail Studio"
+      : lang === "en"
+        ? "Appointment Updated • Kamelia Nail Studio"
+        : "Programare modificată • Kamelia Nail Studio";
+  const settings = await loadSettingsMap(env.DB, { includeSecrets: true });
+  const { html } = buildBookingConfirmationHtml(booking, staff, settings);
+  const subject = `${prefix} — ${booking.service} (${formattedTime})`;
+  const replyTo = settings.sender_email || env.SENDER_EMAIL || "";
+  return sendTransactionalEmail(env, booking.client_email, booking.client_name, subject, html, { replyTo });
 }
 
 export async function sendOwnerStatusUpdateEmail(env, booking, staff, summaryTitle, detailLine = "") {

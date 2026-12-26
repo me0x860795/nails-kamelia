@@ -170,6 +170,7 @@
           <button type="button" data-tab="settings" class="admin-nav w-full text-left px-3.5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between transition"><span>10. Setări salon</span></button>
           <button type="button" data-tab="security" class="admin-nav w-full text-left px-3.5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between transition"><span>11. Securitate OWNER</span></button>
           <button type="button" data-tab="audit" class="admin-nav w-full text-left px-3.5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between transition"><span>12. Istoric modificări</span></button>
+          <button type="button" data-tab="telegram" class="admin-nav w-full text-left px-3.5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between transition"><span>13. Telegram &amp; Automatizări</span></button>
           <div class="pt-3 mt-2 border-t border-[#E8E0D4] space-y-2 px-1 pb-1">
             <button id="sidebarQuickBookingBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-[#244B3B] hover:bg-[#19372B] text-white text-[12px] font-semibold transition text-center">+ Programare nouă</button>
             <button id="sidebarQuickStaffBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-[#282824] hover:opacity-90 text-white text-[12px] font-semibold transition text-center">+ Adaugă specialist</button>
@@ -313,7 +314,7 @@
                   <span id="bkIntGcalBadge" class="px-2.5 py-1 rounded-full bg-[#ECF2EF] text-[#244B3B] border border-[#244B3B]/25">Google Calendar Feed: Activ</span>
                   <span id="bkIntEmailBadge" class="px-2.5 py-1 rounded-full bg-[#FCFBF8] text-[#5A5952] border border-[#E8E0D4]">Email Studio: se verifică...</span>
                   <span id="bkIntCalBadge" class="px-2.5 py-1 rounded-full bg-[#FCFBF8] text-[#5A5952] border border-[#E8E0D4]">Cal.com API: se verifică...</span>
-                  <span id="bkIntTgBadge" class="px-2.5 py-1 rounded-full bg-[#FCFBF8] text-[#5A5952] border border-[#E8E0D4]">Telegram: se verifică...</span>
+                  <button type="button" id="bkIntTgBadge" class="px-2.5 py-1 rounded-full bg-[#FCFBF8] text-[#5A5952] border border-[#E8E0D4] hover:border-[#244B3B] transition cursor-pointer">Telegram: se verifică...</button>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                   <a id="bkGcalSubLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[11px] font-semibold transition">📅 Sincronizează Google Calendar</a>
@@ -821,6 +822,112 @@
           </div>
           <div id="auditLogList" class="space-y-2.5"></div>
         </section>
+
+        <!-- 13. TELEGRAM BOT & AUTOMATIZĂRI -->
+        <section id="panel-telegram" class="tab-panel hidden space-y-6">
+          <div class="adm-card p-5 sm:p-6 space-y-4 border-l-4 border-l-[#244B3B]">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 class="font-editorial text-[26px] font-bold text-[#282824]">Bot Telegram &amp; Notificări Automate</h2>
+                <p class="text-[13px] text-[#5A5952] mt-0.5">Bot bidirecțional în limba română (Client + OWNER), conectat la aceeași bază de date D1 cu site-ul și panoul de administrare.</p>
+              </div>
+              <button id="tgRefreshBtn" type="button" class="px-4 py-2 rounded-full border border-[#E8E0D4] hover:border-[#244B3B] bg-white text-[12px] font-semibold">↻ Reîncarcă status</button>
+            </div>
+            <div id="tgStatusPills" class="flex flex-wrap gap-2 text-[12px]"></div>
+            <div id="tgWebhookDetails" class="rounded-2xl bg-[#FCFBF8] border border-[#E8E0D4]/80 p-3.5 text-[12px] text-[#5A5952]">Se încarcă starea conexiunii Telegram...</div>
+            <div class="flex flex-wrap gap-2.5">
+              <button id="tgSetWebhookBtn" type="button" class="px-5 py-2.5 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[12px] font-semibold transition">🔗 Activează Webhook Automat</button>
+              <button id="tgTestConnBtn" type="button" class="px-5 py-2.5 rounded-full bg-[#282824] hover:bg-[#244B3B] text-white text-[12px] font-semibold transition">✉️ Test conexiune &amp; DM OWNER</button>
+              <button id="tgDelWebhookBtn" type="button" class="px-4 py-2.5 rounded-full border border-rose-300 text-rose-700 hover:bg-rose-50 text-[12px] font-semibold transition">🔌 Deconectează Webhook</button>
+            </div>
+          </div>
+
+          <form id="tgConfigForm" class="space-y-6">
+            <div class="adm-card p-5 sm:p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="font-editorial text-[22px] font-bold text-[#282824]">Conturi Telegram Autorizate (OWNER &amp; Echipă)</h3>
+                <button type="button" data-jump-tab="staff" class="px-3.5 py-1.5 rounded-full border border-[#E8E0D4] hover:border-[#244B3B] text-[11px] font-semibold text-[#244B3B]">Gestionează echipa &rarr;</button>
+              </div>
+              <p class="text-[12px] text-[#5A5952]">Securitate strictă: accesul OWNER în <code>/admin</code> din Telegram se autorizează exclusiv după <strong>Telegram User ID numeric</strong> (niciodată după <code>@username</code>). Trimite comanda <code>/myid</code> botului tău pentru a afla ID-ul numeric.</p>
+              <div class="grid md:grid-cols-2 gap-4">
+                <div>
+                  <label class="adm-label" for="tg_bot_username">Username Bot Telegram (fără @)</label>
+                  <input id="tg_bot_username" class="adm-input" placeholder="ex: KameliaNailStudioBot">
+                </div>
+                <div>
+                  <label class="adm-label" for="tg_owner_ids">Telegram User ID-uri OWNER suplimentare (numere separate prin virgulă)</label>
+                  <input id="tg_owner_ids" class="adm-input tabular-nums" placeholder="ex: 123456789, 987654321">
+                </div>
+              </div>
+              <div>
+                <div class="adm-label mb-1.5">Membrii echipei asociați în baza de date</div>
+                <div id="tgStaffTgSummary" class="flex flex-wrap gap-2 text-[12px]"></div>
+              </div>
+            </div>
+
+            <div class="adm-card p-5 sm:p-6 space-y-4">
+              <h3 class="font-editorial text-[22px] font-bold text-[#282824]">Configurare Notificări &amp; Automatizări (ON/OFF)</h3>
+              <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-[12px] font-medium">
+                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]/70 cursor-pointer"><input id="tg_notify_new_booking" type="checkbox" class="accent-[#244B3B]"> Notificare programare nouă</label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]/70 cursor-pointer"><input id="tg_notify_cancel" type="checkbox" class="accent-[#244B3B]"> Notificare anulare programare</label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]/70 cursor-pointer"><input id="tg_notify_modify" type="checkbox" class="accent-[#244B3B]"> Notificare modificare / reprogramare</label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]/70 cursor-pointer"><input id="tg_notify_new_client" type="checkbox" class="accent-[#244B3B]"> Alertă clientă nouă (prima vizită)</label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]/70 cursor-pointer"><input id="tg_notify_tomorrow" type="checkbox" class="accent-[#244B3B]"> Programări pentru mâine (19:00)</label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]/70 cursor-pointer"><input id="tg_notify_daily_summary" type="checkbox" class="accent-[#244B3B]"> Rezumat zilnic salon (21:00)</label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]/70 cursor-pointer"><input id="tg_notify_monthly_report" type="checkbox" class="accent-[#244B3B]"> Raport lunar automat (data de 1)</label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]/70 cursor-pointer"><input id="tg_auto_rem_24h" type="checkbox" class="accent-[#244B3B]"> Reminder automat 24 ore înainte</label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]/70 cursor-pointer"><input id="tg_auto_rem_2h" type="checkbox" class="accent-[#244B3B]"> Reminder automat 2 ore înainte</label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]/70 cursor-pointer"><input id="tg_auto_feedback" type="checkbox" class="accent-[#244B3B]"> Mesaj feedback 1–5⭐ după vizită</label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]/70 cursor-pointer"><input id="tg_auto_birthday" type="checkbox" class="accent-[#244B3B]"> Felicitare automată ziua de naștere</label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]/70 cursor-pointer"><input id="tg_auto_waitlist" type="checkbox" class="accent-[#244B3B]"> Alertă listă așteptare la eliberare</label>
+              </div>
+            </div>
+
+            <div class="adm-card p-5 sm:p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="font-editorial text-[22px] font-bold text-[#282824]">Șabloane Mesaje Automate (Română)</h3>
+                <button id="tgResetTplBtn" type="button" class="px-3.5 py-1.5 rounded-full border border-[#E8E0D4] hover:border-[#244B3B] text-[11px] font-semibold">Restabilește șabloanele inițiale</button>
+              </div>
+              <p class="text-[11px] text-[#5A5952]">Variabile disponibile: <code>{client}</code>, <code>{service}</code>, <code>{staff}</code>, <code>{date}</code>, <code>{time}</code>, <code>{address}</code>, <code>{phone}</code></p>
+              <div class="grid md:grid-cols-2 gap-4">
+                <div><label class="adm-label" for="tg_tpl_rem_24h">Reminder 24 ore înainte</label><textarea id="tg_tpl_rem_24h" rows="3" class="adm-input"></textarea></div>
+                <div><label class="adm-label" for="tg_tpl_rem_2h">Reminder 2 ore înainte</label><textarea id="tg_tpl_rem_2h" rows="3" class="adm-input"></textarea></div>
+                <div><label class="adm-label" for="tg_tpl_feedback">Feedback după vizită</label><textarea id="tg_tpl_feedback" rows="3" class="adm-input"></textarea></div>
+                <div><label class="adm-label" for="tg_tpl_birthday">Urare ziua de naștere</label><textarea id="tg_tpl_birthday" rows="3" class="adm-input"></textarea></div>
+              </div>
+              <div><label class="adm-label" for="tg_tpl_promo_prefix">Antet difuzare promoții Telegram</label><input id="tg_tpl_promo_prefix" class="adm-input"></div>
+              <div class="flex justify-end">
+                <button id="tgSaveConfigBtn" type="submit" class="px-7 py-3 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[13px] font-semibold">Salvează configurarea Telegram</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="adm-card p-5 sm:p-6 space-y-4">
+            <div>
+              <h3 class="font-editorial text-[22px] font-bold text-[#282824]">Execuție &amp; Testare Automatizări</h3>
+              <p class="text-[12px] text-[#5A5952]">Automatizările rulează programat prin GitHub Actions / cron endpoint și pot fi declanșate instant și manual de aici.</p>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              <button id="tgRunCronAllBtn" type="button" class="px-4 py-2 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[12px] font-semibold">⚡ Rulează verificări automate acum</button>
+              <button id="tgRunTomorrowBtn" type="button" class="px-4 py-2 rounded-full border border-[#E8E0D4] hover:border-[#244B3B] bg-white text-[12px] font-semibold">📆 Test Programări Mâine</button>
+              <button id="tgRunDailyBtn" type="button" class="px-4 py-2 rounded-full border border-[#E8E0D4] hover:border-[#244B3B] bg-white text-[12px] font-semibold">📋 Test Rezumat Zilnic</button>
+              <button id="tgRunMonthlyBtn" type="button" class="px-4 py-2 rounded-full border border-[#E8E0D4] hover:border-[#244B3B] bg-white text-[12px] font-semibold">📊 Test Raport Lunar</button>
+              <button id="tgBroadcastPromoBtn" type="button" class="px-4 py-2 rounded-full bg-[#B69A69] hover:opacity-90 text-white text-[12px] font-semibold">📣 Trimite promoția activă abonatelor</button>
+            </div>
+            <div id="tgCronLastResult" class="hidden rounded-2xl bg-[#FCFBF8] border border-[#E8E0D4] p-3 text-[12px] text-[#282824]"></div>
+          </div>
+
+          <div class="grid lg:grid-cols-2 gap-6">
+            <div class="adm-card p-5 space-y-3">
+              <h3 class="font-editorial text-[22px] font-bold text-[#282824]">Listă de Așteptare (Waitlist)</h3>
+              <div id="tgWaitlistBox" class="space-y-2 text-[12px]"></div>
+            </div>
+            <div class="adm-card p-5 space-y-3">
+              <h3 class="font-editorial text-[22px] font-bold text-[#282824]">Jurnal Notificări Automate Recente</h3>
+              <div id="tgDispatchLogsBox" class="space-y-2 text-[12px]"></div>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   </div>
@@ -966,6 +1073,6 @@
 
   <script src="/assets/qrcode.js?v=1"></script>
   <script src="/assets/utils.js?v=7"></script>
-  <script src="/assets/admin.js?v=12"></script>
+  <script src="/assets/admin.js?v=13"></script>
 </body>
 </html>

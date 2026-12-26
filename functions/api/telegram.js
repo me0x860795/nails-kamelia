@@ -1,360 +1,207 @@
-import { ensureBookingInspirationColumns } from "./utils/booking-schema.js";
-import { cancelBookingInCalCom, syncBookingToCalCom } from "./utils/cal-sync.js";
+import { logAudit } from "./utils/audit.js";
+import { ensureTelegramRuntimeSchema } from "./utils/booking-schema.js";
+import { loadSettingsMap } from "./utils/email.js";
+import { escapeHtml, jsonErr, jsonOk, safeEqual, sanitizeText } from "./utils/http.js";
+import { answerTelegramCallback, editTelegramTextSimple, sendTelegramMessage } from "./utils/telegram.js";
+import { handleAdminCallback, handleAdminTextStep, resolveTelegramActor, sendAdminWelcome } from "./utils/tg-bot-admin.js";
 import {
-  isEmailConfigured,
-  sendBookingCancellationEmail,
-  sendBookingConfirmationEmail,
-  sendOwnerStatusUpdateEmail,
-} from "./utils/email.js";
-import {
-  NO_STORE_HEADERS,
-  escapeHtml,
-  jsonErr,
-  jsonOk,
-  safeEqual,
-  safeJson,
-} from "./utils/http.js";
-import {
-  answerTelegramCallback,
-  editTelegramTextSimple,
-  updateTelegramBookingMessage,
-} from "./utils/telegram.js";
+  clientMenuKeyboard,
+  handleClientCallback,
+  handleClientTextOrContact,
+  sendClientNewBookingPrompt,
+  sendClientWelcome,
+  setTgState,
+  upsertTelegramUser,
+} from "./utils/tg-bot-client.js";
 
-async function loadBookingWithStaff(db, bookingId) {
-  await ensureBookingInspirationColumns(db);
-  return db
-    .prepare(
-      `SELECT b.*, s.id AS s_id, s.name AS s_name, s.email AS s_email,
-              s.role AS s_role, s.telegram_user_id AS s_tg, s.cal_link AS s_cal_link,
-              s.can_self_confirm AS s_self_confirm
-       FROM bookings b
-       JOIN staff s ON s.id = b.staff_id
-       WHERE b.id = ?1`
-    )
-    .bind(bookingId)
+async function handleReviewCallback({ env, cq, actorInfo }) {
+  const db = env.DB;
+  const tid = String(cq.from?.id || "");
+  const chatId = String(cq.message?.chat?.id || tid);
+  const msgId = cq.message?.message_id;
+  const data = String(cq.data || "");
+
+  if (!actorInfo?.isOwner && !actorInfo?.isStaff) {
+    await answerTelegramCallback(env, cq.id, "Nu aveți permisiune pentru moderarea recenziilor.", true);
+    return;
+  }
+
+  const m = /^rv:(ap|rj):(\d+)$/.exec(data);
+  if (!m) {
+    await answerTelegramCallback(env, cq.id);
+    return;
+  }
+
+  const nextStatus = m[1] === "ap" ? "approved" : "rejected";
+  const revId = Number(m[2]);
+
+  const rev = await db
+    .prepare("SELECT id, client_name, rating, comment, status FROM reviews WHERE id = ?1")
+    .bind(revId)
     .first();
+
+  if (!rev) {
+    await answerTelegramCallback(env, cq.id, "Recenzia nu mai există.", true);
+    return;
+  }
+
+  await db.prepare("UPDATE reviews SET status = ?1 WHERE id = ?2").bind(nextStatus, revId).run();
+  await logAudit(
+    db,
+    {
+      email: actorInfo.staff?.email || `tg:${tid}`,
+      name: actorInfo.staff?.name || "Telegram",
+    },
+    {
+      action: nextStatus === "approved" ? "review.approve_tg" : "review.reject_tg",
+      entityType: "review",
+      entityId: revId,
+      before: { status: rev.status },
+      after: { status: nextStatus },
+    }
+  );
+
+  const label = nextStatus === "approved" ? "✅ Recenzie APROBATĂ pe site" : "🗑️ Recenzie RESPINSA";
+  await answerTelegramCallback(env, cq.id, nextStatus === "approved" ? "Recenzie aprobată!" : "Recenzie respinsă.");
+  await editTelegramTextSimple(
+    env,
+    chatId,
+    msgId,
+    `<b>${label}</b>\n<b>Clientă:</b> ${escapeHtml(rev.client_name)} (${rev.rating}/5 ⭐)\n<b>Mesaj:</b> ${escapeHtml(rev.comment)}\n\n<i>Acțiune: ${escapeHtml(actorInfo.staff?.name || "Admin")}</i>`
+  );
 }
 
-function splitBookingStaff(row) {
-  return {
-    id: row.s_id,
-    name: row.s_name,
-    email: row.s_email,
-    role: row.s_role,
-    telegram_user_id: row.s_tg,
-    cal_link: row.s_cal_link,
-    can_self_confirm: row.s_self_confirm,
-  };
+export async function onRequestGet() {
+  return jsonOk({ status: "telegram_webhook_ready" });
 }
 
 export async function onRequestPost(context) {
   const { request, env } = context;
-  if (!env.DB) {
-    return jsonErr("Configurația bazei de date lipsește.", 500, NO_STORE_HEADERS);
+  if (!env?.DB) {
+    return jsonErr("Configurația bazei de date lipsește.", 500);
   }
-  if (!env.TELEGRAM_WEBHOOK_SECRET) {
-    console.error(JSON.stringify({ route: "api/telegram", error: "TELEGRAM_WEBHOOK_SECRET missing" }));
-    return jsonErr("Secretul Telegram nu este configurat.", 500, NO_STORE_HEADERS);
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_WEBHOOK_SECRET) {
+    return jsonErr("Telegram webhook neconfigurat.", 503);
   }
 
   const providedSecret = request.headers.get("X-Telegram-Bot-Api-Secret-Token") || "";
-  const validSecret = await safeEqual(providedSecret, env.TELEGRAM_WEBHOOK_SECRET);
-  if (!validSecret) {
-    return jsonErr("Neautorizat.", 401, NO_STORE_HEADERS);
+  if (!(await safeEqual(providedSecret, String(env.TELEGRAM_WEBHOOK_SECRET)))) {
+    return jsonErr("Secret webhook Telegram invalid.", 401);
   }
 
-  const parsed = await safeJson(request);
-  if (!parsed.ok) return jsonErr("Corp JSON invalid.", 400, NO_STORE_HEADERS);
-
-  const cq = parsed.body?.callback_query;
-  if (!cq) {
-    return jsonOk({ ignored: true }, 200, NO_STORE_HEADERS);
-  }
-
-  const callbackId = cq.id;
-  const fromTgId = String(cq.from?.id || "").trim();
-  const chatId = String(cq.message?.chat?.id || env.TELEGRAM_CHAT_ID || "").trim();
-  const messageId = cq.message?.message_id ? String(cq.message.message_id) : null;
-  const data = String(cq.data || "").trim();
-
-  if (!fromTgId) {
-    await answerTelegramCallback(env, callbackId, "Identitate Telegram lipsă.", true).catch(() => {});
-    return jsonOk({ ok: false }, 200, NO_STORE_HEADERS);
+  const update = await request.json().catch(() => null);
+  if (!update || typeof update !== "object") {
+    return jsonErr("Payload JSON invalid.", 400);
   }
 
   try {
-    const actor = await env.DB.prepare(
-      `SELECT id, name, email, role, telegram_user_id, is_active
-       FROM staff
-       WHERE telegram_user_id = ?1 AND is_active = 1`
-    )
-      .bind(fromTgId)
-      .first();
+    await ensureTelegramRuntimeSchema(env.DB);
+    const settings = await loadSettingsMap(env.DB, { includeSecrets: true });
 
-    if (!actor) {
-      await answerTelegramCallback(
-        env,
-        callbackId,
-        "Nu aveți permisiune sau contul dvs. a fost dezactivat.",
-        true
-      ).catch(() => {});
-      return jsonOk({ denied: true }, 200, NO_STORE_HEADERS);
-    }
+    if (update.callback_query) {
+      const cq = update.callback_query;
+      const fromUser = cq.from;
+      const tid = String(fromUser?.id || "");
+      const userRow = await upsertTelegramUser(env.DB, fromUser);
+      const actorInfo = await resolveTelegramActor(env.DB, settings, tid);
+      const data = String(cq.data || "");
 
-    const bookingMatch = /^bk:(oc|sc|oa|ca):(\d+)$/.exec(data);
-    if (bookingMatch) {
-      const action = bookingMatch[1];
-      const bookingId = Number(bookingMatch[2]);
-
-      const row = await loadBookingWithStaff(env.DB, bookingId);
-      if (!row) {
-        await answerTelegramCallback(env, callbackId, "Programarea nu a fost găsită.", true).catch(
-          () => {}
-        );
-        return jsonOk({ not_found: true }, 200, NO_STORE_HEADERS);
+      if (data.startsWith("rv:")) {
+        await handleReviewCallback({ env, cq, actorInfo });
+      } else if (data.startsWith("adm:") || data.startsWith("bk:")) {
+        const handled = await handleAdminCallback({ env, context, cq, actorInfo, userRow });
+        if (!handled) await answerTelegramCallback(env, cq.id);
+      } else if (data.startsWith("cl:") || data.startsWith("fb:")) {
+        const handled = await handleClientCallback({ env, cq, actorRoleInfo: actorInfo, userRow });
+        if (!handled) await answerTelegramCallback(env, cq.id);
+      } else {
+        await answerTelegramCallback(env, cq.id);
       }
 
-      const bookingStaff = splitBookingStaff(row);
-      if (row.status === "cancelled") {
-        await answerTelegramCallback(env, callbackId, "Programarea este deja anulată.", true).catch(
-          () => {}
+      return jsonOk({ processed: "callback_query" });
+    }
+
+    if (update.message) {
+      const msg = update.message;
+      const fromUser = msg.from;
+      if (!fromUser?.id) return jsonOk({ ignored: "no_from" });
+
+      const tid = String(fromUser.id);
+      const chatId = String(msg.chat?.id || "");
+      const isPrivate = msg.chat?.type === "private";
+      const userRow = await upsertTelegramUser(env.DB, fromUser);
+      const actorInfo = await resolveTelegramActor(env.DB, settings, tid);
+      const rawText = sanitizeText(msg.text || "", 400);
+      const cmd = rawText ? rawText.split(/\s+/)[0].split("@")[0].toLowerCase() : "";
+
+      if (cmd === "/myid") {
+        const roleLabel = actorInfo.isOwner
+          ? `OWNER (${escapeHtml(actorInfo.staff?.name || "Principal")})`
+          : actorInfo.isStaff
+            ? `Specialist (${escapeHtml(actorInfo.staff?.name || "")})`
+            : "Clientă";
+        await sendTelegramMessage(
+          env,
+          chatId,
+          `🆔 <b>Identificare Telegram</b>\n\n<b>User ID (numeric):</b> <code>${escapeHtml(tid)}</code>\n<b>Chat ID:</b> <code>${escapeHtml(chatId)}</code>\n<b>Rol recunoscut:</b> ${roleLabel}\n\n<i>Copiază User ID-ul în panoul /admin → Telegram sau Profil Angajat pentru acces administrativ.</i>`
         );
-        if (chatId && messageId) {
-          await updateTelegramBookingMessage(env, chatId, messageId, row, bookingStaff).catch(
-            () => {}
+        return jsonOk({ processed: "myid" });
+      }
+
+      if (!isPrivate) {
+        if (cmd === "/admin" && (actorInfo.isOwner || actorInfo.isStaff)) {
+          await sendAdminWelcome(env, chatId, actorInfo);
+        }
+        return jsonOk({ processed: "group_message" });
+      }
+
+      if (cmd === "/start" || cmd === "/menu") {
+        await setTgState(env.DB, tid, "", {});
+        const arg = rawText.split(/\s+/)[1]?.toLowerCase() || "";
+        if (arg === "admin" && (actorInfo.isOwner || actorInfo.isStaff)) {
+          await sendAdminWelcome(env, chatId, actorInfo);
+        } else {
+          await sendClientWelcome(env, chatId, userRow, Boolean(actorInfo.isOwner || actorInfo.isStaff));
+        }
+        return jsonOk({ processed: "start" });
+      }
+
+      if (cmd === "/new") {
+        await setTgState(env.DB, tid, "", {});
+        await sendClientNewBookingPrompt(env, chatId);
+        return jsonOk({ processed: "new_booking" });
+      }
+
+      if (cmd === "/admin") {
+        await setTgState(env.DB, tid, "", {});
+        if (actorInfo.isOwner || actorInfo.isStaff) {
+          await sendAdminWelcome(env, chatId, actorInfo);
+        } else {
+          await sendTelegramMessage(
+            env,
+            chatId,
+            `⛔ <b>Acces restricționat</b>\nPanoul administrativ Telegram aparține exclusiv echipei autorizate Kamelia Nail Studio.\n\nID-ul tău numeric: <code>${escapeHtml(tid)}</code>`,
+            { reply_markup: clientMenuKeyboard(false) }
           );
         }
-        return jsonOk({ status: "cancelled" }, 200, NO_STORE_HEADERS);
+        return jsonOk({ processed: "admin" });
       }
 
-      if ((action === "oc" || action === "oa") && actor.role !== "owner") {
-        await answerTelegramCallback(
-          env,
-          callbackId,
-          "Doar proprietarul poate efectua această confirmare.",
-          true
-        ).catch(() => {});
-        return jsonOk({ denied: true }, 200, NO_STORE_HEADERS);
+      if (await handleAdminTextStep({ env, msg, actorInfo, userRow })) {
+        return jsonOk({ processed: "admin_step" });
       }
 
-      if (action === "sc" && actor.id !== row.staff_id) {
-        await answerTelegramCallback(
-          env,
-          callbackId,
-          "Doar meșterul programat poate confirma aici.",
-          true
-        ).catch(() => {});
-        return jsonOk({ denied: true }, 200, NO_STORE_HEADERS);
+      if (await handleClientTextOrContact({ env, msg, actorRoleInfo: actorInfo, userRow })) {
+        return jsonOk({ processed: "client_step" });
       }
 
-      if (action === "ca" && actor.role !== "owner" && actor.id !== row.staff_id) {
-        await answerTelegramCallback(
-          env,
-          callbackId,
-          "Doar meșterul programat sau proprietarul poate anula.",
-          true
-        ).catch(() => {});
-        return jsonOk({ denied: true }, 200, NO_STORE_HEADERS);
-      }
-
-      let callbackNotice = "Actualizat.";
-      if (action === "oc") {
-        await env.DB.prepare(
-          `UPDATE bookings
-           SET staff_confirmed = 1, owner_confirmed = 1, status = 'confirmed'
-           WHERE id = ?1 AND status != 'cancelled'`
-        )
-          .bind(bookingId)
-          .run();
-        callbackNotice = "Programare confirmată!";
-      } else if (action === "sc") {
-        const allowDirect = Number(row.s_self_confirm) === 1;
-        await env.DB.prepare(
-          `UPDATE bookings
-           SET staff_confirmed = 1,
-               owner_confirmed = CASE WHEN ?2 = 1 THEN 1 ELSE owner_confirmed END,
-               status = CASE WHEN ?2 = 1 OR owner_confirmed = 1 THEN 'confirmed' ELSE 'pending' END
-           WHERE id = ?1 AND status != 'cancelled'`
-        )
-          .bind(bookingId, allowDirect ? 1 : 0)
-          .run();
-        callbackNotice = allowDirect ? "Programare confirmată direct!" : "Confirmare meșter salvată.";
-      } else if (action === "oa") {
-        await env.DB.prepare(
-          `UPDATE bookings
-           SET owner_confirmed = 1,
-               status = CASE WHEN staff_confirmed = 1 THEN 'confirmed' ELSE 'pending' END
-           WHERE id = ?1 AND status != 'cancelled'`
-        )
-          .bind(bookingId)
-          .run();
-        callbackNotice = "Confirmare principal salvată.";
-      } else if (action === "ca") {
-        await env.DB.prepare("UPDATE bookings SET status = 'cancelled' WHERE id = ?1")
-          .bind(bookingId)
-          .run();
-        callbackNotice = "Programare anulată.";
-      }
-
-      const freshRow = await loadBookingWithStaff(env.DB, bookingId);
-      const freshStaff = splitBookingStaff(freshRow);
-
-      let claimedEmail = false;
-      if (freshRow.status === "confirmed") {
-        const claimRes = await env.DB.prepare(
-          `UPDATE bookings
-           SET email_sent = 1
-           WHERE id = ?1 AND status = 'confirmed' AND email_sent = 0`
-        )
-          .bind(bookingId)
-          .run();
-        claimedEmail = Number(claimRes.meta?.changes || 0) === 1;
-        if (claimedEmail) {
-          freshRow.email_sent = 1;
-        }
-      }
-
-      await answerTelegramCallback(env, callbackId, callbackNotice, false).catch(() => {});
-
-      if (chatId && messageId) {
-        await updateTelegramBookingMessage(env, chatId, messageId, freshRow, freshStaff).catch(
-          () => {}
-        );
-      }
-
-      if (action === "ca" && typeof context.waitUntil === "function") {
-        context.waitUntil(
-          (async () => {
-            if (freshRow.cal_external_id) {
-              await cancelBookingInCalCom(env, freshRow).catch(() => {});
-            }
-            if (freshRow.client_email && isEmailConfigured(env)) {
-              const cancelMail = await sendBookingCancellationEmail(env, freshRow, freshStaff, freshRow.notes || "");
-              if (cancelMail.ok) {
-                await env.DB.prepare(
-                  "UPDATE bookings SET notification_status = 'cancel_sent', notification_error = '' WHERE id = ?1"
-                )
-                  .bind(bookingId)
-                  .run()
-                  .catch(() => {});
-              }
-            }
-            if (actor.role !== "owner") {
-              await sendOwnerStatusUpdateEmail(
-                env,
-                freshRow,
-                freshStaff,
-                `${actor.name} a anulat programarea în Telegram`
-              ).catch(() => {});
-            }
-          })()
-        );
-      }
-
-      if (action === "sc" && actor.role !== "owner" && typeof context.waitUntil === "function") {
-        context.waitUntil(
-          sendOwnerStatusUpdateEmail(
-            env,
-            freshRow,
-            freshStaff,
-            freshRow.status === "confirmed"
-              ? `${actor.name} a confirmat programarea direct`
-              : `${actor.name} a confirmat ca meșter (așteaptă acordul tău)`,
-            "Acțiune înregistrată din Telegram."
-          ).catch(() => {})
-        );
-      }
-
-      if (freshRow.status === "confirmed" && !freshRow.cal_external_id && typeof context.waitUntil === "function") {
-        context.waitUntil(
-          syncBookingToCalCom(env, freshRow, freshStaff).catch(() => {})
-        );
-      }
-
-      if (claimedEmail && typeof context.waitUntil === "function") {
-        context.waitUntil(
-          (async () => {
-            if (!isEmailConfigured(env)) {
-              await env.DB.prepare("UPDATE bookings SET email_sent = 0 WHERE id = ?1")
-                .bind(bookingId)
-                .run()
-                .catch(() => {});
-              return;
-            }
-            const mailRes = await sendBookingConfirmationEmail(env, freshRow, freshStaff);
-            if (!mailRes.ok) {
-              await env.DB.prepare("UPDATE bookings SET email_sent = 0 WHERE id = ?1")
-                .bind(bookingId)
-                .run();
-              console.error(
-                JSON.stringify({
-                  route: "api/telegram",
-                  action: "EMAIL_SEND_FAIL",
-                  bookingId,
-                  error: mailRes.error,
-                })
-              );
-              if (chatId && messageId) {
-                const retryRow = await loadBookingWithStaff(env.DB, bookingId);
-                await updateTelegramBookingMessage(
-                  env,
-                  chatId,
-                  messageId,
-                  retryRow,
-                  splitBookingStaff(retryRow)
-                ).catch(() => {});
-              }
-            }
-          })()
-        );
-      }
-
-      return jsonOk({ booking_id: bookingId, status: freshRow.status }, 200, NO_STORE_HEADERS);
+      await sendClientWelcome(env, chatId, userRow, Boolean(actorInfo.isOwner || actorInfo.isStaff));
+      return jsonOk({ processed: "fallback_menu" });
     }
 
-    const reviewMatch = /^rv:(ap|rj):(\d+)$/.exec(data);
-    if (reviewMatch) {
-      const nextStatus = reviewMatch[1] === "ap" ? "approved" : "rejected";
-      const reviewId = Number(reviewMatch[2]);
-
-      const review = await env.DB.prepare(
-        "SELECT id, client_name, rating, comment, status FROM reviews WHERE id = ?1"
-      )
-        .bind(reviewId)
-        .first();
-
-      if (!review) {
-        await answerTelegramCallback(env, callbackId, "Recenzia nu a fost găsită.", true).catch(
-          () => {}
-        );
-        return jsonOk({ not_found: true }, 200, NO_STORE_HEADERS);
-      }
-
-      await env.DB.prepare("UPDATE reviews SET status = ?1 WHERE id = ?2")
-        .bind(nextStatus, reviewId)
-        .run();
-
-      const label = nextStatus === "approved" ? "✅ Recenzie aprobată" : "❌ Recenzie respinsă";
-      await answerTelegramCallback(env, callbackId, label, false).catch(() => {});
-
-      if (chatId && messageId) {
-        const stars = "⭐".repeat(Math.max(1, Math.min(5, Number(review.rating || 5))));
-        const summaryHtml = [
-          `<b>${label}</b>`,
-          `<b>Clientă:</b> ${escapeHtml(review.client_name)} (${stars})`,
-          `<b>Moderat de:</b> ${escapeHtml(actor.name)}`,
-          `<i>„${escapeHtml(review.comment)}”</i>`,
-        ].join("\n");
-        await editTelegramTextSimple(env, chatId, messageId, summaryHtml).catch(() => {});
-      }
-
-      return jsonOk({ review_id: reviewId, status: nextStatus }, 200, NO_STORE_HEADERS);
-    }
-
-    await answerTelegramCallback(env, callbackId, "Acțiune necunoscută.", false).catch(() => {});
-    return jsonOk({ ignored: true }, 200, NO_STORE_HEADERS);
+    return jsonOk({ ignored: true });
   } catch (err) {
     console.error(JSON.stringify({ route: "api/telegram", error: err?.message }));
-    return jsonErr("Eroare internă Telegram webhook.", 500, NO_STORE_HEADERS);
+    return jsonOk({ ok: true, handled_error: true });
   }
 }

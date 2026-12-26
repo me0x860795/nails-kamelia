@@ -25,6 +25,7 @@ function doPost(e) {
     var to = String(payload.to || "").trim();
     var subject = String(payload.subject || "Kamelia Nail Studio").trim();
     var htmlBody = String(payload.htmlBody || "");
+    var textBody = String(payload.textBody || "Confirmare programare Kamelia Nail Studio.").trim();
     var senderName = String(payload.senderName || "Kamelia Nail Studio").trim();
     var replyTo = String(payload.replyTo || "").trim();
 
@@ -42,7 +43,7 @@ function doPost(e) {
       opts.replyTo = replyTo;
     }
 
-    GmailApp.sendEmail(to, subject, "Deschide mesajul într-un client HTML.", opts);
+    GmailApp.sendEmail(to, subject, textBody, opts);
 
     return ContentService.createTextOutput(
       JSON.stringify({ ok: true })

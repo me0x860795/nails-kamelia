@@ -1,5 +1,6 @@
 import { logAudit } from "./utils/audit.js";
 import { verifyBookingActionToken } from "./utils/action-token.js";
+import { notifyWaitlistForFreedSlot } from "./utils/automations.js";
 import { ensureBookingInspirationColumns } from "./utils/booking-schema.js";
 import { cancelBookingInCalCom, syncBookingToCalCom } from "./utils/cal-sync.js";
 import { utcIsoToChisinauParts } from "./utils/chisinau.js";
@@ -10,7 +11,7 @@ import {
   sendOwnerStatusUpdateEmail,
 } from "./utils/email.js";
 import { escapeHtml, isSameOriginMutation } from "./utils/http.js";
-import { updateTelegramBookingMessage } from "./utils/telegram.js";
+import { sendTelegramMessage, updateTelegramBookingMessage } from "./utils/telegram.js";
 
 function renderHtmlPage(title, badge, heading, bodyHtml, status = 200) {
   const html = `<!DOCTYPE html>
@@ -258,6 +259,15 @@ export async function onRequestPost({ request, env }) {
         freshBooking.email_sent = 1;
       }
     }
+    if (freshBooking.client_telegram_id && env.TELEGRAM_BOT_TOKEN) {
+      const p = utcIsoToChisinauParts(freshBooking.booking_time);
+      const when = p ? `${p.date} · ${p.time} (Chișinău)` : freshBooking.booking_time;
+      await sendTelegramMessage(
+        env,
+        freshBooking.client_telegram_id,
+        `✅ <b>Programare #${freshBooking.id} confirmată!</b>\nServiciu: ${escapeHtml(freshBooking.service)}\nMeșter: ${escapeHtml(freshStaff.name)}\nData &amp; ora: <b>${escapeHtml(when)}</b>`
+      ).catch(() => {});
+    }
     if (!isOwnerActor) {
       await sendOwnerStatusUpdateEmail(
         env,
@@ -289,6 +299,14 @@ export async function onRequestPost({ request, env }) {
           .run();
       }
     }
+    if (freshBooking.client_telegram_id && env.TELEGRAM_BOT_TOKEN) {
+      await sendTelegramMessage(
+        env,
+        freshBooking.client_telegram_id,
+        `❌ <b>Programare #${freshBooking.id} respinsă / anulată</b>\nServiciu: ${escapeHtml(freshBooking.service)}\nPoți alege o altă oră cu comanda /new.`
+      ).catch(() => {});
+    }
+    await notifyWaitlistForFreedSlot(env, freshBooking).catch(() => {});
     if (!isOwnerActor) {
       await sendOwnerStatusUpdateEmail(
         env,

@@ -35,6 +35,25 @@ const TEXT_SETTING_KEYS = new Set([
   "maintenance_message_en",
   "sender_email",
   "owner_notify_email",
+  "tg_bot_username",
+  "tg_owner_ids",
+  "tg_notify_new_booking",
+  "tg_notify_cancel",
+  "tg_notify_modify",
+  "tg_notify_new_client",
+  "tg_notify_tomorrow",
+  "tg_notify_daily_summary",
+  "tg_notify_monthly_report",
+  "tg_auto_rem_24h",
+  "tg_auto_rem_2h",
+  "tg_auto_feedback",
+  "tg_auto_birthday",
+  "tg_auto_waitlist",
+  "tg_tpl_rem_24h",
+  "tg_tpl_rem_2h",
+  "tg_tpl_feedback",
+  "tg_tpl_birthday",
+  "tg_tpl_promo_prefix",
 ]);
 
 const URL_SETTING_KEYS = new Set(["maps_url", "instagram_url", "tiktok_url"]);
@@ -106,8 +125,9 @@ export async function onRequestPut(context) {
           : "0";
       updates.push({ key, value: normalized });
     } else if (TEXT_SETTING_KEYS.has(key)) {
-      const maxLen = key.startsWith("maintenance_message_") ? 600 : 300;
-      updates.push({ key, value: sanitizeText(rawVal, maxLen) });
+      const maxLen =
+        key.startsWith("maintenance_message_") || key.startsWith("tg_tpl_") ? 800 : 300;
+      updates.push({ key, value: sanitizeText(rawVal, maxLen, { multiline: key.startsWith("tg_tpl_") }) });
     } else if (URL_SETTING_KEYS.has(key)) {
       const check = validateHttpUrlOrEmpty(rawVal);
       if (!check.ok) {

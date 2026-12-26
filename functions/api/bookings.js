@@ -18,8 +18,14 @@ import {
   loadSettingsMap,
   sendBookingCancellationEmail,
   sendBookingConfirmationEmail,
+  sendBookingModifiedEmail,
   sendStaffAndOwnerNewBookingEmails,
 } from "./utils/email.js";
+import {
+  notifyNewClientIfFirstVisit,
+  notifyOwnerBookingChange,
+  notifyWaitlistForFreedSlot,
+} from "./utils/automations.js";
 import { deleteImagesFromGitHub, uploadSingleImageToGitHub } from "./utils/github.js";
 import {
   NO_STORE_HEADERS,
@@ -35,7 +41,11 @@ import {
   validateImageFile,
 } from "./utils/http.js";
 import { computeDayAvailability, isSlotFreeForStaff } from "./utils/scheduling.js";
-import { notifyTelegramBooking, updateTelegramBookingMessage } from "./utils/telegram.js";
+import {
+  notifyTelegramBooking,
+  sendTelegramMessage,
+  updateTelegramBookingMessage,
+} from "./utils/telegram.js";
 
 const VALID_STATUSES = new Set(["pending", "confirmed", "completed", "cancelled", "no_show"]);
 const VALID_PAYMENT_STATUSES = new Set(["unpaid", "paid", "partial"]);
@@ -66,8 +76,9 @@ function serializeBookingRow(row, settings = null) {
 
 async function dispatchBookingNotifications(env, booking, staff, opts = {}) {
   const emailActive = isEmailConfigured(env);
+  const settings = opts.settings || (await loadSettingsMap(env.DB, { includeSecrets: true }).catch(() => ({})));
   const result = {
-    telegram: env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID ? "pending" : "not_configured",
+    telegram: env.TELEGRAM_BOT_TOKEN ? "pending" : "not_configured",
     email: emailActive && booking.client_email ? "pending" : "not_configured",
     staff_email: emailActive ? "pending" : "not_configured",
     calcom: env.CAL_API_KEY ? "pending" : "not_configured",
@@ -77,14 +88,14 @@ async function dispatchBookingNotifications(env, booking, staff, opts = {}) {
     result.telegram = booking.telegram_message_id ? "updated" : result.telegram;
   } else if (result.telegram === "pending") {
     try {
-      const msgId = await notifyTelegramBooking(env, booking, staff);
+      const msgId = await notifyTelegramBooking(env, booking, staff, settings);
       if (msgId) {
         await env.DB.prepare("UPDATE bookings SET telegram_message_id = ?1 WHERE id = ?2")
           .bind(msgId, booking.id)
           .run();
         result.telegram = "sent";
       } else {
-        result.telegram = "failed";
+        result.telegram = "skipped";
       }
     } catch {
       result.telegram = "failed";
@@ -491,9 +502,17 @@ export async function onRequestPost(context) {
     }
 
     const reqOrigin = new URL(request.url).origin;
-    const notifInfo = await dispatchBookingNotifications(env, insertedBooking, chosenStaff, { origin: reqOrigin });
+    const settingsSecretMap = await loadSettingsMap(env.DB, { includeSecrets: true }).catch(() => ({}));
+    const notifInfo = await dispatchBookingNotifications(env, insertedBooking, chosenStaff, {
+      origin: reqOrigin,
+      settings: settingsSecretMap,
+    });
     insertedBooking.notification_status = notifInfo.notification_status;
     insertedBooking.notification_error = notifInfo.notification_error;
+
+    if (!isAdminMode) {
+      await notifyNewClientIfFirstVisit(env, insertedBooking, settingsSecretMap).catch(() => {});
+    }
 
     if (actor) {
       await logAudit(env.DB, actor, {
@@ -732,6 +751,8 @@ async function handleBookingUpdate(context) {
       notification_error: updated.notification_error || "",
     };
 
+    const settingsSecretMap = await loadSettingsMap(env.DB, { includeSecrets: true }).catch(() => ({}));
+
     if (nextStatus === "confirmed" && (!wasConfirmed || rescheduled)) {
       if (rescheduled && existing.cal_external_id) {
         await cancelBookingInCalCom(env, existing).catch(() => {});
@@ -744,11 +765,29 @@ async function handleBookingUpdate(context) {
         updated.cal_external_id = "";
       }
 
-      notifInfo = await dispatchBookingNotifications(env, updated, nextStaffRow, {
-        skipTelegram: Boolean(existing.telegram_message_id),
-      });
+      if (rescheduled && wasConfirmed && updated.client_email && isEmailConfigured(env)) {
+        const modMail = await sendBookingModifiedEmail(env, updated, nextStaffRow);
+        notifInfo = await dispatchBookingNotifications(env, updated, nextStaffRow, {
+          skipTelegram: Boolean(existing.telegram_message_id),
+          settings: settingsSecretMap,
+        });
+        if (modMail?.ok) {
+          notifInfo.notifications.email = "sent";
+          notifInfo.notification_status = "sent";
+        }
+      } else {
+        notifInfo = await dispatchBookingNotifications(env, updated, nextStaffRow, {
+          skipTelegram: Boolean(existing.telegram_message_id),
+          settings: settingsSecretMap,
+        });
+      }
       updated.notification_status = notifInfo.notification_status;
       updated.notification_error = notifInfo.notification_error;
+
+      if (rescheduled) {
+        await notifyOwnerBookingChange(env, "modify", updated, nextStaffRow, auth.staff.name, settingsSecretMap);
+        await notifyWaitlistForFreedSlot(env, existing, settingsSecretMap).catch(() => {});
+      }
     } else if (nextStatus === "cancelled" && !wasCancelled) {
       let calRes = { ok: false, skipped: true };
       if (existing.cal_external_id) {
@@ -783,6 +822,31 @@ async function handleBookingUpdate(context) {
       }
       notifInfo.notifications.email = emailState;
       notifInfo.notifications.calcom = calRes.ok ? "cancelled" : (env.CAL_API_KEY ? "skipped" : "not_configured");
+      await notifyOwnerBookingChange(env, "cancel", updated, nextStaffRow, auth.staff.name, settingsSecretMap);
+      await notifyWaitlistForFreedSlot(env, existing, settingsSecretMap).catch(() => {});
+    } else if (rescheduled) {
+      await notifyOwnerBookingChange(env, "modify", updated, nextStaffRow, auth.staff.name, settingsSecretMap);
+      await notifyWaitlistForFreedSlot(env, existing, settingsSecretMap).catch(() => {});
+    }
+
+    if (
+      updated.client_telegram_id &&
+      env.TELEGRAM_BOT_TOKEN &&
+      (nextStatus !== existing.status || rescheduled)
+    ) {
+      const chParts = utcIsoToChisinauParts(updated.booking_time);
+      const whenLbl = chParts ? `${chParts.date} · ${chParts.time} (Chișinău)` : updated.booking_time;
+      let tgClientMsg = "";
+      if (nextStatus === "cancelled" && !wasCancelled) {
+        tgClientMsg = `❌ <b>Programare #${updated.id} anulată</b>\nServiciu: ${updated.service}\nPentru o nouă rezervare apasă /new.`;
+      } else if (rescheduled) {
+        tgClientMsg = `✏️ <b>Programare #${updated.id} modificată</b>\nServiciu: ${updated.service}\nMeșter: ${nextStaffRow.name}\nNoua dată &amp; oră: <b>${whenLbl}</b>`;
+      } else if (nextStatus === "confirmed" && !wasConfirmed) {
+        tgClientMsg = `✅ <b>Programare #${updated.id} confirmată!</b>\nServiciu: ${updated.service}\nMeșter: ${nextStaffRow.name}\nData &amp; ora: <b>${whenLbl}</b>`;
+      }
+      if (tgClientMsg) {
+        await sendTelegramMessage(env, updated.client_telegram_id, tgClientMsg).catch(() => {});
+      }
     }
 
     if (

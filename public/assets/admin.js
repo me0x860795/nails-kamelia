@@ -213,6 +213,7 @@
     else if (tab === "settings") loadSettings();
     else if (tab === "security") loadSecurityPanel();
     else if (tab === "audit") loadAuditLogs();
+    else if (tab === "telegram") loadTelegramPanel();
   }
 
   document.getElementById("sidebarQuickBookingBtn")?.addEventListener("click", function () {
@@ -1231,9 +1232,14 @@
         } else if (n.email === "failed") {
           msg += " ⚠️ Eroare la trimitere email.";
         }
-        if (n.calcom === "synced") msg += " Cal.com ✓.";
+        if (n.calcom === "synced") {
+          msg += " Cal.com ✓.";
+        } else if (n.calcom === "failed") {
+          var calErr = (res.booking && res.booking.cal_sync_error) ? res.booking.cal_sync_error : "verifică orarul în Cal.com";
+          msg += " ⚠️ Cal.com nu s-a sincronizat: " + calErr + ".";
+        }
       }
-      showToast(msg, n.email === "failed");
+      showToast(msg, n.email === "failed" || n.calcom === "failed");
       document.getElementById("modalBookingEdit").classList.add("hidden");
       loadBookings();
       loadDashboard();
@@ -2621,6 +2627,245 @@
   }
   document.getElementById("auditEntityFilter")?.addEventListener("change", loadAuditLogs);
   document.getElementById("auditRefreshBtn")?.addEventListener("click", loadAuditLogs);
+
+  // ======================== 13. TELEGRAM & AUTOMATIZĂRI ========================
+  var TG_BOOL_IDS = [
+    "tg_notify_new_booking",
+    "tg_notify_cancel",
+    "tg_notify_modify",
+    "tg_notify_new_client",
+    "tg_notify_tomorrow",
+    "tg_notify_daily_summary",
+    "tg_notify_monthly_report",
+    "tg_auto_rem_24h",
+    "tg_auto_rem_2h",
+    "tg_auto_feedback",
+    "tg_auto_birthday",
+    "tg_auto_waitlist",
+  ];
+  var TG_TPL_IDS = [
+    "tg_tpl_rem_24h",
+    "tg_tpl_rem_2h",
+    "tg_tpl_feedback",
+    "tg_tpl_birthday",
+    "tg_tpl_promo_prefix",
+  ];
+
+  document.getElementById("bkIntTgBadge")?.addEventListener("click", function () {
+    switchTab("telegram");
+  });
+
+  document.querySelectorAll("[data-jump-tab]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var target = btn.getAttribute("data-jump-tab");
+      if (target) switchTab(target);
+    });
+  });
+
+  async function loadTelegramPanel() {
+    var detailsEl = document.getElementById("tgWebhookDetails");
+    var pillsEl = document.getElementById("tgStatusPills");
+    try {
+      var res = await U.apiFetch("/api/telegram-admin");
+      var st = res.status || {};
+      var cfg = res.config || {};
+      var uStats = res.users_stats || {};
+      state.tgDefaults = res.templates_defaults || {};
+
+      if (pillsEl) {
+        var botOk = st.bot_configured && st.bot_info;
+        var whUrl = st.webhook_info?.url || "";
+        pillsEl.innerHTML = [
+          pillHtml("Token Bot: " + (st.bot_configured ? "Configurat" : "Lipsește Secret"), st.bot_configured ? "ok" : "warn"),
+          pillHtml("Webhook Secret: " + (st.webhook_secret_configured ? "Configurat" : "Lipsește Secret"), st.webhook_secret_configured ? "ok" : "warn"),
+          pillHtml("Bot: " + (botOk ? "@" + st.bot_info.username : (st.live_error || "Neconectat")), botOk ? "ok" : "warn"),
+          pillHtml("Webhook: " + (whUrl ? "Activ" : "Inactiv"), whUrl ? "ok" : "neutral"),
+          pillHtml("Utilizatori TG: " + Number(uStats.total || 0) + " (" + Number(uStats.promo_opt_in || 0) + " abonați)", "neutral"),
+          pillHtml("Ținte OWNER: " + ((st.owner_targets || []).length || 0), (st.owner_targets || []).length ? "ok" : "warn"),
+        ].join("");
+      }
+
+      if (detailsEl) {
+        var wi = st.webhook_info || {};
+        if (!st.bot_configured) {
+          detailsEl.innerHTML =
+            '<strong class="text-[#282824]">Pași rapizi pentru activare:</strong> Adaugă secretele criptate <code>TELEGRAM_BOT_TOKEN</code> (de la @BotFather) și <code>TELEGRAM_WEBHOOK_SECRET</code> în Cloudflare Pages → Settings → Variables and Secrets, apoi apasă <strong>🔗 Activează Webhook Automat</strong>.';
+        } else {
+          detailsEl.innerHTML =
+            '<div><strong>URL Webhook:</strong> <code>' + U.escapeHtml(wi.url || "Neactivat încă — apasă butonul Activează Webhook Automat") + "</code></div>" +
+            '<div class="mt-1"><strong>Update-uri în așteptare:</strong> ' + Number(wi.pending_update_count || 0) +
+            (wi.last_error_message ? ' · <span class="text-rose-700 font-semibold">Ultima eroare: ' + U.escapeHtml(wi.last_error_message) + "</span>" : "") +
+            "</div>";
+        }
+      }
+
+      var buEl = document.getElementById("tg_bot_username");
+      var oidEl = document.getElementById("tg_owner_ids");
+      if (buEl) buEl.value = cfg.tg_bot_username || "";
+      if (oidEl) oidEl.value = cfg.tg_owner_ids || "";
+
+      TG_BOOL_IDS.forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.checked = String(cfg[id]) === "1";
+      });
+      TG_TPL_IDS.forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.value = cfg[id] || "";
+      });
+
+      var stBox = document.getElementById("tgStaffTgSummary");
+      if (stBox) {
+        var staffList = res.staff || [];
+        stBox.innerHTML = staffList.length
+          ? staffList.map(function (m) {
+              var hasId = /^\d{5,20}$/.test(String(m.telegram_user_id || ""));
+              return (
+                '<span class="px-3 py-1.5 rounded-full border text-[11px] font-semibold ' +
+                (hasId ? "bg-[#ECF2EF] text-[#244B3B] border-[#244B3B]/25" : "bg-amber-50 text-amber-800 border-amber-200") + '">' +
+                (m.role === "owner" ? "👑 " : "👩‍🎨 ") +
+                U.escapeHtml(m.name) + " · " +
+                (hasId ? "ID " + U.escapeHtml(m.telegram_user_id) : "Fără ID Telegram") +
+                (m.role !== "owner" ? (Number(m.can_self_confirm) === 1 ? " · Autonom" : " · Acord Principal") : "") +
+                "</span>"
+              );
+            }).join("")
+          : '<span class="text-[#5A5952]">Niciun specialist activ.</span>';
+      }
+
+      var wlBox = document.getElementById("tgWaitlistBox");
+      if (wlBox) {
+        var wl = res.waitlist || [];
+        wlBox.innerHTML = wl.length
+          ? wl.map(function (w) {
+              return (
+                '<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]/70">' +
+                '  <div class="min-w-0">' +
+                '    <div class="font-bold text-[#282824]">' + U.escapeHtml(w.client_name) + " · " + U.escapeHtml(w.client_phone) + "</div>" +
+                '    <div class="text-[11px] text-[#5A5952]">' + U.escapeHtml(w.service_name || "Orice serviciu") + " · Data dorită: " + U.escapeHtml(w.desired_date || "Oricând") +
+                (w.notified_at ? " · <em>Notificat</em>" : "") + "</div>" +
+                "  </div>" +
+                '  <button type="button" data-del-wl="' + w.id + '" class="shrink-0 px-2.5 py-1 rounded-full border border-rose-200 text-rose-700 text-[11px] font-semibold">Șterge</button>' +
+                "</div>"
+              );
+            }).join("")
+          : '<p class="text-[#5A5952]">Lista de așteptare este goală.</p>';
+
+        wlBox.querySelectorAll("[data-del-wl]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var id = Number(btn.getAttribute("data-del-wl"));
+            if (id) postTelegramAction("delete_waitlist", { id: id });
+          });
+        });
+      }
+
+      var dlBox = document.getElementById("tgDispatchLogsBox");
+      if (dlBox) {
+        var logs = res.dispatch_logs || [];
+        dlBox.innerHTML = logs.length
+          ? logs.map(function (l) {
+              return (
+                '<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]/70">' +
+                '  <span class="font-semibold text-[#244B3B]">' + U.escapeHtml(l.dispatch_type) + " · <code>" + U.escapeHtml(l.dispatch_key) + "</code></span>" +
+                '  <span class="text-[11px] text-[#5A5952] tabular-nums">' + U.escapeHtml(formatUtcToChisinau(l.created_at)) + "</span>" +
+                "</div>"
+              );
+            }).join("")
+          : '<p class="text-[#5A5952]">Nicio notificare automată executată încă.</p>';
+      }
+    } catch (err) {
+      if (detailsEl) {
+        detailsEl.innerHTML = '<span class="text-rose-700">' + U.escapeHtml(err.message || "Eroare la încărcare Telegram.") + "</span>";
+      }
+    }
+  }
+
+  function pillHtml(label, tone) {
+    var cls =
+      tone === "ok"
+        ? "bg-[#ECF2EF] text-[#244B3B] border-[#244B3B]/30"
+        : tone === "warn"
+          ? "bg-amber-50 text-amber-800 border-amber-200"
+          : "bg-[#FCFBF8] text-[#5A5952] border-[#E8E0D4]";
+    return '<span class="px-3 py-1 rounded-full border font-semibold text-[11px] ' + cls + '">' + U.escapeHtml(label) + "</span>";
+  }
+
+  async function postTelegramAction(action, payload) {
+    var outEl = document.getElementById("tgCronLastResult");
+    try {
+      var res = await U.apiFetch("/api/telegram-admin", {
+        method: "POST",
+        body: Object.assign({ action: action }, payload || {}),
+      });
+      if (action === "set_webhook") showToast("Webhook activat pe " + (res.webhook_url || "") + "!", "success");
+      else if (action === "delete_webhook") showToast("Webhook deconectat.", "success");
+      else if (action === "test_connection") showToast("Test reușit! Mesaj trimis către @" + (res.bot?.username || "bot") + " (" + res.sent_count + " destinatari).", "success");
+      else if (action === "save_config") showToast("Configurarea Telegram a fost salvată.", "success");
+      else if (action === "broadcast_promo") showToast("Promoția a fost trimisă la " + res.sent + "/" + res.total_subscribers + " abonate!", "success");
+      else if (action === "delete_waitlist") showToast("Înregistrare ștearsă din lista de așteptare.", "success");
+      else if (action === "run_cron") {
+        showToast("Verificările automate au fost executate.", "success");
+        if (outEl) {
+          outEl.classList.remove("hidden");
+          outEl.innerHTML =
+            "<strong>Rezultat rulare (" + U.escapeHtml(res.chisinau_now || "") + "):</strong> " +
+            "<code>" + U.escapeHtml(JSON.stringify(res.summary || {})) + "</code>";
+        }
+      }
+      await loadTelegramPanel();
+      await loadCalendarIntegrations(false);
+    } catch (err) {
+      showToast(err.message || "Eroare operațiune Telegram.", "error");
+    }
+  }
+
+  document.getElementById("tgRefreshBtn")?.addEventListener("click", loadTelegramPanel);
+  document.getElementById("tgSetWebhookBtn")?.addEventListener("click", function () {
+    postTelegramAction("set_webhook");
+  });
+  document.getElementById("tgDelWebhookBtn")?.addEventListener("click", function () {
+    if (window.confirm("Sigur deconectezi webhook-ul Telegram?")) postTelegramAction("delete_webhook");
+  });
+  document.getElementById("tgTestConnBtn")?.addEventListener("click", function () {
+    postTelegramAction("test_connection");
+  });
+  document.getElementById("tgRunCronAllBtn")?.addEventListener("click", function () {
+    postTelegramAction("run_cron", { force_section: "" });
+  });
+  document.getElementById("tgRunTomorrowBtn")?.addEventListener("click", function () {
+    postTelegramAction("run_cron", { force_section: "tomorrow" });
+  });
+  document.getElementById("tgRunDailyBtn")?.addEventListener("click", function () {
+    postTelegramAction("run_cron", { force_section: "daily" });
+  });
+  document.getElementById("tgRunMonthlyBtn")?.addEventListener("click", function () {
+    postTelegramAction("run_cron", { force_section: "monthly" });
+  });
+  document.getElementById("tgBroadcastPromoBtn")?.addEventListener("click", function () {
+    if (!window.confirm("Trimiți promoția activă tuturor clientelor abonate pe Telegram?")) return;
+    postTelegramAction("broadcast_promo");
+  });
+  document.getElementById("tgResetTplBtn")?.addEventListener("click", function () {
+    var defs = state.tgDefaults || {};
+    TG_TPL_IDS.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && defs[id]) el.value = defs[id];
+    });
+    showToast("Șabloanele au fost completate în formular — apasă Salvează pentru aplicare.", "success");
+  });
+  document.getElementById("tgConfigForm")?.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var payload = {
+      tg_bot_username: document.getElementById("tg_bot_username")?.value.trim() || "",
+      tg_owner_ids: document.getElementById("tg_owner_ids")?.value.trim() || "",
+    };
+    TG_BOOL_IDS.forEach(function (id) {
+      payload[id] = document.getElementById(id)?.checked ? "1" : "0";
+    });
+    TG_TPL_IDS.forEach(function (id) {
+      payload[id] = document.getElementById(id)?.value || "";
+    });
+    postTelegramAction("save_config", payload);
+  });
 
   initAdmin();
 })();
