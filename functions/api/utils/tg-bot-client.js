@@ -363,7 +363,13 @@ async function finalizeTelegramBooking(env, tgUserId, userRow, wiz) {
   if (isEmailConfigured(env)) {
     try {
       const urls = await createBookingActionUrls(env, "https://nails.kamelia.md", inserted.id, chosenStaff.id);
-      await sendStaffAndOwnerNewBookingEmails(env, inserted, chosenStaff, urls).catch(() => {});
+      const staffMailRes = await sendStaffAndOwnerNewBookingEmails(env, inserted, chosenStaff, urls);
+      if (Number(staffMailRes?.sent || 0) > 0) {
+        await db.prepare("UPDATE bookings SET notification_status = 'sent', notification_error = '' WHERE id = ?1")
+          .bind(inserted.id)
+          .run()
+          .catch(() => {});
+      }
     } catch {
       // Never block Telegram booking confirmation on email failure
     }

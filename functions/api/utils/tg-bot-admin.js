@@ -771,6 +771,11 @@ export async function handleAdminCallback({ env, context, cq, actorInfo, userRow
         const cm = await sendBookingCancellationEmail(env, freshRow, freshStaff, freshRow.notes || "");
         if (cm.ok) {
           await db.prepare("UPDATE bookings SET notification_status = 'cancel_sent', notification_error = '' WHERE id = ?1").bind(bookingId).run().catch(() => {});
+        } else {
+          await db.prepare("UPDATE bookings SET notification_status = ?1, notification_error = ?2 WHERE id = ?3")
+            .bind(cm.notConfigured ? "not_configured" : "failed", String(cm.error || "").slice(0, 240), bookingId)
+            .run()
+            .catch(() => {});
         }
       }
       if (freshRow.client_telegram_id) {
@@ -810,8 +815,16 @@ export async function handleAdminCallback({ env, context, cq, actorInfo, userRow
         }
         if (isEmailConfigured(env) && freshRow.client_email) {
           const mRes = await sendBookingConfirmationEmail(env, freshRow, freshStaff);
-          if (!mRes.ok) {
-            await db.prepare("UPDATE bookings SET email_sent = 0 WHERE id = ?1").bind(bookingId).run().catch(() => {});
+          if (mRes.ok) {
+            await db.prepare("UPDATE bookings SET notification_status = 'sent', notification_error = '' WHERE id = ?1")
+              .bind(bookingId)
+              .run()
+              .catch(() => {});
+          } else {
+            await db.prepare("UPDATE bookings SET email_sent = 0, notification_status = ?1, notification_error = ?2 WHERE id = ?3")
+              .bind(mRes.notConfigured ? "not_configured" : "failed", String(mRes.error || "").slice(0, 240), bookingId)
+              .run()
+              .catch(() => {});
           }
         }
       }

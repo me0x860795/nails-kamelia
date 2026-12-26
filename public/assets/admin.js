@@ -1160,7 +1160,7 @@
       }
     }
 
-    var emailLbl = bk.notification_status === "sent"
+    var emailLbl = (bk.notification_status === "sent" || Number(bk.email_sent) === 1)
       ? "✉️ Email confirmare trimis clientei / echipei"
       : bk.notification_status === "cancel_sent"
         ? "✉️ Email anulare trimis clientei"
