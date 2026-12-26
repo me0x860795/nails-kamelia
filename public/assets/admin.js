@@ -3339,14 +3339,14 @@
       var bs = res.by_staff || [];
       document.getElementById("finByStaffBox").innerHTML = bs.length
         ? bs.map(function (r) {
-            return '<div class="flex justify-between py-2 border-b border-[#E8E0D4]/60 last:border-0"><span>' + U.escapeHtml(r.staff_name) + ' <span class="text-[11px] text-[#5A5952]">(' + r.count + ")</span></span><strong class="tabular-nums text-[#244B3B]">" + r.total_mdl + " MDL</strong></div>";
+            return '<div class="flex justify-between py-2 border-b border-[#E8E0D4]/60 last:border-0"><span>' + U.escapeHtml(r.staff_name) + ' <span class="text-[11px] text-[#5A5952]">(' + r.count + ')</span></span><strong class="tabular-nums text-[#244B3B]">' + r.total_mdl + " MDL</strong></div>";
           }).join("")
         : '<p class="text-[#5A5952] text-[12px]">Nicio încasare înregistrată.</p>';
 
       var bsv = res.by_service || [];
       document.getElementById("finByServiceBox").innerHTML = bsv.length
         ? bsv.map(function (r) {
-            return '<div class="flex justify-between gap-2 py-2 border-b border-[#E8E0D4]/60 last:border-0"><span class="truncate">' + U.escapeHtml(r.service) + ' <span class="text-[11px] text-[#5A5952]">(' + r.count + ")</span></span><strong class="shrink-0 tabular-nums text-[#244B3B]">" + r.total_mdl + " MDL</strong></div>";
+            return '<div class="flex justify-between gap-2 py-2 border-b border-[#E8E0D4]/60 last:border-0"><span class="truncate">' + U.escapeHtml(r.service) + ' <span class="text-[11px] text-[#5A5952]">(' + r.count + ')</span></span><strong class="shrink-0 tabular-nums text-[#244B3B]">' + r.total_mdl + " MDL</strong></div>";
           }).join("")
         : '<p class="text-[#5A5952] text-[12px]">Nicio încasare înregistrată.</p>';
 
