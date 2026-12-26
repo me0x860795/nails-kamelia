@@ -3533,75 +3533,71 @@
   document.getElementById("statsApplyBtn")?.addEventListener("click", loadStatsPanel);
 
   // ======================== 12. AUDIT LOG UMANIZAT ========================
-  var AUDIT_ACTION_LABELS = {
-    "booking.create": "Programare nouă creată",
+  var AUDIT_NORM_LABELS = {
+    auth_login: "Autentificare OWNER reușită",
+    security_login: "Autentificare OWNER reușită",
+    security_logout: "Deconectare OWNER",
+    security_totp_enable: "Activare autentificare 2FA",
+    security_2fa_enabled: "Autentificare 2FA activată",
+    security_2fa_disabled: "Autentificare 2FA dezactivată",
+    security_password_update: "Parolă OWNER actualizată",
+    security_revoke_sessions: "Sesiuni anterioare revocate",
     booking_create: "Programare nouă creată",
-    "booking.update": "Programare modificată",
     booking_update: "Programare modificată",
-    "booking.confirm": "Programare confirmată",
     booking_confirm: "Programare confirmată",
-    "booking.status.pending": "Programare pusă în așteptare",
-    "booking.status.confirmed": "Programare confirmată",
-    "booking.status.completed": "Programare marcată ca finalizată",
-    "booking.status.cancelled": "Programare anulată",
-    "booking.status.no_show": "Programare marcată ca neprezentare",
-    "booking.cancel": "Programare anulată",
     booking_cancel: "Programare anulată",
-    booking_email_confirm: "Email confirmare trimis",
-    booking_email_cancel: "Email anulare trimis",
-    "telegram.booking_oc": "Confirmare OWNER prin Telegram",
-    "telegram.booking_sc": "Confirmare specialist prin Telegram",
-    "telegram.booking_ca": "Anulare programare din Telegram",
-    "telegram.booking_confirm": "Programare confirmată din Telegram",
-    "telegram.booking_cancel": "Programare anulată din Telegram",
-    "telegram.booking_reject": "Programare respinsă din Telegram",
-    "telegram.booking_reschedule": "Programare reprogramată din Telegram",
-    "telegram.client_booking_create": "Programare creată prin Bot Telegram",
-    "telegram.promo_broadcast": "Promoție trimisă abonaților Telegram",
-    "telegram.resend_log": "Mesaj Telegram retrimis",
-    "telegram.cron_run": "Verificări automate Telegram executate",
-    "telegram.config_update": "Configurare Telegram actualizată",
-    "telegram.set_webhook": "Webhook Telegram activat",
-    "telegram.delete_webhook": "Webhook Telegram deconectat",
-    "telegram.test_connection": "Mesaj test Telegram trimis",
-    "telegram.waitlist_delete": "Cerere listă așteptare ștearsă",
-    "payment.create": "Încasare înregistrată",
-    "payment.refund": "Restituire plată înregistrată",
-    "payment.void": "Chitanță / încasare anulată",
-    "client.update_notes": "Note interne clientă actualizate",
-    "staff.create": "Specialist adăugat",
+    booking_status_pending: "Programare pusă în așteptare",
+    booking_status_confirmed: "Programare confirmată",
+    booking_status_completed: "Programare marcată ca finalizată",
+    booking_status_cancelled: "Programare anulată",
+    booking_status_no_show: "Programare marcată ca neprezentare",
+    booking_email_confirm: "Email confirmare trimis clientei",
+    booking_email_cancel: "Email anulare trimis clientei",
+    telegram_booking_oc: "Confirmare OWNER prin Telegram",
+    telegram_booking_sc: "Confirmare specialist prin Telegram",
+    telegram_booking_ca: "Anulare programare din Telegram",
+    telegram_booking_confirm: "Programare confirmată din Telegram",
+    telegram_booking_cancel: "Programare anulată din Telegram",
+    telegram_booking_reject: "Programare respinsă din Telegram",
+    telegram_booking_reschedule: "Programare reprogramată din Telegram",
+    telegram_client_booking_create: "Programare creată prin Bot Telegram",
+    telegram_promo_broadcast: "Promoție trimisă abonaților Telegram",
+    telegram_resend_log: "Mesaj Telegram retrimis",
+    telegram_cron_run: "Verificări automate Telegram executate",
+    telegram_config_update: "Configurare Telegram actualizată",
+    telegram_set_webhook: "Webhook Telegram activat",
+    telegram_delete_webhook: "Webhook Telegram deconectat",
+    telegram_test_connection: "Mesaj test Telegram trimis",
+    telegram_waitlist_delete: "Cerere listă așteptare ștearsă",
+    payment_create: "Încasare înregistrată",
+    payment_refund: "Restituire plată înregistrată",
+    payment_void: "Chitanță / încasare anulată",
+    client_update_notes: "Note interne clientă actualizate",
     staff_create: "Specialist adăugat",
-    "staff.update": "Profil specialist modificat",
     staff_update: "Profil specialist modificat",
-    "staff.delete": "Specialist dezactivat",
     staff_delete: "Specialist dezactivat",
-    "staff.photo_upload": "Fotografie specialist actualizată",
-    "service.create": "Serviciu creat",
+    staff_photo_upload: "Fotografie specialist actualizată",
     service_create: "Serviciu creat",
-    "service.update": "Serviciu actualizat",
     service_update: "Serviciu actualizat",
-    "service.delete": "Serviciu șters",
     service_delete: "Serviciu șters",
-    "settings.update": "Setări salon salvate",
     settings_update: "Setări salon salvate",
-    "work.create": "Lucrare adăugată în galerie",
     work_create: "Lucrare adăugată în galerie",
-    "work.update": "Lucrare galerie modificată",
     work_update: "Lucrare galerie modificată",
-    "work.delete": "Lucrare galerie ștearsă",
     work_delete: "Lucrare galerie ștearsă",
-    "review.moderate": "Recenzie moderată",
     review_moderate: "Recenzie moderată",
-    "promotion.create": "Promoție creată",
+    review_status_approved: "Recenzie aprobată",
+    review_status_rejected: "Recenzie respinsă",
+    review_status_pending: "Recenzie pusă în așteptare",
     promotion_create: "Promoție creată",
-    "promotion.update": "Promoție modificată",
     promotion_update: "Promoție modificată",
-    "promotion.delete": "Promoție ștearsă",
     promotion_delete: "Promoție ștearsă",
-    "security.login": "Autentificare OWNER",
-    "security.logout": "Deconectare OWNER",
-    "security.totp_enable": "Activare 2FA Authenticator",
+    translation_update: "Traduceri actualizate",
   };
+
+  function resolveAuditLabel(action) {
+    var norm = String(action || "").trim().toLowerCase().replace(/[\s.]+/g, "_");
+    return AUDIT_NORM_LABELS[norm] || String(action || "").replace(/[._]/g, " ");
+  }
 
   function maskSensitiveValue(val) {
     var s = String(val || "");
@@ -3645,7 +3641,7 @@
   function openAuditDetailModal(logId) {
     var l = state.auditLogs.find(function (x) { return Number(x.id) === Number(logId); });
     if (!l) return;
-    var title = AUDIT_ACTION_LABELS[l.action] || String(l.action || "").replace(/[._]/g, " ");
+    var title = resolveAuditLabel(l.action);
     document.getElementById("auditDetTitle").textContent = title + (l.entity_id ? " (#" + l.entity_id + ")" : "");
     var srcLabel = l.resolved_source === "telegram" ? "Telegram" : (l.resolved_source === "web" ? "Site Public" : "Admin");
     document.getElementById("auditDetMeta").textContent = formatUtcToChisinau(l.created_at) + " · " + maskSensitiveValue(l.actor_email || "sistem") + " · Sursă: " + srcLabel;
@@ -3718,7 +3714,7 @@
       var listEl = document.getElementById("auditLogList");
       listEl.innerHTML = state.auditLogs.length
         ? state.auditLogs.map(function (l) {
-            var title = AUDIT_ACTION_LABELS[l.action] || String(l.action || "").replace(/[._]/g, " ");
+            var title = resolveAuditLabel(l.action);
             var summary = humanizeAuditSummary(l);
             var srcLbl = l.resolved_source === "telegram" ? "Telegram" : (l.resolved_source === "web" ? "Site" : "Admin");
             var srcCls = l.resolved_source === "telegram"
