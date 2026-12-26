@@ -192,6 +192,24 @@
     }
   });
 
+  // Theme (Light / Dark Mode with instant localStorage persistence)
+  function syncThemeToggleButtons() {
+    var isDark = document.documentElement.classList.contains("adm-dark");
+    document.querySelectorAll(".admin-theme-toggle").forEach(function (btn) {
+      btn.textContent = isDark ? "☀️ Light" : "🌙 Dark";
+      btn.setAttribute("aria-pressed", isDark ? "true" : "false");
+    });
+  }
+  function toggleAdminTheme() {
+    var isDark = document.documentElement.classList.toggle("adm-dark");
+    try { localStorage.setItem("kamelia_admin_theme", isDark ? "dark" : "light"); } catch (_) {}
+    syncThemeToggleButtons();
+  }
+  document.querySelectorAll(".admin-theme-toggle").forEach(function (btn) {
+    btn.addEventListener("click", toggleAdminTheme);
+  });
+  syncThemeToggleButtons();
+
   // Mobile sidebar toggle
   document.getElementById("mobileSidebarBtn")?.addEventListener("click", function () {
     var sb = document.getElementById("adminSidebar");
@@ -205,7 +223,7 @@
       var on = btn.getAttribute("data-tab") === tab;
       btn.className =
         "admin-nav w-full text-left px-3.5 py-2 rounded-xl text-[13px] font-semibold flex items-center justify-between transition " +
-        (on ? "bg-[#244B3B] text-white shadow-sm" : "text-[#282824] hover:bg-[#FCFBF8]");
+        (on ? "is-active bg-[#244B3B] text-white shadow-sm" : "text-[#282824] hover:bg-[#FCFBF8]");
     });
     document.querySelectorAll(".tab-panel").forEach(function (sec) {
       sec.classList.toggle("hidden", sec.id !== "panel-" + tab);
@@ -616,16 +634,16 @@
       var cx = Math.round(x + bw / 2);
       return (
         "<g>" +
-        '  <rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + barH + '" rx="6" fill="#244B3B"></rect>' +
-        '  <text x="' + cx + '" y="' + (y - 5) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#282824">' + U.escapeHtml(String(Math.round(val))) + "</text>" +
-        '  <text x="' + cx + '" y="138" text-anchor="middle" font-size="10" fill="#5A5952">' + U.escapeHtml(lbl) + "</text>" +
+        '  <rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + barH + '" rx="6" class="adm-svg-bar"></rect>' +
+        '  <text x="' + cx + '" y="' + (y - 5) + '" text-anchor="middle" font-size="10" font-weight="700" class="adm-svg-val">' + U.escapeHtml(String(Math.round(val))) + "</text>" +
+        '  <text x="' + cx + '" y="138" text-anchor="middle" font-size="10" class="adm-svg-lbl">' + U.escapeHtml(lbl) + "</text>" +
         "</g>"
       );
     }).join("");
 
     return (
       '<div class="overflow-x-auto"><svg viewBox="0 0 ' + w + " " + h + '" class="w-full min-w-[380px] h-40">' +
-      '  <line x1="12" y1="118" x2="' + (w - 12) + '" y2="118" stroke="#E8E0D4" stroke-width="1" />' +
+      '  <line x1="12" y1="118" x2="' + (w - 12) + '" y2="118" class="adm-svg-axis" stroke-width="1" />' +
       bars +
       "</svg></div>"
     );
@@ -655,6 +673,238 @@
     });
   });
 
+  function ensureBookingCachedForModal(bk) {
+    if (!bk) return;
+    if (!state.bookings.some(function (x) { return Number(x.id) === Number(bk.id); })) {
+      state.bookings.push(bk);
+    }
+  }
+
+  function renderDashPriorityApprovals(pendingBookings, pendingReviews, upcomingActive) {
+    var container = document.getElementById("dashPriorityApprovals");
+    if (!container) return;
+
+    var pBks = Array.isArray(pendingBookings) ? pendingBookings : [];
+    var pRevs = Array.isArray(pendingReviews) ? pendingReviews : [];
+    var actList = Array.isArray(upcomingActive) ? upcomingActive.slice(0, 4) : [];
+    var totalUrgent = pBks.length + pRevs.length;
+
+    pBks.forEach(ensureBookingCachedForModal);
+    actList.forEach(ensureBookingCachedForModal);
+
+    var headerHtml =
+      '<div class="flex flex-wrap items-center justify-between gap-3">' +
+      '  <div class="flex flex-wrap items-center gap-2.5">' +
+      '    <span class="w-9 h-9 rounded-2xl flex items-center justify-center text-base ' + (totalUrgent > 0 ? "bg-amber-100 text-amber-800" : "bg-[#ECF2EF] text-[#244B3B]") + '">' + (totalUrgent > 0 ? "⚡" : "✓") + "</span>" +
+      '    <div>' +
+      '      <h3 class="font-editorial text-[22px] sm:text-[24px] font-bold text-[#282824] leading-tight">Aprobări Prioritare &amp; Acțiuni Imediate</h3>' +
+      '      <p class="text-[11.5px] text-[#5A5952]">Confirmă, respinge, reprogramează, încasează sau aprobă recenzii direct de aici cu 1 click.</p>' +
+      "    </div>" +
+      "  </div>" +
+      '  <div class="flex flex-wrap items-center gap-2">' +
+      '    <span class="px-3 py-1 rounded-full text-[11px] font-bold tabular-nums ' + (pBks.length > 0 ? "bg-amber-100 text-amber-800 border border-amber-300" : "bg-[#ECF2EF] text-[#244B3B] border border-[#244B3B]/25") + '">⏳ ' + pBks.length + " programări în așteptare</span>" +
+      '    <span class="px-3 py-1 rounded-full text-[11px] font-bold tabular-nums ' + (pRevs.length > 0 ? "bg-amber-100 text-amber-800 border border-amber-300" : "bg-[#ECF2EF] text-[#244B3B] border border-[#244B3B]/25") + '">⭐ ' + pRevs.length + " recenzii de aprobat</span>" +
+      '    <button type="button" id="dashPriNewBkBtn" class="px-3.5 py-1.5 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[11px] font-semibold transition">+ Programare</button>' +
+      '    <button type="button" id="dashPriCalBtn" class="px-3.5 py-1.5 rounded-full border border-[#E8E0D4] hover:border-[#244B3B] bg-white text-[11px] font-semibold transition">Calendar</button>' +
+      "  </div>" +
+      "</div>";
+
+    var pendingBkHtml = pBks.length
+      ? '<div class="space-y-2.5">' +
+        '  <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Programări care necesită aprobare imediată</div>' +
+        '  <div class="grid md:grid-cols-2 gap-3">' +
+        pBks.map(function (b) {
+          var safeImg = b.inspiration_image_url ? U.sanitizeUrl(b.inspiration_image_url, "") : "";
+          var effPrice = Number(b.effective_price_mdl || b.price_mdl || 0);
+          var waUrl = formatWhatsappUrl(b.client_phone, b.client_name);
+          var telUrl = b.client_phone ? "tel:" + String(b.client_phone).replace(/\s+/g, "") : "#";
+          return (
+            '<div class="rounded-2xl bg-[#FCFBF8] border border-amber-300 p-4 space-y-3 shadow-sm">' +
+            '  <div class="flex items-start justify-between gap-2">' +
+            '    <div class="min-w-0 space-y-0.5">' +
+            '      <div class="flex flex-wrap items-center gap-1.5">' +
+            '        <span class="font-bold text-[14px] text-[#282824]">#' + b.id + " · " + U.escapeHtml(b.client_name) + "</span>" +
+            '        <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold uppercase">În așteptare</span>' +
+            '        <span class="px-2 py-0.5 rounded-full bg-white border border-[#E8E0D4] text-[10px] font-semibold">' + U.escapeHtml(b.source_label || "Site") + "</span>" +
+            "      </div>" +
+            '      <div class="text-[12px] font-semibold text-[#244B3B]">' + U.escapeHtml(b.service) + (effPrice > 0 ? " · " + effPrice + " MDL" : "") + "</div>" +
+            '      <div class="text-[11.5px] text-[#5A5952] tabular-nums">📅 ' + U.escapeHtml((b.local_date || "") + " · " + (b.local_time || "")) + " · Specialist: " + U.escapeHtml(b.staff_name || b.staff_name_snapshot || "—") + " · 📞 " + U.escapeHtml(b.client_phone || "—") + "</div>" +
+            "    </div>" +
+            (safeImg
+              ? '<button type="button" data-pri-photo="' + U.escapeHtml(safeImg) + '" data-pri-cap="' + U.escapeHtml(b.client_name + " — " + (b.inspiration_note || "Model dorit")) + '" class="w-12 h-12 rounded-xl overflow-hidden border border-[#E8E0D4] shrink-0">' +
+                '  <img src="' + U.escapeHtml(safeImg) + '" alt="Model" class="w-full h-full object-cover">' +
+                "</button>"
+              : "") +
+            "  </div>" +
+            (b.inspiration_note ? '<div class="text-[11px] text-[#244B3B] bg-[#ECF2EF]/70 px-3 py-1.5 rounded-xl">💅 ' + U.escapeHtml(b.inspiration_note) + "</div>" : "") +
+            '  <div class="flex flex-wrap items-center gap-1.5 pt-1">' +
+            '    <button type="button" data-pri-bk-act="confirmed" data-pri-bk-id="' + b.id + '" class="px-3.5 py-1.5 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[11px] font-semibold transition">✓ Confirmă &amp; Email</button>' +
+            '    <button type="button" data-pri-bk-act="cancelled" data-pri-bk-id="' + b.id + '" class="px-3 py-1.5 rounded-full border border-rose-300 text-rose-700 hover:bg-rose-50 text-[11px] font-semibold transition">✕ Respinge</button>' +
+            '    <button type="button" data-pri-bk-open="' + b.id + '" class="px-3 py-1.5 rounded-full bg-white border border-[#E8E0D4] hover:border-[#244B3B] text-[11px] font-semibold transition">✏️ Fișă / Plată</button>' +
+            '    <a href="' + U.escapeHtml(waUrl) + '" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-full bg-[#ECF2EF] text-[#244B3B] text-[11px] font-semibold">💬 WA</a>' +
+            '    <a href="' + U.escapeHtml(telUrl) + '" class="px-2.5 py-1.5 rounded-full bg-white border border-[#E8E0D4] text-[11px] font-semibold">📞</a>' +
+            "  </div>" +
+            "</div>"
+          );
+        }).join("") +
+        "  </div>" +
+        "</div>"
+      : "";
+
+    var pendingRevHtml = pRevs.length
+      ? '<div class="space-y-2.5 pt-1">' +
+        '  <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Recenzii în așteptare de moderare</div>' +
+        '  <div class="grid md:grid-cols-2 gap-3">' +
+        pRevs.map(function (r) {
+          var safeImg = r.image_url ? U.sanitizeUrl(r.image_url, "") : "";
+          return (
+            '<div class="rounded-2xl bg-[#FCFBF8] border border-[#E8E0D4] p-4 space-y-2.5">' +
+            '  <div class="flex items-start gap-3">' +
+            (safeImg
+              ? '<button type="button" data-pri-photo="' + U.escapeHtml(safeImg) + '" data-pri-cap="' + U.escapeHtml("Recenzie · " + r.client_name) + '" class="w-12 h-12 rounded-xl overflow-hidden border border-[#E8E0D4] shrink-0">' +
+                '  <img src="' + U.escapeHtml(safeImg) + '" alt="Poză recenzie" class="w-full h-full object-cover">' +
+                "</button>"
+              : "") +
+            '    <div class="min-w-0 flex-1 space-y-0.5">' +
+            '      <div class="flex flex-wrap items-center gap-2">' +
+            '        <strong class="text-[13px] text-[#282824]">' + U.escapeHtml(r.client_name) + "</strong>" +
+            '        <span class="text-[#B69A69] text-xs">' + "★".repeat(r.rating || 5) + "</span>" +
+            '        <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">De aprobat</span>' +
+            "      </div>" +
+            '      <p class="text-[12px] text-[#5A5952] line-clamp-2">' + U.escapeHtml(r.comment) + "</p>" +
+            "    </div>" +
+            "  </div>" +
+            '  <div class="flex flex-wrap gap-1.5">' +
+            '    <button type="button" data-pri-rev-act="approved" data-pri-rev-id="' + r.id + '" class="px-3.5 py-1.5 rounded-full bg-[#244B3B] text-white text-[11px] font-semibold">✓ Aprobă pe site</button>' +
+            '    <button type="button" data-pri-rev-act="rejected" data-pri-rev-id="' + r.id + '" class="px-3 py-1.5 rounded-full border border-[#E8E0D4] bg-white text-[11px] font-semibold">✕ Respinge</button>' +
+            '    <button type="button" data-pri-rev-del="' + r.id + '" class="px-3 py-1.5 rounded-full border border-rose-300 text-rose-700 text-[11px] font-semibold">🗑️ Șterge</button>' +
+            "  </div>" +
+            "</div>"
+          );
+        }).join("") +
+        "  </div>" +
+        "</div>"
+      : "";
+
+    var activeQuickHtml = actList.length
+      ? '<div class="space-y-2 pt-2 border-t border-[#E8E0D4]/65">' +
+        '  <div class="flex items-center justify-between gap-2">' +
+        '    <span class="text-[11px] font-bold uppercase tracking-wider text-[#5A5952]">Următoarele programări active (acțiuni rapide)</span>' +
+        '    <button type="button" data-jump-tab="bookings" class="text-[11px] font-semibold text-[#244B3B] hover:underline">Toate programările &rarr;</button>' +
+        "  </div>" +
+        '  <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-2.5">' +
+        actList.map(function (b) {
+          var waUrl = formatWhatsappUrl(b.client_phone, b.client_name);
+          var rem = Number(b.remaining_mdl ?? Math.max(0, Number(b.effective_price_mdl || b.price_mdl || 0) - Number(b.paid_amount_mdl || 0)));
+          return (
+            '<div class="rounded-2xl bg-[#FCFBF8] border border-[#E8E0D4] p-3 space-y-2 flex flex-col justify-between">' +
+            '  <div class="space-y-0.5">' +
+            '    <div class="flex items-center justify-between gap-1 text-[11px] font-bold tabular-nums">' +
+            '      <span class="text-[#244B3B]">' + U.escapeHtml((b.local_date || "") + " · " + (b.local_time || "")) + "</span>" +
+            (rem > 0 ? '<span class="text-amber-700">Rest ' + rem + " MDL</span>" : '<span class="text-emerald-700">Achitat ✓</span>') +
+            "    </div>" +
+            '    <div class="font-bold text-[13px] text-[#282824] truncate">' + U.escapeHtml(b.client_name) + "</div>" +
+            '    <div class="text-[11px] text-[#5A5952] truncate">' + U.escapeHtml(b.service) + " · " + U.escapeHtml(b.staff_name || "") + "</div>" +
+            "  </div>" +
+            '  <div class="flex flex-wrap gap-1 pt-1">' +
+            '    <button type="button" data-pri-bk-act="completed" data-pri-bk-id="' + b.id + '" class="px-2.5 py-1 rounded-full bg-emerald-700 text-white text-[10px] font-semibold">✨ Finalizată</button>' +
+            '    <button type="button" data-pri-bk-open="' + b.id + '" class="px-2.5 py-1 rounded-full bg-white border border-[#E8E0D4] text-[10px] font-semibold">💳 Fișă / Plată</button>' +
+            '    <a href="' + U.escapeHtml(waUrl) + '" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-full bg-[#ECF2EF] text-[#244B3B] text-[10px] font-semibold">💬 WA</a>' +
+            "  </div>" +
+            "</div>"
+          );
+        }).join("") +
+        "  </div>" +
+        "</div>"
+      : "";
+
+    var cardBorder = totalUrgent > 0 ? "border-l-4 border-l-amber-500" : "border-l-4 border-l-[#244B3B]";
+    container.innerHTML =
+      '<div class="adm-card p-5 space-y-4 ' + cardBorder + '">' +
+      headerHtml +
+      (totalUrgent === 0 ? '<div class="rounded-2xl bg-[#ECF2EF] border border-[#244B3B]/20 px-4 py-2.5 text-[12px] font-medium text-[#244B3B]">✓ Nu există programări în așteptare sau recenzii nemoderate în acest moment.</div>' : "") +
+      pendingBkHtml +
+      pendingRevHtml +
+      activeQuickHtml +
+      "</div>";
+
+    document.getElementById("dashPriNewBkBtn")?.addEventListener("click", function () {
+      openManualBookingModal(state.dashScheduleDate || getChisinauTodayIso(), "");
+    });
+    document.getElementById("dashPriCalBtn")?.addEventListener("click", function () {
+      switchTab("calendar");
+    });
+    container.querySelectorAll("[data-jump-tab]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var t = btn.getAttribute("data-jump-tab");
+        if (t) switchTab(t);
+      });
+    });
+    container.querySelectorAll("[data-pri-photo]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        openAdminPhotoModal(btn.getAttribute("data-pri-photo"), btn.getAttribute("data-pri-cap") || "");
+      });
+    });
+    container.querySelectorAll("[data-pri-bk-open]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        openEditBookingModal(Number(btn.getAttribute("data-pri-bk-open")));
+      });
+    });
+    container.querySelectorAll("[data-pri-bk-act]").forEach(function (btn) {
+      btn.addEventListener("click", async function () {
+        var id = Number(btn.getAttribute("data-pri-bk-id"));
+        var nextStatus = btn.getAttribute("data-pri-bk-act");
+        if (!id || !nextStatus) return;
+        if (nextStatus === "cancelled" && !window.confirm("Sigur respingi / anulezi această programare #" + id + "?")) return;
+        btn.disabled = true;
+        try {
+          var res = await U.apiFetch("/api/bookings", { method: "PUT", json: { id: id, status: nextStatus } });
+          var msg = nextStatus === "confirmed"
+            ? "Programare #" + id + " confirmată!"
+            : nextStatus === "completed"
+              ? "Programare #" + id + " marcată ca finalizată!"
+              : "Programare #" + id + " anulată.";
+          if (res.notifications && res.notifications.email === "sent") msg += " Email trimis ✓.";
+          showToast(msg, false);
+          loadDashboard();
+        } catch (err) {
+          showToast(err.message || "Eroare la actualizarea programării.", true);
+          btn.disabled = false;
+        }
+      });
+    });
+    container.querySelectorAll("[data-pri-rev-act]").forEach(function (btn) {
+      btn.addEventListener("click", async function () {
+        var id = Number(btn.getAttribute("data-pri-rev-id"));
+        var act = btn.getAttribute("data-pri-rev-act");
+        btn.disabled = true;
+        try {
+          await U.apiFetch("/api/reviews", { method: "PUT", json: { id: id, status: act } });
+          showToast(act === "approved" ? "Recenzie aprobată și publicată pe site!" : "Recenzie ascunsă.", false);
+          loadDashboard();
+        } catch (err) {
+          showToast(err.message || "Eroare moderare recenzie.", true);
+          btn.disabled = false;
+        }
+      });
+    });
+    container.querySelectorAll("[data-pri-rev-del]").forEach(function (btn) {
+      btn.addEventListener("click", async function () {
+        var id = Number(btn.getAttribute("data-pri-rev-del"));
+        if (!window.confirm("Ștergi definitiv această recenzie?")) return;
+        btn.disabled = true;
+        try {
+          await U.apiFetch("/api/reviews?id=" + id, { method: "DELETE" });
+          showToast("Recenzie ștearsă.", false);
+          loadDashboard();
+        } catch (err) {
+          showToast(err.message || "Eroare la ștergere recenzie.", true);
+          btn.disabled = false;
+        }
+      });
+    });
+  }
+
   async function loadDashboard() {
     try {
       var today = getChisinauTodayIso();
@@ -672,18 +922,35 @@
       var results = await Promise.all([
         U.apiFetch("/api/dashboard?" + qs.toString()),
         U.apiFetch("/api/bookings?" + schedQs.toString()),
+        U.apiFetch("/api/bookings?status=pending"),
+        U.apiFetch("/api/reviews?admin=1"),
       ]);
       var res = results[0] || {};
       state.dashData = res;
       state.dashBookings = (results[1] && results[1].bookings) || [];
+      var pendingBks = (results[2] && results[2].bookings) || [];
+      var allRevs = (results[3] && results[3].reviews) || [];
+      var pendingRevs = allRevs.filter(function (r) { return r.status === "pending"; });
+      var upcomingActive = state.dashBookings.filter(function (b) {
+        return b.local_date >= today && b.status === "confirmed";
+      });
+
       var sum = res.summary || {};
       var fin = res.financials || {};
 
       var badgeBk = document.getElementById("badgePendingBk");
       if (badgeBk) {
-        badgeBk.textContent = String(sum.pending || 0);
-        badgeBk.classList.toggle("hidden", !(sum.pending > 0));
+        var pendingCnt = Math.max(Number(sum.pending || 0), pendingBks.length);
+        badgeBk.textContent = String(pendingCnt);
+        badgeBk.classList.toggle("hidden", !(pendingCnt > 0));
       }
+      var badgeRev = document.getElementById("badgePendingRev");
+      if (badgeRev) {
+        badgeRev.textContent = String(pendingRevs.length);
+        badgeRev.classList.toggle("hidden", !(pendingRevs.length > 0));
+      }
+
+      renderDashPriorityApprovals(pendingBks, pendingRevs, upcomingActive);
 
       var heroCards = [
         { lbl: "Programări Azi", val: sum.today_bookings || 0, sub: res.today || today, bg: "bg-[#244B3B] text-white" },

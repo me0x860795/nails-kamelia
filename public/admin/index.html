@@ -9,18 +9,48 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("kamelia_admin_theme") === "dark") {
+          document.documentElement.classList.add("adm-dark");
+        }
+      } catch (_) {}
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="/assets/style.css?v=8">
   <style>
+    :root {
+      --adm-bg: #F5F1E9;
+      --adm-surface: #FFFFFF;
+      --adm-surface-alt: #FBF8F3;
+      --adm-border: rgba(182, 154, 105, 0.30);
+      --adm-border-soft: #E8E0D4;
+      --adm-ink: #252623;
+      --adm-muted: #5F5E57;
+      --adm-accent: #1F4738;
+      --adm-emerald: #12B896;
+      --adm-gold: #B69A69;
+    }
     html, body {
       overflow-x: clip;
     }
+    body {
+      background-color: var(--adm-bg);
+      background-image:
+        radial-gradient(900px 420px at 92% -4%, rgba(18, 184, 150, 0.08), transparent 60%),
+        radial-gradient(760px 380px at 6% 4%, rgba(182, 154, 105, 0.12), transparent 58%);
+      color: var(--adm-ink);
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
     .adm-card {
-      background: #FFFFFF;
-      border: 1px solid #E8E0D4;
-      border-radius: 20px;
-      box-shadow: 0 10px 30px -18px rgba(40, 40, 36, 0.14);
+      background: var(--adm-surface);
+      border: 1px solid var(--adm-border);
+      border-radius: 22px;
+      box-shadow: 0 1px 2px rgba(37, 38, 35, 0.03), 0 14px 36px -22px rgba(31, 71, 56, 0.16);
       min-width: 0;
+      transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
     }
     .adm-input {
       width: 100%;
@@ -28,17 +58,17 @@
       min-width: 0;
       padding: 0.625rem 0.875rem;
       border-radius: 12px;
-      background-color: #FCFBF8;
-      border: 1px solid #E8E0D4;
+      background-color: var(--adm-surface-alt);
+      border: 1px solid var(--adm-border-soft);
       font-size: 13px;
-      color: #282824;
+      color: var(--adm-ink);
       transition: all 0.15s ease;
     }
     .adm-input:focus {
       outline: none;
-      background-color: #FFFFFF;
-      border-color: #244B3B;
-      box-shadow: 0 0 0 3px rgba(36, 75, 59, 0.12);
+      background-color: var(--adm-surface);
+      border-color: var(--adm-accent);
+      box-shadow: 0 0 0 3px rgba(18, 184, 150, 0.16);
     }
     .adm-label {
       display: block;
@@ -46,8 +76,154 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.12em;
-      color: #5A5952;
+      color: var(--adm-muted);
       margin-bottom: 0.35rem;
+    }
+    .admin-nav.is-active {
+      background: linear-gradient(135deg, #1E4637 0%, #275A47 100%);
+      color: #FFFFFF !important;
+      box-shadow: 0 8px 20px -12px rgba(31, 71, 56, 0.65);
+    }
+    .adm-svg-bar { fill: #244B3B; }
+    .adm-svg-val { fill: #282824; }
+    .adm-svg-lbl { fill: #5A5952; }
+    .adm-svg-axis { stroke: #E8E0D4; }
+
+    /* ===== OBSIDIAN BOTANICAL DARK MODE ===== */
+    html.adm-dark {
+      color-scheme: dark;
+      --adm-bg: #0D1311;
+      --adm-surface: #151E1B;
+      --adm-surface-alt: #1C2723;
+      --adm-border: #273630;
+      --adm-border-soft: #2B3B35;
+      --adm-ink: #EDEAE2;
+      --adm-muted: #9BA7A1;
+      --adm-accent: #12B896;
+    }
+    html.adm-dark body {
+      background-color: #0D1311 !important;
+      background-image:
+        radial-gradient(900px 440px at 90% -5%, rgba(18, 184, 150, 0.11), transparent 60%),
+        radial-gradient(760px 380px at 8% 4%, rgba(182, 154, 105, 0.08), transparent 58%);
+      color: #EDEAE2 !important;
+    }
+    html.adm-dark header {
+      background-color: rgba(18, 184, 150, 0.15) !important;
+      border-color: rgba(18, 184, 150, 0.28) !important;
+    }
+    html.adm-dark .adm-card {
+      box-shadow: 0 18px 42px -24px rgba(0, 0, 0, 0.78);
+    }
+    html.adm-dark .bg-white,
+    html.adm-dark .bg-white\/90,
+    html.adm-dark .bg-white\/85,
+    html.adm-dark .bg-\[\#FCFBF8\],
+    html.adm-dark .bg-\[\#FCFBF8\]\/60,
+    html.adm-dark .bg-\[\#FCFBF8\]\/50,
+    html.adm-dark .bg-\[\#F7F4EE\],
+    html.adm-dark .bg-\[\#EFEAE0\]\/50 {
+      background-color: #1B2521 !important;
+    }
+    html.adm-dark .hover\:bg-\[\#FCFBF8\]:hover {
+      background-color: #22302B !important;
+    }
+    html.adm-dark .bg-\[\#ECF2EF\] {
+      background-color: rgba(18, 184, 150, 0.16) !important;
+    }
+    html.adm-dark .text-\[\#282824\],
+    html.adm-dark .text-\[\#282824\]\/85,
+    html.adm-dark .text-\[\#282824\]\/80,
+    html.adm-dark .text-\[\#282824\]\/75,
+    html.adm-dark .text-\[\#282824\]\/70 {
+      color: #EDEAE2 !important;
+    }
+    html.adm-dark .text-\[\#5A5952\],
+    html.adm-dark .text-\[\#282824\]\/60,
+    html.adm-dark .text-\[\#282824\]\/55,
+    html.adm-dark .text-stone-500,
+    html.adm-dark .text-stone-600 {
+      color: #9DA9A3 !important;
+    }
+    html.adm-dark .text-\[\#244B3B\]:not(.text-white) {
+      color: #5EEAD4 !important;
+    }
+    html.adm-dark .border-\[\#E8E0D4\],
+    html.adm-dark .border-\[\#E8E0D4\]\/80,
+    html.adm-dark .border-\[\#E8E0D4\]\/70,
+    html.adm-dark .border-\[\#E8E0D4\]\/65,
+    html.adm-dark .border-\[\#E8E0D4\]\/60,
+    html.adm-dark .border-\[\#E8E0D4\]\/55,
+    html.adm-dark .border-\[\#E8E0D4\]\/45,
+    html.adm-dark .border-\[\#E8E0D4\]\/40 {
+      border-color: #293933 !important;
+    }
+    html.adm-dark .bg-amber-50,
+    html.adm-dark .bg-amber-50\/70,
+    html.adm-dark .bg-amber-100 {
+      background-color: rgba(217, 119, 6, 0.16) !important;
+      color: #FCD34D !important;
+    }
+    html.adm-dark .border-amber-200,
+    html.adm-dark .border-amber-300,
+    html.adm-dark .border-amber-300\/80 {
+      border-color: rgba(245, 158, 11, 0.35) !important;
+    }
+    html.adm-dark .text-amber-800,
+    html.adm-dark .text-amber-900 {
+      color: #FDE68A !important;
+    }
+    html.adm-dark .bg-rose-50,
+    html.adm-dark .bg-rose-50\/70,
+    html.adm-dark .bg-rose-50\/75,
+    html.adm-dark .bg-rose-100 {
+      background-color: rgba(225, 29, 72, 0.16) !important;
+      color: #FDA4AF !important;
+    }
+    html.adm-dark .text-rose-700,
+    html.adm-dark .text-rose-800,
+    html.adm-dark .text-rose-900 {
+      color: #FDA4AF !important;
+    }
+    html.adm-dark .border-rose-200,
+    html.adm-dark .border-rose-300 {
+      border-color: rgba(244, 63, 94, 0.35) !important;
+    }
+    html.adm-dark .bg-sky-50,
+    html.adm-dark .bg-sky-100 {
+      background-color: rgba(14, 165, 233, 0.16) !important;
+      color: #BAE6FD !important;
+    }
+    html.adm-dark .text-sky-800,
+    html.adm-dark .text-sky-900 {
+      color: #7DD3FC !important;
+    }
+    html.adm-dark .bg-emerald-50,
+    html.adm-dark .bg-emerald-100 {
+      background-color: rgba(16, 185, 129, 0.16) !important;
+      color: #A7F3D0 !important;
+    }
+    html.adm-dark .text-emerald-800,
+    html.adm-dark .text-emerald-900 {
+      color: #6EE7B7 !important;
+    }
+    html.adm-dark .bg-stone-50,
+    html.adm-dark .bg-stone-100,
+    html.adm-dark .bg-stone-200 {
+      background-color: #202B27 !important;
+      color: #CBD5E1 !important;
+    }
+    html.adm-dark .admin-nav.is-active {
+      background: linear-gradient(135deg, #12B896 0%, #0E8F75 100%) !important;
+      color: #081511 !important;
+    }
+    html.adm-dark .adm-svg-bar { fill: #12B896; }
+    html.adm-dark .adm-svg-val { fill: #EDEAE2; }
+    html.adm-dark .adm-svg-lbl { fill: #9BA7A1; }
+    html.adm-dark .adm-svg-axis { stroke: #2B3B35; }
+    html.adm-dark .bg-\[\#B69A69\].text-\[\#282824\],
+    html.adm-dark .bg-\[\#B69A69\].text-\[\#282824\] * {
+      color: #1D211E !important;
     }
   </style>
 </head>
@@ -57,7 +233,8 @@
   <div id="toast" class="hidden fixed bottom-5 right-5 z-[90] max-w-sm px-4 py-3 rounded-2xl text-[13px] font-semibold shadow-xl text-white"></div>
 
   <!-- OWNER LOGIN / RECOVERY SCREEN -->
-  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
+  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 sm:p-6 relative">
+    <button id="authThemeToggleBtn" type="button" class="admin-theme-toggle fixed top-4 right-4 z-50 px-3.5 py-1.5 rounded-full bg-white/90 border border-[#E8E0D4] hover:border-[#244B3B] text-[12px] font-semibold text-[#282824] shadow-sm transition">🌙 Dark</button>
     <div class="w-full max-w-md adm-card p-7 sm:p-9 space-y-6">
       <div class="text-center space-y-2">
         <span class="kamelia-logo-3d-wrap w-14 h-14 mx-auto group">
@@ -160,6 +337,7 @@
             <span data-clock-date class="text-[10px] text-[#282824]/70"></span>
           </div>
           <span id="ownerBadgeText" class="hidden md:inline-block px-3 py-1 rounded-full bg-white/90 border border-[#E8E0D4] text-[11px] font-semibold text-[#282824]">OWNER</span>
+          <button id="adminThemeToggleBtn" type="button" title="Comută între modul luminos și modul întunecat (Dark Mode)" class="admin-theme-toggle px-3 py-1.5 rounded-full border border-[#E8E0D4] hover:border-[#244B3B] text-[12px] font-semibold text-[#282824] bg-white/90 transition">🌙 Dark</button>
           <a href="/" target="_blank" rel="noopener noreferrer" title="Deschide site-ul public (vizibil pentru tine și când modul Mentenanță este activ)" class="px-3.5 py-1.5 rounded-full border border-[#E8E0D4] hover:border-[#244B3B] text-[12px] font-semibold text-[#282824] bg-white/90 transition">Site ↗</a>
           <button id="adminLogoutBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-[#282824] hover:bg-rose-700 text-white text-[12px] font-semibold transition">Ieșire</button>
         </div>
@@ -238,6 +416,7 @@
             </div>
           </div>
 
+          <div id="dashPriorityApprovals" class="space-y-4"></div>
           <div id="dashHeroCards" class="grid grid-cols-2 xl:grid-cols-4 gap-3.5"></div>
           <div id="dashFinSummaryCards" class="grid grid-cols-2 xl:grid-cols-4 gap-3.5"></div>
           <div id="dashKpis" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3"></div>
@@ -1463,6 +1642,6 @@
 
   <script src="/assets/qrcode.js?v=1"></script>
   <script src="/assets/utils.js?v=7"></script>
-  <script src="/assets/admin.js?v=20"></script>
+  <script src="/assets/admin.js?v=21"></script>
 </body>
 </html>
