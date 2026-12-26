@@ -1247,7 +1247,8 @@
       var res = await U.apiFetch("/api/payments?booking_id=" + encodeURIComponent(String(bookingId)));
       var rows = (res.payments || []).filter(function (p) { return Number(p.is_voided) !== 1; });
       var paidSum = rows.reduce(function (acc, p) {
-        return acc + (p.payment_type === "refund" ? -Math.abs(Number(p.amount_mdl || 0)) : Number(p.amount_mdl || 0));
+        var pk = p.kind || p.payment_type;
+        return acc + (pk === "refund" ? -Math.abs(Number(p.amount_mdl || 0)) : Number(p.amount_mdl || 0));
       }, 0);
       var bal = Math.max(0, Number(effectivePrice || 0) - paidSum);
       if (paidLbl) paidLbl.textContent = paidSum + " MDL";
@@ -1257,15 +1258,17 @@
 
       box.innerHTML = rows.length
         ? rows.map(function (p) {
+            var pk = p.kind || p.payment_type;
+            var pNote = p.notes || p.note || "";
             var mLbl = p.method === "card" ? "Card" : (p.method === "transfer" ? "Transfer" : "Numerar");
-            var tLbl = p.payment_type === "advance" ? "Avans" : (p.payment_type === "final" ? "Diferență" : (p.payment_type === "refund" ? "Restituire" : "Integral"));
+            var tLbl = pk === "advance" ? "Avans" : (pk === "final" ? "Diferență" : (pk === "refund" ? "Restituire" : "Integral"));
             return (
               '<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]">' +
               '  <div class="min-w-0">' +
-              '    <strong class="tabular-nums text-[#282824]">' + (p.payment_type === "refund" ? "-" : "+") + Number(p.amount_mdl) + " MDL</strong> · " +
+              '    <strong class="tabular-nums text-[#282824]">' + (pk === "refund" ? "-" : "+") + Number(p.amount_mdl) + " MDL</strong> · " +
               '    <span class="text-[#244B3B] font-semibold">' + tLbl + " (" + mLbl + ")</span>" +
-              (p.note ? ' · <span class="text-[#5A5952]">' + U.escapeHtml(p.note) + "</span>" : "") +
-              '    <div class="text-[10px] text-[#5A5952] tabular-nums">' + U.escapeHtml(formatUtcToChisinau(p.paid_at || p.created_at)) + "</div>" +
+              (pNote ? ' · <span class="text-[#5A5952]">' + U.escapeHtml(pNote) + "</span>" : "") +
+              '    <div class="text-[10px] text-[#5A5952] tabular-nums">' + U.escapeHtml(formatUtcToChisinau(p.created_at || p.paid_at)) + "</div>" +
               "  </div>" +
               '  <button type="button" data-void-sheet-pay="' + p.id + '" class="shrink-0 px-2.5 py-1 rounded-full border border-rose-200 text-rose-700 text-[10px] font-semibold">Anulează</button>' +
               "</div>"
@@ -1349,9 +1352,9 @@
             json: {
               booking_id: bk.id,
               amount_mdl: val,
-              payment_type: document.getElementById("ebInlinePayType")?.value || "full",
+              kind: document.getElementById("ebInlinePayType")?.value || "full",
               method: document.getElementById("ebInlinePayMethod")?.value || "cash",
-              note: document.getElementById("ebInlinePayNote")?.value.trim() || "",
+              notes: document.getElementById("ebInlinePayNote")?.value.trim() || "",
             },
           });
           showToast("Încasare înregistrată!", false);
@@ -2841,10 +2844,12 @@
     var paysHtml = (cl.payments || []).length
       ? cl.payments.map(function (p) {
           var mLbl = p.method === "card" ? "Card" : (p.method === "transfer" ? "Transfer" : "Numerar");
+          var pk = p.kind || p.payment_type || "full";
+          var dtLbl = p.local_date || formatUtcToChisinau(p.created_at || p.paid_at);
           return (
             '<div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[#FCFBF8] border border-[#E8E0D4]/70 text-[11px]">' +
-            '  <span class="tabular-nums text-[#5A5952]">' + U.escapeHtml(formatUtcToChisinau(p.paid_at || p.created_at)) + " · " + mLbl + "</span>" +
-            '  <strong class="tabular-nums text-[#244B3B]">' + (p.payment_type === "refund" ? "-" : "+") + Number(p.amount_mdl || 0) + " MDL</strong>" +
+            '  <span class="tabular-nums text-[#5A5952]">' + U.escapeHtml(dtLbl) + " · " + mLbl + "</span>" +
+            '  <strong class="tabular-nums text-[#244B3B]">' + (pk === "refund" ? "-" : "+") + Number(p.amount_mdl || 0) + " MDL</strong>" +
             "</div>"
           );
         }).join("")
@@ -3315,10 +3320,10 @@
       var s = res.summary || {};
 
       var kpiCards = [
-        { lbl: "Încasări Astăzi", val: (s.today_mdl || 0) + " MDL", sub: "Chitanțe emise azi", bg: "bg-[#244B3B] text-white" },
-        { lbl: "Încasări Luna Curentă", val: (s.month_mdl || 0) + " MDL", sub: "Total filtru: " + (s.total_mdl || 0) + " MDL", bg: "bg-[#282824] text-white" },
+        { lbl: "Încasări Astăzi", val: (s.today_paid_mdl || 0) + " MDL", sub: "Chitanțe emise azi", bg: "bg-[#244B3B] text-white" },
+        { lbl: "Încasări Luna Curentă", val: (s.month_paid_mdl || 0) + " MDL", sub: "Total filtru: " + (s.filtered_net_mdl || 0) + " MDL", bg: "bg-[#282824] text-white" },
         { lbl: "Avansuri Primite", val: (s.advances_mdl || 0) + " MDL", sub: "Plăți tip avans", bg: "bg-[#B69A69] text-[#282824]" },
-        { lbl: "Plăți Restante", val: (s.outstanding_mdl || 0) + " MDL", sub: (s.outstanding_count || 0) + " programări active", bg: "bg-white border border-[#E8E0D4] text-[#282824]" },
+        { lbl: "Plăți Restante", val: (s.outstanding_mdl || 0) + " MDL", sub: (s.unpaid_bookings_count || 0) + " programări neachitate", bg: "bg-white border border-[#E8E0D4] text-[#282824]" },
       ];
       document.getElementById("finKpiCards").innerHTML = kpiCards.map(function (c) {
         return (
@@ -3330,7 +3335,7 @@
         );
       }).join("");
 
-      var bm = s.by_method || {};
+      var bm = res.by_method || s.by_method || {};
       document.getElementById("finByMethodBox").innerHTML =
         '<div class="flex justify-between py-2 border-b border-[#E8E0D4]/60"><span>💵 Numerar</span><strong class="tabular-nums">' + (bm.cash || 0) + " MDL</strong></div>" +
         '<div class="flex justify-between py-2 border-b border-[#E8E0D4]/60"><span>💳 Card bancar</span><strong class="tabular-nums">' + (bm.card || 0) + " MDL</strong></div>" +
@@ -3339,14 +3344,14 @@
       var bs = res.by_staff || [];
       document.getElementById("finByStaffBox").innerHTML = bs.length
         ? bs.map(function (r) {
-            return '<div class="flex justify-between py-2 border-b border-[#E8E0D4]/60 last:border-0"><span>' + U.escapeHtml(r.staff_name) + ' <span class="text-[11px] text-[#5A5952]">(' + r.count + ')</span></span><strong class="tabular-nums text-[#244B3B]">' + r.total_mdl + " MDL</strong></div>";
+            return '<div class="flex justify-between py-2 border-b border-[#E8E0D4]/60 last:border-0"><span>' + U.escapeHtml(r.staff_name) + ' <span class="text-[11px] text-[#5A5952]">(' + r.count + ')</span></span><strong class="tabular-nums text-[#244B3B]">' + (r.net_mdl ?? r.total_mdl ?? 0) + " MDL</strong></div>";
           }).join("")
         : '<p class="text-[#5A5952] text-[12px]">Nicio încasare înregistrată.</p>';
 
       var bsv = res.by_service || [];
       document.getElementById("finByServiceBox").innerHTML = bsv.length
         ? bsv.map(function (r) {
-            return '<div class="flex justify-between gap-2 py-2 border-b border-[#E8E0D4]/60 last:border-0"><span class="truncate">' + U.escapeHtml(r.service) + ' <span class="text-[11px] text-[#5A5952]">(' + r.count + ')</span></span><strong class="shrink-0 tabular-nums text-[#244B3B]">' + r.total_mdl + " MDL</strong></div>";
+            return '<div class="flex justify-between gap-2 py-2 border-b border-[#E8E0D4]/60 last:border-0"><span class="truncate">' + U.escapeHtml(r.service_name || r.service || "Serviciu") + ' <span class="text-[11px] text-[#5A5952]">(' + r.count + ')</span></span><strong class="shrink-0 tabular-nums text-[#244B3B]">' + (r.net_mdl ?? r.total_mdl ?? 0) + " MDL</strong></div>";
           }).join("")
         : '<p class="text-[#5A5952] text-[12px]">Nicio încasare înregistrată.</p>';
 
@@ -3355,18 +3360,20 @@
       ledgerEl.innerHTML = ledger.length
         ? ledger.map(function (p) {
             var voided = Number(p.is_voided) === 1;
-            var mLbl = p.method === "card" ? "Card" : (p.method === "transfer" ? "Transfer" : "Numerar");
-            var tLbl = p.payment_type === "advance" ? "Avans" : (p.payment_type === "final" ? "Diferență" : (p.payment_type === "refund" ? "Restituire" : "Integral"));
+            var pk = p.kind || p.payment_type || "full";
+            var pNote = p.notes || p.note || "";
+            var mLbl = p.method_label || (p.method === "card" ? "Card" : (p.method === "transfer" ? "Transfer" : "Numerar"));
+            var tLbl = p.kind_label || (pk === "advance" ? "Avans" : (pk === "final" ? "Diferență" : (pk === "refund" ? "Restituire" : "Integral")));
             return (
               '<div class="p-3.5 rounded-2xl border flex flex-wrap items-center justify-between gap-3 text-[12px] ' + (voided ? "bg-stone-50 border-stone-200 opacity-65" : "bg-[#FCFBF8] border-[#E8E0D4]") + '">' +
               '  <div class="min-w-0 space-y-0.5">' +
               '    <div class="flex flex-wrap items-center gap-2">' +
-              '      <strong class="text-[14px] tabular-nums ' + (voided ? "line-through text-stone-500" : "text-[#244B3B]") + '">' + (p.payment_type === "refund" ? "-" : "+") + Number(p.amount_mdl || 0) + " MDL</strong>" +
-              '      <span class="px-2 py-0.5 rounded-full bg-white border border-[#E8E0D4] text-[10px] font-bold">' + tLbl + " · " + mLbl + "</span>" +
+              '      <strong class="text-[14px] tabular-nums ' + (voided ? "line-through text-stone-500" : "text-[#244B3B]") + '">' + (pk === "refund" ? "-" : "+") + Number(p.amount_mdl || 0) + " MDL</strong>" +
+              '      <span class="px-2 py-0.5 rounded-full bg-white border border-[#E8E0D4] text-[10px] font-bold">' + U.escapeHtml(tLbl + " · " + mLbl) + "</span>" +
               (voided ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-bold">ANULATĂ: ' + U.escapeHtml(p.void_reason || "") + "</span>" : "") +
               "    </div>" +
-              '    <div class="font-semibold text-[#282824]">Programare #' + p.booking_id + " · " + U.escapeHtml(p.client_name || "Clientă") + " · " + U.escapeHtml(p.service || "") + "</div>" +
-              '    <div class="text-[11px] text-[#5A5952] tabular-nums">Specialist: ' + U.escapeHtml(p.staff_name || "—") + " · " + U.escapeHtml(formatUtcToChisinau(p.paid_at || p.created_at)) + (p.note ? " · " + U.escapeHtml(p.note) : "") + "</div>" +
+              '    <div class="font-semibold text-[#282824]">Programare #' + p.booking_id + " · " + U.escapeHtml(p.client_name || "Clientă") + " · " + U.escapeHtml(p.service_name_ro || p.service || "") + "</div>" +
+              '    <div class="text-[11px] text-[#5A5952] tabular-nums">Specialist: ' + U.escapeHtml(p.staff_name || "—") + " · " + U.escapeHtml(formatUtcToChisinau(p.created_at || p.paid_at)) + (pNote ? " · " + U.escapeHtml(pNote) : "") + "</div>" +
               "  </div>" +
               (!voided
                 ? '<button type="button" data-void-pay-id="' + p.id + '" class="px-3.5 py-1.5 rounded-full border border-rose-300 text-rose-700 hover:bg-rose-50 text-[11px] font-semibold">Anulează</button>'
@@ -3439,9 +3446,9 @@
         json: {
           booking_id: bid,
           amount_mdl: amt,
-          payment_type: document.getElementById("finPayType")?.value || "full",
+          kind: document.getElementById("finPayType")?.value || "full",
           method: document.getElementById("finPayMethod")?.value || "cash",
-          note: document.getElementById("finPayNote")?.value.trim() || "",
+          notes: document.getElementById("finPayNote")?.value.trim() || "",
         },
       });
       showToast("Încasare înregistrată!", false);
@@ -3527,12 +3534,24 @@
 
   // ======================== 12. AUDIT LOG UMANIZAT ========================
   var AUDIT_ACTION_LABELS = {
+    "booking.create": "Programare nouă creată",
     booking_create: "Programare nouă creată",
+    "booking.update": "Programare modificată",
     booking_update: "Programare modificată",
+    "booking.confirm": "Programare confirmată",
     booking_confirm: "Programare confirmată",
+    "booking.status.pending": "Programare pusă în așteptare",
+    "booking.status.confirmed": "Programare confirmată",
+    "booking.status.completed": "Programare marcată ca finalizată",
+    "booking.status.cancelled": "Programare anulată",
+    "booking.status.no_show": "Programare marcată ca neprezentare",
+    "booking.cancel": "Programare anulată",
     booking_cancel: "Programare anulată",
     booking_email_confirm: "Email confirmare trimis",
     booking_email_cancel: "Email anulare trimis",
+    "telegram.booking_oc": "Confirmare OWNER prin Telegram",
+    "telegram.booking_sc": "Confirmare specialist prin Telegram",
+    "telegram.booking_ca": "Anulare programare din Telegram",
     "telegram.booking_confirm": "Programare confirmată din Telegram",
     "telegram.booking_cancel": "Programare anulată din Telegram",
     "telegram.booking_reject": "Programare respinsă din Telegram",
@@ -3547,22 +3566,41 @@
     "telegram.test_connection": "Mesaj test Telegram trimis",
     "telegram.waitlist_delete": "Cerere listă așteptare ștearsă",
     "payment.create": "Încasare înregistrată",
+    "payment.refund": "Restituire plată înregistrată",
     "payment.void": "Chitanță / încasare anulată",
     "client.update_notes": "Note interne clientă actualizate",
+    "staff.create": "Specialist adăugat",
     staff_create: "Specialist adăugat",
+    "staff.update": "Profil specialist modificat",
     staff_update: "Profil specialist modificat",
+    "staff.delete": "Specialist dezactivat",
     staff_delete: "Specialist dezactivat",
+    "staff.photo_upload": "Fotografie specialist actualizată",
+    "service.create": "Serviciu creat",
     service_create: "Serviciu creat",
+    "service.update": "Serviciu actualizat",
     service_update: "Serviciu actualizat",
+    "service.delete": "Serviciu șters",
     service_delete: "Serviciu șters",
+    "settings.update": "Setări salon salvate",
     settings_update: "Setări salon salvate",
+    "work.create": "Lucrare adăugată în galerie",
     work_create: "Lucrare adăugată în galerie",
+    "work.update": "Lucrare galerie modificată",
     work_update: "Lucrare galerie modificată",
+    "work.delete": "Lucrare galerie ștearsă",
     work_delete: "Lucrare galerie ștearsă",
+    "review.moderate": "Recenzie moderată",
     review_moderate: "Recenzie moderată",
+    "promotion.create": "Promoție creată",
     promotion_create: "Promoție creată",
+    "promotion.update": "Promoție modificată",
     promotion_update: "Promoție modificată",
+    "promotion.delete": "Promoție ștearsă",
     promotion_delete: "Promoție ștearsă",
+    "security.login": "Autentificare OWNER",
+    "security.logout": "Deconectare OWNER",
+    "security.totp_enable": "Activare 2FA Authenticator",
   };
 
   function maskSensitiveValue(val) {

@@ -294,8 +294,8 @@ export async function onRequestPost(context) {
   const bookingId = readPositiveInt(body.booking_id);
   const amount = Number(body.amount_mdl);
   const method = sanitizeText(String(body.method || "cash"), 20).toLowerCase();
-  const kind = sanitizeText(String(body.kind || "full"), 20).toLowerCase();
-  const notes = sanitizeText(String(body.notes || ""), 240);
+  const kind = sanitizeText(String(body.kind || body.payment_type || "full"), 20).toLowerCase();
+  const notes = sanitizeText(String(body.notes ?? body.note ?? ""), 240);
 
   if (!bookingId) return jsonErr("Selectează programarea.", 400, NO_STORE_HEADERS);
   if (!Number.isInteger(amount) || amount < 1 || amount > 100000) {

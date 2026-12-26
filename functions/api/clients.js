@@ -140,8 +140,8 @@ export async function onRequestGet(context) {
       if (r.status !== "cancelled" && r.status !== "no_show") {
         c.valid_visits += 1;
         if (!c.first_visit_date || (localDate && localDate < c.first_visit_date)) c.first_visit_date = localDate;
-        if (!c.last_visit_date || (localDate && localDate <= now.date && localDate > c.last_visit_date)) {
-          c.last_visit_date = localDate <= now.date ? localDate : c.last_visit_date;
+        if (localDate && (!c.last_visit_date || localDate > c.last_visit_date)) {
+          c.last_visit_date = localDate;
         }
         const sName = r.service || "Serviciu";
         c.svc_freq.set(sName, (c.svc_freq.get(sName) || 0) + 1);

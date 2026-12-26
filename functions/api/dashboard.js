@@ -302,10 +302,14 @@ export async function onRequestGet(context) {
     }
 
     let outstandingMdl = 0;
+    let outstandingCount = 0;
     for (const b of outstandingRowsRes.results || []) {
       const price = Math.max(0, Number(b.price_mdl || b.svc_price || 0));
       const paid = Math.max(0, Number(b.paid_amount_mdl || 0));
-      if (price > paid) outstandingMdl += price - paid;
+      if (price > paid) {
+        outstandingMdl += price - paid;
+        outstandingCount += 1;
+      }
     }
 
     // Free slots today per active specialist
@@ -385,6 +389,7 @@ export async function onRequestGet(context) {
           month_paid_mdl: monthPaidMdl,
           advances_mdl: periodAdvancesMdl,
           outstanding_mdl: outstandingMdl,
+          outstanding_count: outstandingCount,
           by_method: byMethod,
           daily: Array.from(dailyRevMap.entries())
             .map(([day, total_mdl]) => ({ day, total_mdl }))
