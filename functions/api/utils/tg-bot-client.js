@@ -312,7 +312,7 @@ async function finalizeTelegramBooking(env, tgUserId, userRow, wiz) {
          )
          SELECT ?1, ?2, ?3, ?4, ?5, ?6,
                 'ro', ?7, ?8, ?9, ?10, ?11,
-                ?12, ?13, 'telegram', '',
+                ?12, ?13, 'web', 'Programare prin Telegram Bot',
                 '', ?14, ?15,
                 0, 0, 'pending', 0, 'not_configured', ?16, datetime('now')
          WHERE NOT EXISTS (
@@ -361,8 +361,12 @@ async function finalizeTelegramBooking(env, tgUserId, userRow, wiz) {
   }
 
   if (isEmailConfigured(env)) {
-    const urls = await createBookingActionUrls(env, "https://nails.kamelia.md", inserted.id, chosenStaff.id);
-    await sendStaffAndOwnerNewBookingEmails(env, inserted, chosenStaff, urls).catch(() => {});
+    try {
+      const urls = await createBookingActionUrls(env, "https://nails.kamelia.md", inserted.id, chosenStaff.id);
+      await sendStaffAndOwnerNewBookingEmails(env, inserted, chosenStaff, urls).catch(() => {});
+    } catch {
+      // Never block Telegram booking confirmation on email failure
+    }
   }
   await notifyNewClientIfFirstVisit(env, inserted, settings).catch(() => {});
 
@@ -1058,6 +1062,13 @@ export async function handleClientTextOrContact({ env, msg, actorRoleInfo, userR
   }
 
   if (step === "cl_bk_style") {
+    if (!wiz.serviceId || !wiz.dateStr || !wiz.timeStr || !wiz.clientPhone || !wiz.clientEmail) {
+      await setTgState(db, tid, "", {});
+      await sendTelegramMessage(env, chatId, "Sesiunea de programare a expirat. Începem din nou?", {
+        reply_markup: clientMenuKeyboard(Boolean(actorRoleInfo?.isOwner || actorRoleInfo?.isStaff)),
+      });
+      return true;
+    }
     const res = await finalizeTelegramBooking(env, tid, userRow, { ...wiz, styleNote: text });
     if (!res.ok) {
       await setTgState(db, tid, "", {});

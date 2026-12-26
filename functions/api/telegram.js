@@ -202,6 +202,21 @@ export async function onRequestPost(context) {
     return jsonOk({ ignored: true });
   } catch (err) {
     console.error(JSON.stringify({ route: "api/telegram", error: err?.message }));
+    const fbTid = String(update?.callback_query?.from?.id || update?.message?.from?.id || "");
+    const fbChatId = String(update?.callback_query?.message?.chat?.id || update?.message?.chat?.id || fbTid || "");
+    if (update?.callback_query?.id) {
+      await answerTelegramCallback(env, update.callback_query.id, "Eroare temporară la procesare. Încearcă din nou.", true).catch(() => {});
+    }
+    if (fbTid) {
+      await setTgState(env.DB, fbTid, "", {}).catch(() => {});
+    }
+    if (fbChatId) {
+      await sendTelegramMessage(
+        env,
+        fbChatId,
+        "⚠️ A apărut o eroare temporară la procesarea cererii. Te rugăm să apeși /start sau /new pentru a încerca din nou."
+      ).catch(() => {});
+    }
     return jsonOk({ ok: true, handled_error: true });
   }
 }
