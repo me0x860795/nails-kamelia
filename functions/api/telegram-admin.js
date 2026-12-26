@@ -104,7 +104,7 @@ export async function onRequestGet(context) {
     }
   }
 
-  const [staffRes, usersStats, waitlistRes, logsRes, msgLogsRes] = await Promise.all([
+  const [staffRes, usersStats, usersListRes, waitlistRes, logsRes, msgLogsRes] = await Promise.all([
     env.DB.prepare(
       `SELECT id, name, email, role, telegram_user_id, is_active, can_self_confirm
        FROM staff
@@ -118,6 +118,13 @@ export async function onRequestGet(context) {
          SUM(CASE WHEN marketing_opt_in = 1 THEN 1 ELSE 0 END) AS promo_opt_in
        FROM telegram_users`
     ).first(),
+    env.DB.prepare(
+      `SELECT telegram_user_id, username, first_name, last_name, phone, phone_verified,
+              client_name, birth_date, lang, marketing_opt_in, created_at, updated_at
+       FROM telegram_users
+       ORDER BY updated_at DESC, created_at DESC
+       LIMIT 250`
+    ).all(),
     env.DB.prepare(
       `SELECT w.id, w.client_name, w.client_phone, w.desired_date, w.status, w.notified_at, w.created_at,
               s.name_ro AS service_name
@@ -158,6 +165,7 @@ export async function onRequestGet(context) {
         with_phone: Number(usersStats?.with_phone || 0),
         promo_opt_in: Number(usersStats?.promo_opt_in || 0),
       },
+      users: usersListRes.results || [],
       waitlist: waitlistRes.results || [],
       dispatch_logs: logsRes.results || [],
       message_logs: msgLogsRes.results || [],
@@ -419,6 +427,64 @@ export async function onRequestPost(context) {
       return jsonErr(errText || "Retrimiterea a eșuat.", 502, NO_STORE_HEADERS);
     }
     return jsonOk({ resent: logId, status: newStatus, telegram_message_id: msgId }, 200, NO_STORE_HEADERS);
+  }
+
+  if (action === "toggle_subscriber") {
+    const tgId = sanitizeText(String(body.telegram_user_id || ""), 40);
+    if (!/^\d{5,20}$/.test(tgId)) {
+      return jsonErr("Telegram User ID invalid.", 400, NO_STORE_HEADERS);
+    }
+    const existing = await env.DB.prepare(
+      "SELECT telegram_user_id, marketing_opt_in FROM telegram_users WHERE telegram_user_id = ?1 LIMIT 1"
+    )
+      .bind(tgId)
+      .first();
+    if (!existing) {
+      return jsonErr("Utilizatorul Telegram nu există.", 404, NO_STORE_HEADERS);
+    }
+    const nextVal = body.marketing_opt_in !== undefined
+      ? (Number(body.marketing_opt_in) === 1 ? 1 : 0)
+      : (Number(existing.marketing_opt_in) === 1 ? 0 : 1);
+    await env.DB.prepare(
+      "UPDATE telegram_users SET marketing_opt_in = ?1, updated_at = datetime('now') WHERE telegram_user_id = ?2"
+    )
+      .bind(nextVal, tgId)
+      .run();
+    await logAudit(env.DB, auth.staff, {
+      action: "telegram.subscriber_toggle",
+      entityType: "telegram",
+      entityId: tgId,
+      before: { marketing_opt_in: Number(existing.marketing_opt_in || 0) },
+      after: { marketing_opt_in: nextVal },
+    });
+    return jsonOk({ telegram_user_id: tgId, marketing_opt_in: nextVal }, 200, NO_STORE_HEADERS);
+  }
+
+  if (action === "send_direct_user") {
+    const tgId = sanitizeText(String(body.telegram_user_id || ""), 40);
+    const msgText = sanitizeText(String(body.message || ""), 1000);
+    if (!/^\d{5,20}$/.test(tgId)) {
+      return jsonErr("Telegram User ID invalid.", 400, NO_STORE_HEADERS);
+    }
+    if (!msgText || msgText.length < 2) {
+      return jsonErr("Scrie un mesaj (minim 2 caractere).", 400, NO_STORE_HEADERS);
+    }
+    const res = await sendTelegramMessage(
+      env,
+      tgId,
+      `<b>💅 Mesaj din partea Kamelia Nail Studio</b>\n\n${escapeHtml(msgText)}`,
+      { _eventType: "direct_message" }
+    );
+    await logAudit(env.DB, auth.staff, {
+      action: "telegram.direct_message",
+      entityType: "telegram",
+      entityId: tgId,
+      after: { sent: Boolean(res.ok), length: msgText.length },
+    });
+    if (!res.ok) {
+      return jsonErr(res.error || "Nu s-a putut trimite mesajul direct.", 502, NO_STORE_HEADERS);
+    }
+    return jsonOk({ sent: true, telegram_user_id: tgId }, 200, NO_STORE_HEADERS);
   }
 
   return jsonErr("Acțiune Telegram necunoscută.", 400, NO_STORE_HEADERS);

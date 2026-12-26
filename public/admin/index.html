@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="/assets/style.css?v=5">
+  <link rel="stylesheet" href="/assets/style.css?v=8">
   <style>
     html, body {
       overflow-x: clip;
@@ -60,9 +60,12 @@
   <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
     <div class="w-full max-w-md adm-card p-7 sm:p-9 space-y-6">
       <div class="text-center space-y-2">
-        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#FCFBF8] border border-[#E8E0D4]">
-          <img src="/assets/brand-mark.svg" alt="Kamelia" class="w-9 h-9">
-        </div>
+        <span class="kamelia-logo-3d-wrap w-14 h-14 mx-auto group">
+          <span class="kamelia-logo-3d-coin">
+            <img src="/assets/logo-kamelia-3d.png?v=1" alt="Kamelia 3D Crest" class="kamelia-logo-face">
+            <span class="kamelia-logo-face kamelia-logo-back" aria-hidden="true">K</span>
+          </span>
+        </span>
         <h1 class="font-editorial text-[32px] font-bold text-[#282824] leading-tight">Kamelia Admin</h1>
         <p class="text-[13px] text-[#282824]/75">Acces securizat exclusiv proprietar (OWNER)</p>
         <p id="authOwnerHint" class="hidden text-[11px] font-semibold text-[#244B3B] bg-[#ECF2EF] inline-block px-3 py-1 rounded-full"></p>
@@ -129,30 +132,35 @@
 
   <!-- AUTHENTICATED OWNER CONSOLE -->
   <div id="adminShell" class="hidden min-h-screen flex flex-col">
-    <!-- Top Sticky Bar -->
-    <header class="sticky top-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#E8E0D4]/65">
-      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <button id="mobileSidebarBtn" type="button" aria-label="Meniu Admin" class="lg:hidden w-9 h-9 rounded-full border border-[#E8E0D4] flex items-center justify-center text-[#282824]">
+    <!-- Top Sticky Bar (Matched to Main Site Emerald Translucent Header + 3D Animated Logo) -->
+    <header class="sticky top-0 z-40 bg-[#12B896]/20 backdrop-blur-md border-b border-[#12B896]/30 transition-shadow duration-300">
+      <div class="max-w-[1440px] mx-auto px-3 sm:px-6 h-16 sm:h-[74px] flex items-center justify-between gap-2 sm:gap-3">
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+          <button id="mobileSidebarBtn" type="button" aria-label="Meniu Admin" class="lg:hidden w-9 h-9 rounded-full bg-white/90 border border-[#244B3B]/25 flex items-center justify-center text-[#282824] shrink-0">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
           </button>
-          <a href="/admin/" id="adminLogoHomeLink" class="flex items-center gap-2.5 min-w-0" title="Dashboard Kamelia Admin">
-            <img src="/assets/brand-mark.svg" alt="Kamelia" class="w-8 h-8 rounded-lg shrink-0">
-            <div class="truncate">
-              <div class="font-editorial text-[21px] font-bold tracking-[0.06em] text-[#282824] leading-none">KAMELIA</div>
-              <div class="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.11em] sm:tracking-[0.2em] text-[#244B3B] truncate">OWNER Management</div>
+          <a href="/admin/" id="adminLogoHomeLink" class="flex items-center gap-2 sm:gap-3 shrink-0 group min-w-0" title="Dashboard Kamelia Admin">
+            <span class="kamelia-logo-3d-wrap w-9 h-9 sm:w-11 sm:h-11 shrink-0">
+              <span class="kamelia-logo-3d-coin">
+                <img src="/assets/logo-kamelia-3d.png?v=1" alt="Kamelia 3D Crest" class="kamelia-logo-face">
+                <span class="kamelia-logo-face kamelia-logo-back" aria-hidden="true">K</span>
+              </span>
+            </span>
+            <div class="leading-none min-w-0">
+              <div class="font-editorial text-[19px] sm:text-[24px] font-bold tracking-[0.08em] sm:tracking-[0.1em] text-[#282824] group-hover:text-[#244B3B] transition-colors">KAMELIA</div>
+              <div class="text-[8px] sm:text-[10px] font-semibold uppercase tracking-[0.16em] sm:tracking-[0.22em] text-[#244B3B] truncate mt-0.5">OWNER Management</div>
             </div>
           </a>
         </div>
 
-        <div class="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
-          <div id="adminChisinauClock" class="hidden sm:flex flex-col items-end leading-tight text-right pr-3 border-r border-[#E8E0D4]" aria-label="Ora Chișinău">
-            <span data-clock-city class="text-[9px] font-bold uppercase tracking-[0.18em] text-[#B69A69]">CHIȘINĂU</span>
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div id="adminChisinauClock" class="hidden sm:flex flex-col items-end leading-tight text-right pr-3 border-r border-[#244B3B]/20" aria-label="Ora Chișinău">
+            <span data-clock-city class="text-[9px] font-bold uppercase tracking-[0.18em] text-[#244B3B]">CHIȘINĂU</span>
             <span data-clock-time class="text-[13px] font-bold tabular-nums text-[#282824]"></span>
-            <span data-clock-date class="text-[10px] text-[#5A5952]"></span>
+            <span data-clock-date class="text-[10px] text-[#282824]/70"></span>
           </div>
-          <span id="ownerBadgeText" class="hidden md:inline-block px-3 py-1 rounded-full bg-[#FCFBF8] border border-[#E8E0D4] text-[11px] font-semibold text-[#282824]">OWNER</span>
-          <a href="/" target="_blank" rel="noopener noreferrer" title="Deschide site-ul public (vizibil pentru tine și când modul Mentenanță este activ)" class="px-3.5 py-1.5 rounded-full border border-[#E8E0D4] hover:border-[#244B3B] text-[12px] font-semibold text-[#282824] bg-white">Site ↗</a>
+          <span id="ownerBadgeText" class="hidden md:inline-block px-3 py-1 rounded-full bg-white/90 border border-[#E8E0D4] text-[11px] font-semibold text-[#282824]">OWNER</span>
+          <a href="/" target="_blank" rel="noopener noreferrer" title="Deschide site-ul public (vizibil pentru tine și când modul Mentenanță este activ)" class="px-3.5 py-1.5 rounded-full border border-[#E8E0D4] hover:border-[#244B3B] text-[12px] font-semibold text-[#282824] bg-white/90 transition">Site ↗</a>
           <button id="adminLogoutBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-[#282824] hover:bg-rose-700 text-white text-[12px] font-semibold transition">Ieșire</button>
         </div>
       </div>
@@ -1131,6 +1139,27 @@
                   <div id="tgStaffTgSummary" class="flex flex-wrap gap-2 text-[12px]"></div>
                 </div>
               </div>
+
+              <div id="tgSubscribersCard" class="adm-card p-5 sm:p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <h3 class="font-editorial text-[22px] font-bold text-[#282824]">Abonați &amp; Utilizatori Bot Telegram</h3>
+                      <span id="tgUsersCountBadge" class="px-2.5 py-0.5 rounded-full bg-[#ECF2EF] text-[#244B3B] text-[11px] font-bold tabular-nums">0 utilizatori</span>
+                    </div>
+                    <p class="text-[12px] text-[#5A5952]">Persoanele care au pornit botul Telegram, statusul abonării la promoții și trimitere mesaj direct.</p>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <input id="tgUsersSearchQ" type="search" placeholder="Caută nume, @user, tel..." class="adm-input !w-48 !py-1.5 !text-[12px]">
+                    <select id="tgUsersFilter" class="adm-input !w-auto !py-1.5 !text-[12px]">
+                      <option value="all">Toți utilizatorii</option>
+                      <option value="optin">Abonați promoții</option>
+                      <option value="phone">Cu telefon</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="tgSubscribersList" class="space-y-2 text-[12px]"></div>
+              </div>
             </div>
 
             <!-- Subtab 2: Notificări OWNER -->
@@ -1434,6 +1463,6 @@
 
   <script src="/assets/qrcode.js?v=1"></script>
   <script src="/assets/utils.js?v=7"></script>
-  <script src="/assets/admin.js?v=19"></script>
+  <script src="/assets/admin.js?v=20"></script>
 </body>
 </html>

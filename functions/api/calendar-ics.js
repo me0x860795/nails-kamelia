@@ -3,6 +3,7 @@ import { ensureBookingInspirationColumns } from "./utils/booking-schema.js";
 import { buildCalendarFeedIcs } from "./utils/calendar.js";
 import { isEmailConfigured, loadSettingsMap } from "./utils/email.js";
 import { NO_STORE_HEADERS, isSameOriginMutation, jsonErr, jsonOk, readPositiveInt, safeEqual } from "./utils/http.js";
+import { getOwnerTelegramTargets } from "./utils/telegram.js";
 
 async function getOrCreateCalendarFeedToken(db, rotate = false) {
   if (!rotate) {
@@ -104,7 +105,11 @@ export async function onRequestPost(context) {
   const rotate = url.searchParams.get("rotate") === "1";
 
   try {
-    const token = await getOrCreateCalendarFeedToken(env.DB, rotate);
+    const [token, settings] = await Promise.all([
+      getOrCreateCalendarFeedToken(env.DB, rotate),
+      loadSettingsMap(env.DB, { includeSecrets: true }).catch(() => ({})),
+    ]);
+    const tgTargets = await getOwnerTelegramTargets(env, settings).catch(() => []);
     const origin = url.origin;
     const feedUrl = `${origin}/api/calendar-ics?token=${encodeURIComponent(token)}`;
     const webcalUrl = feedUrl.replace(/^https?:\/\//i, "webcal://");
@@ -119,7 +124,10 @@ export async function onRequestPost(context) {
           email_configured: isEmailConfigured(env),
           gmail_configured: Boolean(env.GMAIL_WEBHOOK_URL),
           zoho_configured: Boolean(env.ZOHO_API_TOKEN),
-          telegram_configured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID),
+          telegram_configured: Boolean(
+            String(env.TELEGRAM_BOT_TOKEN || "").trim() &&
+              (tgTargets.length > 0 || String(env.TELEGRAM_CHAT_ID || "").trim())
+          ),
           cal_api_configured: Boolean(env.CAL_API_KEY),
         },
       },

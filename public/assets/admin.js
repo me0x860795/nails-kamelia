@@ -3569,6 +3569,8 @@
     telegram_delete_webhook: "Webhook Telegram deconectat",
     telegram_test_connection: "Mesaj test Telegram trimis",
     telegram_waitlist_delete: "Cerere listă așteptare ștearsă",
+    telegram_subscriber_toggle: "Statut abonare Telegram modificat",
+    telegram_direct_message: "Mesaj direct trimis pe Telegram",
     payment_create: "Încasare înregistrată",
     payment_refund: "Restituire plată înregistrată",
     payment_void: "Chitanță / încasare anulată",
@@ -3876,6 +3878,7 @@
       var cfg = res.config || {};
       var uStats = res.users_stats || {};
       state.tgDefaults = res.templates_defaults || {};
+      state.tgUsers = res.users || [];
       state.tgMessageLogs = res.message_logs || [];
 
       if (pillsEl) {
@@ -3886,9 +3889,15 @@
           pillHtml("Webhook Secret: " + (st.webhook_secret_configured ? "Configurat" : "Lipsește Secret"), st.webhook_secret_configured ? "ok" : "warn"),
           pillHtml("Bot: " + (botOk ? "@" + st.bot_info.username : (st.live_error || "Neconectat")), botOk ? "ok" : "warn"),
           pillHtml("Webhook: " + (whUrl ? "Activ" : "Inactiv"), whUrl ? "ok" : "neutral"),
-          pillHtml("Utilizatori TG: " + Number(uStats.total || 0) + " (" + Number(uStats.promo_opt_in || 0) + " abonați)", "neutral"),
+          '<button type="button" id="tgJumpSubscribersPill" class="px-3 py-1 rounded-full border font-semibold text-[11px] bg-[#ECF2EF] text-[#244B3B] border-[#244B3B]/30 hover:border-[#244B3B] transition cursor-pointer">' +
+            U.escapeHtml("Utilizatori TG: " + Number(uStats.total || 0) + " (" + Number(uStats.promo_opt_in || 0) + " abonați) ↓") +
+          "</button>",
           pillHtml("Ținte OWNER: " + ((st.owner_targets || []).length || 0), (st.owner_targets || []).length ? "ok" : "warn"),
         ].join("");
+        document.getElementById("tgJumpSubscribersPill")?.addEventListener("click", function () {
+          switchTgSubtab("conn");
+          document.getElementById("tgSubscribersCard")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
       }
 
       if (detailsEl) {
@@ -3979,6 +3988,7 @@
           : '<p class="text-[#5A5952]">Nicio notificare automată executată încă.</p>';
       }
 
+      renderTgSubscribers();
       renderTgMessageLogs();
     } catch (err) {
       if (detailsEl) {
@@ -3986,6 +3996,89 @@
       }
     }
   }
+
+  function renderTgSubscribers() {
+    var box = document.getElementById("tgSubscribersList");
+    var badge = document.getElementById("tgUsersCountBadge");
+    if (!box) return;
+    var all = Array.isArray(state.tgUsers) ? state.tgUsers : [];
+    var q = (document.getElementById("tgUsersSearchQ")?.value || "").trim().toLowerCase();
+    var flt = document.getElementById("tgUsersFilter")?.value || "all";
+
+    var rows = all.filter(function (u) {
+      if (flt === "optin" && Number(u.marketing_opt_in) !== 1) return false;
+      if (flt === "phone" && !String(u.phone || "").trim()) return false;
+      if (q) {
+        var hay = [u.first_name, u.last_name, u.client_name, u.username, u.phone, u.telegram_user_id].join(" ").toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    if (badge) {
+      var optCnt = all.filter(function (u) { return Number(u.marketing_opt_in) === 1; }).length;
+      badge.textContent = all.length + " total · " + optCnt + " abonați";
+    }
+
+    box.innerHTML = rows.length
+      ? rows.map(function (u) {
+          var fullName = [u.first_name, u.last_name].filter(Boolean).join(" ").trim() || u.client_name || "Utilizator Telegram";
+          var isOpt = Number(u.marketing_opt_in) === 1;
+          var hasPhone = Boolean(String(u.phone || "").trim());
+          var verified = Number(u.phone_verified) === 1;
+          return (
+            '<div class="p-3 rounded-2xl bg-[#FCFBF8] border border-[#E8E0D4] flex flex-wrap items-center justify-between gap-2.5">' +
+            '  <div class="min-w-0 space-y-0.5">' +
+            '    <div class="flex flex-wrap items-center gap-1.5">' +
+            '      <strong class="text-[13px] text-[#282824]">' + U.escapeHtml(fullName) + "</strong>" +
+            (u.username ? '<span class="text-[#244B3B] font-semibold">@' + U.escapeHtml(u.username) + "</span>" : "") +
+            '      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ' + (isOpt ? "bg-[#ECF2EF] text-[#244B3B]" : "bg-stone-100 text-stone-600") + '">' +
+            (isOpt ? "✓ Abonat promoții" : "Dezabonat") +
+            "</span>" +
+            (hasPhone
+              ? '<span class="px-2 py-0.5 rounded-full bg-white border border-[#E8E0D4] text-[10px] tabular-nums">📞 ' + U.escapeHtml(u.phone) + (verified ? " ✓" : "") + "</span>"
+              : '<span class="text-[10px] text-[#5A5952]">Fără telefon</span>') +
+            "    </div>" +
+            '    <div class="text-[11px] text-[#5A5952] tabular-nums">ID: ' + U.escapeHtml(String(u.telegram_user_id)) +
+            (u.client_name && u.client_name !== fullName ? " · Nume rezervări: " + U.escapeHtml(u.client_name) : "") +
+            " · Activ: " + U.escapeHtml(formatUtcToChisinau(u.updated_at || u.created_at)) +
+            "</div>" +
+            "  </div>" +
+            '  <div class="flex flex-wrap items-center gap-1.5 shrink-0">' +
+            '    <button type="button" data-tg-sub-toggle="' + U.escapeHtml(String(u.telegram_user_id)) + '" data-tg-opt="' + (isOpt ? "0" : "1") + '" class="px-3 py-1.5 rounded-full border border-[#E8E0D4] hover:border-[#244B3B] bg-white text-[11px] font-semibold">' +
+            (isOpt ? "Dezabonează" : "Abonează") +
+            "</button>" +
+            '    <button type="button" data-tg-sub-dm="' + U.escapeHtml(String(u.telegram_user_id)) + '" data-tg-name="' + U.escapeHtml(fullName) + '" class="px-3 py-1.5 rounded-full bg-[#244B3B] hover:bg-[#19372B] text-white text-[11px] font-semibold">✉️ Mesaj direct</button>' +
+            "  </div>" +
+            "</div>"
+          );
+        }).join("")
+      : '<p class="text-[#5A5952]">Niciun utilizator găsit conform filtrului.</p>';
+
+    box.querySelectorAll("[data-tg-sub-toggle]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        postTelegramAction("toggle_subscriber", {
+          telegram_user_id: btn.getAttribute("data-tg-sub-toggle"),
+          marketing_opt_in: Number(btn.getAttribute("data-tg-opt")),
+        });
+      });
+    });
+
+    box.querySelectorAll("[data-tg-sub-dm]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var name = btn.getAttribute("data-tg-name") || "client";
+        var msg = window.prompt("Mesaj direct Telegram către " + name + ":");
+        if (!msg || !msg.trim()) return;
+        postTelegramAction("send_direct_user", {
+          telegram_user_id: btn.getAttribute("data-tg-sub-dm"),
+          message: msg.trim(),
+        });
+      });
+    });
+  }
+
+  document.getElementById("tgUsersSearchQ")?.addEventListener("input", renderTgSubscribers);
+  document.getElementById("tgUsersFilter")?.addEventListener("change", renderTgSubscribers);
 
   function pillHtml(label, tone) {
     var cls =
@@ -4011,6 +4104,8 @@
       else if (action === "broadcast_promo") showToast("Promoția a fost trimisă la " + res.sent + "/" + res.total_subscribers + " abonate!", false);
       else if (action === "delete_waitlist") showToast("Înregistrare ștearsă din lista de așteptare.", false);
       else if (action === "resend_log") showToast("Mesaj Telegram retrimis cu succes!", false);
+      else if (action === "toggle_subscriber") showToast("Statut abonare actualizat.", false);
+      else if (action === "send_direct_user") showToast("Mesajul direct a fost trimis pe Telegram!", false);
       else if (action === "run_cron") {
         showToast("Verificările automate au fost executate.", false);
         if (outEl) {
