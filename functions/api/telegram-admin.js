@@ -119,7 +119,7 @@ export async function onRequestGet(context) {
        FROM telegram_users`
     ).first(),
     env.DB.prepare(
-      `SELECT w.id, w.client_name, w.client_phone, w.desired_date, w.notes, w.notified_at, w.created_at,
+      `SELECT w.id, w.client_name, w.client_phone, w.desired_date, w.status, w.notified_at, w.created_at,
               s.name_ro AS service_name
        FROM waitlist w
        LEFT JOIN services s ON s.id = w.service_id
@@ -127,9 +127,9 @@ export async function onRequestGet(context) {
        LIMIT 40`
     ).all(),
     env.DB.prepare(
-      `SELECT id, dispatch_key, dispatch_type, created_at
+      `SELECT dispatch_key, dispatch_type, details, created_at
        FROM telegram_dispatch_log
-       ORDER BY id DESC
+       ORDER BY created_at DESC, rowid DESC
        LIMIT 12`
     ).all(),
   ]);
