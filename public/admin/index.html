@@ -12,14 +12,20 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="/assets/style.css?v=5">
   <style>
+    html, body {
+      overflow-x: clip;
+    }
     .adm-card {
       background: #FFFFFF;
       border: 1px solid #E8E0D4;
       border-radius: 20px;
       box-shadow: 0 10px 30px -18px rgba(40, 40, 36, 0.14);
+      min-width: 0;
     }
     .adm-input {
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       padding: 0.625rem 0.875rem;
       border-radius: 12px;
       background-color: #FCFBF8;
@@ -248,14 +254,14 @@
                 <div id="dashDayScheduleGrid" class="overflow-x-auto"></div>
               </div>
 
-              <div class="grid md:grid-cols-2 gap-5">
-                <div class="adm-card p-5 space-y-3">
+              <div class="grid md:grid-cols-2 gap-5 min-w-0">
+                <div class="adm-card p-5 space-y-3 min-w-0">
                   <h3 class="font-editorial text-[22px] font-bold text-[#282824]">Servicii solicitate</h3>
-                  <div id="dashTopServices" class="space-y-2 text-[13px]"></div>
+                  <div id="dashTopServices" class="space-y-2 text-[13px] min-w-0"></div>
                 </div>
-                <div class="adm-card p-5 space-y-3">
+                <div class="adm-card p-5 space-y-3 min-w-0">
                   <h3 class="font-editorial text-[22px] font-bold text-[#282824]">Activitate specialiști</h3>
-                  <div id="dashStaffActivity" class="space-y-2 text-[13px]"></div>
+                  <div id="dashStaffActivity" class="space-y-2 text-[13px] min-w-0"></div>
                 </div>
               </div>
 
@@ -938,7 +944,7 @@
               <button type="button" id="finClosePayFormBtn" class="text-lg px-2">&times;</button>
             </div>
             <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <div class="sm:col-span-2"><label class="adm-label">Programare *</label><select id="finPayBookingId" required class="adm-input"></select></div>
+              <div class="sm:col-span-2 min-w-0"><label class="adm-label">Programare *</label><select id="finPayBookingId" required class="adm-input"></select></div>
               <div><label class="adm-label">Sumă (MDL) *</label><input id="finPayAmount" type="number" min="1" step="1" required class="adm-input" placeholder="ex: 400"></div>
               <div>
                 <label class="adm-label">Tip plată</label>
