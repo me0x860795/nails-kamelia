@@ -316,30 +316,30 @@
           <button id="mobileSidebarBtn" type="button" aria-label="Meniu Admin" class="lg:hidden w-9 h-9 rounded-full bg-white/90 border border-[#244B3B]/25 flex items-center justify-center text-[#282824] shrink-0">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
           </button>
-          <a href="/admin/" id="adminLogoHomeLink" class="flex items-center gap-2 sm:gap-3 shrink-0 group min-w-0" title="Dashboard Kamelia Admin">
-            <span class="kamelia-logo-3d-wrap w-9 h-9 sm:w-11 sm:h-11 shrink-0">
+          <a href="/admin/" id="adminLogoHomeLink" class="flex items-center gap-2 sm:gap-3 min-w-0 sm:shrink-0 group" title="Dashboard Kamelia Admin">
+            <span class="kamelia-logo-3d-wrap w-8 h-8 sm:w-11 sm:h-11 shrink-0">
               <span class="kamelia-logo-3d-coin">
                 <img src="/assets/logo-kamelia-3d.png?v=1" alt="Kamelia 3D Crest" class="kamelia-logo-face">
                 <span class="kamelia-logo-face kamelia-logo-back" aria-hidden="true">K</span>
               </span>
             </span>
             <div class="leading-none min-w-0">
-              <div class="font-editorial text-[19px] sm:text-[24px] font-bold tracking-[0.08em] sm:tracking-[0.1em] text-[#282824] group-hover:text-[#244B3B] transition-colors">KAMELIA</div>
-              <div class="text-[8px] sm:text-[10px] font-semibold uppercase tracking-[0.16em] sm:tracking-[0.22em] text-[#244B3B] truncate mt-0.5">OWNER Management</div>
+              <div class="font-editorial text-[17px] sm:text-[24px] font-bold tracking-[0.06em] sm:tracking-[0.1em] text-[#282824] group-hover:text-[#244B3B] transition-colors truncate">KAMELIA</div>
+              <div class="text-[7.5px] sm:text-[10px] font-semibold uppercase tracking-[0.12em] sm:tracking-[0.22em] text-[#244B3B] truncate mt-0.5">OWNER Management</div>
             </div>
           </a>
         </div>
 
-        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
           <div id="adminChisinauClock" class="hidden sm:flex flex-col items-end leading-tight text-right pr-3 border-r border-[#244B3B]/20" aria-label="Ora Chișinău">
             <span data-clock-city class="text-[9px] font-bold uppercase tracking-[0.18em] text-[#244B3B]">CHIȘINĂU</span>
             <span data-clock-time class="text-[13px] font-bold tabular-nums text-[#282824]"></span>
             <span data-clock-date class="text-[10px] text-[#282824]/70"></span>
           </div>
           <span id="ownerBadgeText" class="hidden md:inline-block px-3 py-1 rounded-full bg-white/90 border border-[#E8E0D4] text-[11px] font-semibold text-[#282824]">OWNER</span>
-          <button id="adminThemeToggleBtn" type="button" title="Comută între modul luminos și modul întunecat (Dark Mode)" class="admin-theme-toggle px-3 py-1.5 rounded-full border border-[#E8E0D4] hover:border-[#244B3B] text-[12px] font-semibold text-[#282824] bg-white/90 transition">🌙 Dark</button>
-          <a href="/" target="_blank" rel="noopener noreferrer" title="Deschide site-ul public (vizibil pentru tine și când modul Mentenanță este activ)" class="px-3.5 py-1.5 rounded-full border border-[#E8E0D4] hover:border-[#244B3B] text-[12px] font-semibold text-[#282824] bg-white/90 transition">Site ↗</a>
-          <button id="adminLogoutBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-[#282824] hover:bg-rose-700 text-white text-[12px] font-semibold transition">Ieșire</button>
+          <button id="adminThemeToggleBtn" type="button" title="Comută între modul luminos și modul întunecat (Dark Mode)" class="admin-theme-toggle px-2.5 sm:px-3 py-1.5 rounded-full border border-[#E8E0D4] hover:border-[#244B3B] text-[11px] sm:text-[12px] font-semibold text-[#282824] bg-white/90 transition"><span class="adm-theme-ico">🌙</span><span class="hidden sm:inline adm-theme-txt"> Dark</span></button>
+          <a href="/" target="_blank" rel="noopener noreferrer" title="Deschide site-ul public (vizibil pentru tine și când modul Mentenanță este activ)" class="px-2.5 sm:px-3.5 py-1.5 rounded-full border border-[#E8E0D4] hover:border-[#244B3B] text-[11px] sm:text-[12px] font-semibold text-[#282824] bg-white/90 transition">Site ↗</a>
+          <button id="adminLogoutBtn" type="button" class="px-2.5 sm:px-3.5 py-1.5 rounded-full bg-[#282824] hover:bg-rose-700 text-white text-[11px] sm:text-[12px] font-semibold transition">Ieșire</button>
         </div>
       </div>
     </header>
@@ -400,6 +400,8 @@
 
         <!-- 1. DASHBOARD -->
         <section id="panel-dashboard" class="tab-panel space-y-5">
+          <div id="dashPriorityApprovals" class="space-y-4"></div>
+
           <div class="adm-card p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
             <div>
               <h2 class="font-editorial text-[28px] font-bold text-[#282824]">Dashboard Salon</h2>
@@ -416,7 +418,6 @@
             </div>
           </div>
 
-          <div id="dashPriorityApprovals" class="space-y-4"></div>
           <div id="dashHeroCards" class="grid grid-cols-2 xl:grid-cols-4 gap-3.5"></div>
           <div id="dashFinSummaryCards" class="grid grid-cols-2 xl:grid-cols-4 gap-3.5"></div>
           <div id="dashKpis" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3"></div>
@@ -1642,6 +1643,6 @@
 
   <script src="/assets/qrcode.js?v=1"></script>
   <script src="/assets/utils.js?v=7"></script>
-  <script src="/assets/admin.js?v=21"></script>
+  <script src="/assets/admin.js?v=22"></script>
 </body>
 </html>

@@ -196,7 +196,14 @@
   function syncThemeToggleButtons() {
     var isDark = document.documentElement.classList.contains("adm-dark");
     document.querySelectorAll(".admin-theme-toggle").forEach(function (btn) {
-      btn.textContent = isDark ? "☀️ Light" : "🌙 Dark";
+      var ico = btn.querySelector(".adm-theme-ico");
+      var txt = btn.querySelector(".adm-theme-txt");
+      if (ico && txt) {
+        ico.textContent = isDark ? "☀️" : "🌙";
+        txt.textContent = isDark ? " Light" : " Dark";
+      } else {
+        btn.textContent = isDark ? "☀️ Light" : "🌙 Dark";
+      }
       btn.setAttribute("aria-pressed", isDark ? "true" : "false");
     });
   }
