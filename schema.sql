@@ -292,6 +292,7 @@ CREATE TABLE IF NOT EXISTS telegram_users (
   first_name TEXT NOT NULL DEFAULT '',
   last_name TEXT NOT NULL DEFAULT '',
   phone TEXT NOT NULL DEFAULT '',
+  phone_verified INTEGER NOT NULL DEFAULT 0,
   client_name TEXT NOT NULL DEFAULT '',
   birth_date TEXT NOT NULL DEFAULT '',
   lang TEXT NOT NULL DEFAULT 'ro',

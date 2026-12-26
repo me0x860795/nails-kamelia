@@ -216,8 +216,28 @@ async function renderTimeSlotsKeyboard(db, serviceId, staffId, dateStr, cbPrefix
   };
 }
 
+function getVerifiedClientPhone(userRow) {
+  return Number(userRow?.phone_verified) === 1 ? String(userRow?.phone || "").trim() : "";
+}
+
+async function loadOwnedClientBooking(db, bookingId, tgUserId, userRow) {
+  const verifiedPhone = getVerifiedClientPhone(userRow);
+  return db
+    .prepare(
+      `SELECT b.*, s.name AS staff_name, s.email AS staff_email, s.role AS staff_role,
+              s.telegram_user_id AS staff_tg, s.cal_link AS staff_cal_link
+       FROM bookings b
+       LEFT JOIN staff s ON s.id = b.staff_id
+       WHERE b.id = ?1
+         AND b.status IN ('pending', 'confirmed')
+         AND (b.client_telegram_id = ?2 OR (?3 != '' AND b.client_phone = ?3))`
+    )
+    .bind(Number(bookingId), String(tgUserId), verifiedPhone)
+    .first();
+}
+
 async function renderClientBookingsList(db, tgUserId, userRow) {
-  const phone = String(userRow?.phone || "").trim();
+  const phone = getVerifiedClientPhone(userRow);
   const nowCut = new Date(Date.now() - 2 * 3600 * 1000).toISOString().replace(/\.\d{3}Z$/, "Z");
   const { results } = await db
     .prepare(
@@ -235,13 +255,14 @@ async function renderClientBookingsList(db, tgUserId, userRow) {
 
   const list = results || [];
   if (list.length === 0) {
+    const emptyKb = [[{ text: "💅 Programează-te acum", callback_data: "cl:new" }]];
+    if (!phone) {
+      emptyKb.push([{ text: "📱 Verifică telefonul meu Telegram", callback_data: "cl:link_phone" }]);
+    }
+    emptyKb.push([{ text: "« Meniu principal", callback_data: "cl:menu" }]);
     return {
-      text: `📅 <b>Nu ai programări active momentan.</b>\n\nPoți face o programare nouă rapid sau îți poți lega numărul de telefon dacă ai rezervat anterior de pe site.`,
-      keyboard: [
-        [{ text: "💅 Programează-te acum", callback_data: "cl:new" }],
-        [{ text: "📱 Asociază număr de telefon", callback_data: "cl:link_phone" }],
-        [{ text: "« Meniu principal", callback_data: "cl:menu" }],
-      ],
+      text: `📅 <b>Nu ai programări active momentan.</b>\n\nPoți face o programare nouă rapid${phone ? "." : " sau îți poți confirma numărul propriu Telegram dacă ai rezervat de pe site."}`,
+      keyboard: emptyKb,
     };
   }
 
@@ -350,8 +371,16 @@ async function finalizeTelegramBooking(env, tgUserId, userRow, wiz) {
   }
 
   await db
-    .prepare("UPDATE telegram_users SET client_name = ?1, phone = ?2, state_step = '', state_json = '{}' WHERE telegram_user_id = ?3")
-    .bind(wiz.clientName, wiz.clientPhone, String(tgUserId))
+    .prepare(
+      `UPDATE telegram_users
+       SET client_name = ?1,
+           phone = CASE WHEN ?2 = 1 THEN ?3 ELSE phone END,
+           phone_verified = CASE WHEN ?2 = 1 THEN 1 ELSE phone_verified END,
+           state_step = '',
+           state_json = '{}'
+       WHERE telegram_user_id = ?4`
+    )
+    .bind(wiz.clientName, wiz.phoneVerified ? 1 : 0, wiz.clientPhone, String(tgUserId))
     .run();
 
   const settings = await loadSettingsMap(db, { includeSecrets: true }).catch(() => ({}));
@@ -587,8 +616,9 @@ export async function handleClientCallback({ env, cq, actorRoleInfo, userRow }) 
     const defaultName = userRow?.client_name || [userRow?.first_name, userRow?.last_name].filter(Boolean).join(" ").trim();
     if (defaultName.length >= 2) {
       wiz.clientName = defaultName;
-      if (userRow?.phone) {
+      if (Number(userRow?.phone_verified) === 1 && userRow?.phone) {
         wiz.clientPhone = userRow.phone;
+        wiz.phoneVerified = true;
         await setTgState(db, tid, "cl_bk_email", wiz);
         await sendTelegramMessage(
           env,
@@ -665,7 +695,7 @@ export async function handleClientCallback({ env, cq, actorRoleInfo, userRow }) 
     await sendTelegramMessage(
       env,
       chatId,
-      `📱 Scrie numărul tău de telefon (ex: <code>+37360000000</code> / <code>060000000</code>) sau apasă butonul:`,
+      `🔒 Pentru securitatea și confidențialitatea clientelor, asocierea telefonului se face <b>exclusiv</b> apăsând butonul oficial <b>«📱 Trimite numărul meu Telegram»</b> de mai jos:`,
       {
         reply_markup: {
           keyboard: [[{ text: "📱 Trimite numărul meu Telegram", request_contact: true }]],
@@ -679,8 +709,13 @@ export async function handleClientCallback({ env, cq, actorRoleInfo, userRow }) 
 
   m = /^cl:ca_ask:(\d+)$/.exec(data);
   if (m) {
-    await answerTelegramCallback(env, cq.id);
     const bkId = Number(m[1]);
+    const owned = await loadOwnedClientBooking(db, bkId, tid, userRow);
+    if (!owned) {
+      await answerTelegramCallback(env, cq.id, "Nu ai permisiunea să modifici această programare.", true);
+      return true;
+    }
+    await answerTelegramCallback(env, cq.id);
     await editTelegramMessage(
       env,
       chatId,
@@ -703,18 +738,10 @@ export async function handleClientCallback({ env, cq, actorRoleInfo, userRow }) 
   m = /^cl:ca_yes:(\d+)$/.exec(data);
   if (m) {
     const bkId = Number(m[1]);
-    const phone = String(userRow?.phone || "").trim();
-    const bk = await db
-      .prepare(
-        `SELECT b.*, s.name AS staff_name, s.email AS staff_email, s.role AS staff_role, s.telegram_user_id AS staff_tg, s.cal_link AS staff_cal_link
-         FROM bookings b LEFT JOIN staff s ON s.id = b.staff_id
-         WHERE b.id = ?1 AND (b.client_telegram_id = ?2 OR (?3 != '' AND b.client_phone = ?3))`
-      )
-      .bind(bkId, tid, phone)
-      .first();
+    const bk = await loadOwnedClientBooking(db, bkId, tid, userRow);
 
     if (!bk) {
-      await answerTelegramCallback(env, cq.id, "Nu am găsit această programare.", true);
+      await answerTelegramCallback(env, cq.id, "Nu ai permisiunea sau programarea nu mai este activă.", true);
       return true;
     }
 
@@ -739,17 +766,13 @@ export async function handleClientCallback({ env, cq, actorRoleInfo, userRow }) 
 
   m = /^cl:rs:(\d+)$/.exec(data);
   if (m) {
-    await answerTelegramCallback(env, cq.id);
     const bkId = Number(m[1]);
-    const phone = String(userRow?.phone || "").trim();
-    const bk = await db
-      .prepare("SELECT * FROM bookings WHERE id = ?1 AND (client_telegram_id = ?2 OR (?3 != '' AND client_phone = ?3))")
-      .bind(bkId, tid, phone)
-      .first();
+    const bk = await loadOwnedClientBooking(db, bkId, tid, userRow);
     if (!bk) {
-      await editTelegramMessage(env, chatId, msgId, "Programarea nu poate fi modificată.");
+      await answerTelegramCallback(env, cq.id, "Programarea nu poate fi modificată.", true);
       return true;
     }
+    await answerTelegramCallback(env, cq.id);
     const { text, keyboard } = await renderDatesKeyboard(db, bk.service_id || 1, String(bk.staff_id), `cl:rsd:${bkId}`, "cl:my");
     await editTelegramMessage(env, chatId, msgId, `✏️ <b>Reprogramare #${bkId}</b>\n${text}`, { reply_markup: { inline_keyboard: keyboard } });
     return true;
@@ -757,11 +780,14 @@ export async function handleClientCallback({ env, cq, actorRoleInfo, userRow }) 
 
   m = /^cl:rsd:(\d+):(\d{4}-\d{2}-\d{2})$/.exec(data);
   if (m) {
-    await answerTelegramCallback(env, cq.id);
     const bkId = Number(m[1]);
     const dt = m[2];
-    const bk = await db.prepare("SELECT * FROM bookings WHERE id = ?1").bind(bkId).first();
-    if (!bk) return true;
+    const bk = await loadOwnedClientBooking(db, bkId, tid, userRow);
+    if (!bk) {
+      await answerTelegramCallback(env, cq.id, "Programarea nu poate fi modificată.", true);
+      return true;
+    }
+    await answerTelegramCallback(env, cq.id);
     const { text, keyboard } = await renderTimeSlotsKeyboard(
       db, bk.service_id || 1, String(bk.staff_id), dt,
       `cl:rst:${bkId}:${dt}`,
@@ -775,17 +801,9 @@ export async function handleClientCallback({ env, cq, actorRoleInfo, userRow }) 
   if (m) {
     const [, rawId, dt, tm] = m;
     const bkId = Number(rawId);
-    const phone = String(userRow?.phone || "").trim();
-    const existing = await db
-      .prepare(
-        `SELECT b.*, s.name AS staff_name, s.email AS staff_email, s.role AS staff_role, s.telegram_user_id AS staff_tg, s.cal_link AS staff_cal_link
-         FROM bookings b LEFT JOIN staff s ON s.id = b.staff_id
-         WHERE b.id = ?1 AND (b.client_telegram_id = ?2 OR (?3 != '' AND b.client_phone = ?3))`
-      )
-      .bind(bkId, tid, phone)
-      .first();
+    const existing = await loadOwnedClientBooking(db, bkId, tid, userRow);
     if (!existing) {
-      await answerTelegramCallback(env, cq.id, "Programare negăsită.", true);
+      await answerTelegramCallback(env, cq.id, "Programare negăsită sau neautorizată.", true);
       return true;
     }
 
@@ -943,23 +961,34 @@ export async function handleClientTextOrContact({ env, msg, actorRoleInfo, userR
   const wiz = parseTgState(userRow);
 
   if (msg.contact && msg.contact.phone_number) {
+    const isOwnContact = Boolean(msg.contact.user_id) && String(msg.contact.user_id) === tid;
+    if (!isOwnContact) {
+      await sendTelegramMessage(
+        env,
+        chatId,
+        `🔒 Din motive de securitate, poți verifica exclusiv numărul tău propriu folosind butonul «📱 Trimite numărul meu Telegram» (nu contacte redirecționate).`
+      );
+      return true;
+    }
     const phCheck = parseAndValidatePhone(msg.contact.phone_number);
     const normPhone = phCheck.ok ? phCheck.phone : String(msg.contact.phone_number).trim();
     const cName = [msg.contact.first_name, msg.contact.last_name].filter(Boolean).join(" ").trim() || userRow?.client_name || "";
 
     await db
-      .prepare("UPDATE telegram_users SET phone = ?1, client_name = CASE WHEN ?2 != '' THEN ?2 ELSE client_name END WHERE telegram_user_id = ?3")
+      .prepare("UPDATE telegram_users SET phone = ?1, phone_verified = 1, client_name = CASE WHEN ?2 != '' THEN ?2 ELSE client_name END WHERE telegram_user_id = ?3")
       .bind(normPhone, cName, tid)
       .run();
     userRow.phone = normPhone;
+    userRow.phone_verified = 1;
 
     if (step === "cl_bk_phone") {
       wiz.clientPhone = normPhone;
+      wiz.phoneVerified = true;
       await setTgState(db, tid, "cl_bk_email", wiz);
       await sendTelegramMessage(
         env,
         chatId,
-        `📱 Telefon salvat: <b>${escapeHtml(normPhone)}</b>\n\n✉️ Scrie acum <b>adresa ta de Email</b> (obligatoriu, pentru confirmarea programării):`,
+        `📱 Telefon verificat: <b>${escapeHtml(normPhone)}</b>\n\n✉️ Scrie acum <b>adresa ta de Email</b> (obligatoriu, pentru confirmarea programării):`,
         { reply_markup: { remove_keyboard: true } }
       );
       return true;
@@ -967,7 +996,7 @@ export async function handleClientTextOrContact({ env, msg, actorRoleInfo, userR
 
     await setTgState(db, tid, "", {});
     const { text, keyboard } = await renderClientBookingsList(db, tid, userRow);
-    await sendTelegramMessage(env, chatId, `📱 Telefon conectat: <b>${escapeHtml(normPhone)}</b>\n\n${text}`, {
+    await sendTelegramMessage(env, chatId, `📱 Telefon verificat: <b>${escapeHtml(normPhone)}</b>\n\n${text}`, {
       reply_markup: { inline_keyboard: keyboard },
     });
     return true;
@@ -977,17 +1006,18 @@ export async function handleClientTextOrContact({ env, msg, actorRoleInfo, userR
   if (!text) return false;
 
   if (step === "cl_link_phone") {
-    const chk = parseAndValidatePhone(text);
-    if (!chk.ok) {
-      await sendTelegramMessage(env, chatId, `⚠️ ${escapeHtml(chk.error)}`);
-      return true;
-    }
-    await db.prepare("UPDATE telegram_users SET phone = ?1, state_step = '', state_json = '{}' WHERE telegram_user_id = ?2").bind(chk.phone, tid).run();
-    userRow.phone = chk.phone;
-    const { text: listTxt, keyboard } = await renderClientBookingsList(db, tid, userRow);
-    await sendTelegramMessage(env, chatId, `✅ Telefon asociat: <b>${escapeHtml(chk.phone)}</b>\n\n${listTxt}`, {
-      reply_markup: { inline_keyboard: keyboard },
-    });
+    await sendTelegramMessage(
+      env,
+      chatId,
+      `🔒 Pentru a proteja programările clientelor, asocierea telefonului nu se poate face prin mesaj scris. Apasă butonul oficial <b>«📱 Trimite numărul meu Telegram»</b> de mai jos sau /start pentru meniu.`,
+      {
+        reply_markup: {
+          keyboard: [[{ text: "📱 Trimite numărul meu Telegram", request_contact: true }]],
+          one_time_keyboard: true,
+          resize_keyboard: true,
+        },
+      }
+    );
     return true;
   }
 
@@ -1014,8 +1044,9 @@ export async function handleClientTextOrContact({ env, msg, actorRoleInfo, userR
       return true;
     }
     wiz.clientName = text;
-    if (userRow?.phone) {
+    if (Number(userRow?.phone_verified) === 1 && userRow?.phone) {
       wiz.clientPhone = userRow.phone;
+      wiz.phoneVerified = true;
       await setTgState(db, tid, "cl_bk_email", wiz);
       await sendTelegramMessage(env, chatId, `✉️ Scrie acum <b>adresa ta de Email</b> (obligatoriu, pentru confirmarea oficială):`);
     } else {
@@ -1043,6 +1074,7 @@ export async function handleClientTextOrContact({ env, msg, actorRoleInfo, userR
       return true;
     }
     wiz.clientPhone = chk.phone;
+    wiz.phoneVerified = false;
     await setTgState(db, tid, "cl_bk_email", wiz);
     await sendTelegramMessage(env, chatId, `✉️ Scrie acum <b>adresa ta de Email</b> (obligatoriu, pentru confirmarea programării):`, {
       reply_markup: { remove_keyboard: true },

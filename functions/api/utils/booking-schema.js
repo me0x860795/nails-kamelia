@@ -26,6 +26,7 @@ export async function ensureBookingInspirationColumns(db) {
   await safeAddColumn(db, "bookings", "reminder_2h_sent INTEGER NOT NULL DEFAULT 0");
   await safeAddColumn(db, "bookings", "feedback_sent INTEGER NOT NULL DEFAULT 0");
   await safeAddColumn(db, "staff", "can_self_confirm INTEGER NOT NULL DEFAULT 0");
+  await safeAddColumn(db, "telegram_users", "phone_verified INTEGER NOT NULL DEFAULT 0");
   await db.batch([
     db.prepare(`
       CREATE TABLE IF NOT EXISTS telegram_users (
@@ -34,6 +35,7 @@ export async function ensureBookingInspirationColumns(db) {
         first_name TEXT NOT NULL DEFAULT '',
         last_name TEXT NOT NULL DEFAULT '',
         phone TEXT NOT NULL DEFAULT '',
+        phone_verified INTEGER NOT NULL DEFAULT 0,
         client_name TEXT NOT NULL DEFAULT '',
         birth_date TEXT NOT NULL DEFAULT '',
         lang TEXT NOT NULL DEFAULT 'ro',

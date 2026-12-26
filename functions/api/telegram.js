@@ -102,9 +102,21 @@ export async function onRequestPost(context) {
       const cq = update.callback_query;
       const fromUser = cq.from;
       const tid = String(fromUser?.id || "");
+      const cqChatId = String(cq.message?.chat?.id || "");
+      const cqChatType = String(cq.message?.chat?.type || "private");
+      const allowedGroup = String(env.TELEGRAM_CHAT_ID || "").trim();
+      if (cqChatType !== "private" && (!allowedGroup || cqChatId !== allowedGroup)) {
+        await answerTelegramCallback(env, cq.id, "Folosește botul doar în chat privat 1-la-1.", true);
+        return jsonOk({ ignored: "unauthorized_group_callback" });
+      }
       const userRow = await upsertTelegramUser(env.DB, fromUser);
       const actorInfo = await resolveTelegramActor(env.DB, settings, tid);
       const data = String(cq.data || "");
+
+      if (cqChatType !== "private" && (data.startsWith("cl:") || data.startsWith("fb:"))) {
+        await answerTelegramCallback(env, cq.id, "Meniu disponibil exclusiv în chat privat cu botul.", true);
+        return jsonOk({ ignored: "client_callback_in_group" });
+      }
 
       if (data.startsWith("rv:")) {
         await handleReviewCallback({ env, cq, actorInfo });
@@ -129,6 +141,21 @@ export async function onRequestPost(context) {
       const tid = String(fromUser.id);
       const chatId = String(msg.chat?.id || "");
       const isPrivate = msg.chat?.type === "private";
+      const allowedGroup = String(env.TELEGRAM_CHAT_ID || "").trim();
+
+      if (!isPrivate) {
+        if (!allowedGroup || chatId !== allowedGroup) {
+          return jsonOk({ ignored: "non_private_chat" });
+        }
+        const actorInfo = await resolveTelegramActor(env.DB, settings, tid);
+        const rawGroupText = sanitizeText(msg.text || "", 400);
+        const gCmd = rawGroupText ? rawGroupText.split(/\s+/)[0].split("@")[0].toLowerCase() : "";
+        if (gCmd === "/admin" && (actorInfo.isOwner || actorInfo.isStaff)) {
+          await sendAdminWelcome(env, chatId, actorInfo);
+        }
+        return jsonOk({ processed: "group_message" });
+      }
+
       const userRow = await upsertTelegramUser(env.DB, fromUser);
       const actorInfo = await resolveTelegramActor(env.DB, settings, tid);
       const rawText = sanitizeText(msg.text || "", 400);
@@ -146,13 +173,6 @@ export async function onRequestPost(context) {
           `🆔 <b>Identificare Telegram</b>\n\n<b>User ID (numeric):</b> <code>${escapeHtml(tid)}</code>\n<b>Chat ID:</b> <code>${escapeHtml(chatId)}</code>\n<b>Rol recunoscut:</b> ${roleLabel}\n\n<i>Copiază User ID-ul în panoul /admin → Telegram sau Profil Angajat pentru acces administrativ.</i>`
         );
         return jsonOk({ processed: "myid" });
-      }
-
-      if (!isPrivate) {
-        if (cmd === "/admin" && (actorInfo.isOwner || actorInfo.isStaff)) {
-          await sendAdminWelcome(env, chatId, actorInfo);
-        }
-        return jsonOk({ processed: "group_message" });
       }
 
       if (cmd === "/start" || cmd === "/menu") {
