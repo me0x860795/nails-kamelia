@@ -600,6 +600,7 @@
               (Number(b.paid_amount_mdl) > 0 ? '<strong class="text-[#282824]">' + Number(b.paid_amount_mdl) + " MDL</strong>" : "") +
               "  </div>" +
               renderInspoBadgeHtml(b) +
+              (isCalFailedBooking(b) ? '<div><span class="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-bold">⚠️ Cal.com eșuat</span></div>' : "") +
               "</button>"
             );
           }).join("")
@@ -1240,7 +1241,7 @@
   function bookingPillHtml(bk, compact) {
     var sb = STATUS_BADGES[bk.status] || STATUS_BADGES.pending;
     var calWarn = isCalFailedBooking(bk)
-      ? '<div class="text-[10px] font-bold text-amber-700 truncate mt-0.5">⚠️ Cal.com</div>'
+      ? '<div class="mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-bold">⚠️ Cal.com eșuat</span></div>'
       : "";
     return (
       '<button type="button" data-edit-booking="' + bk.id + '" class="w-full text-left p-2.5 rounded-xl border transition hover:shadow-sm ' + sb.cls + '">' +
