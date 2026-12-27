@@ -1227,8 +1227,21 @@
     }
   }
 
+  function isCalFailedBooking(bk) {
+    return (
+      !bk.cal_external_id &&
+      bk.cal_sync_status === "failed" &&
+      bk.status !== "cancelled" &&
+      bk.status !== "completed" &&
+      bk.status !== "no_show"
+    );
+  }
+
   function bookingPillHtml(bk, compact) {
     var sb = STATUS_BADGES[bk.status] || STATUS_BADGES.pending;
+    var calWarn = isCalFailedBooking(bk)
+      ? '<div class="text-[10px] font-bold text-amber-700 truncate mt-0.5">⚠️ Cal.com</div>'
+      : "";
     return (
       '<button type="button" data-edit-booking="' + bk.id + '" class="w-full text-left p-2.5 rounded-xl border transition hover:shadow-sm ' + sb.cls + '">' +
       '  <div class="flex items-center justify-between gap-2">' +
@@ -1237,6 +1250,7 @@
       "  </div>" +
       '  <div class="text-[12px] font-bold text-[#282824] truncate mt-0.5">' + U.escapeHtml(bk.client_name) + "</div>" +
       (compact ? (bk.inspiration_image_url || bk.inspiration_note ? '<div class="text-[10px] font-semibold text-[#244B3B] truncate">💅 Model</div>' : "") : '<div class="text-[11px] opacity-85 truncate">' + U.escapeHtml(bk.service) + " · " + U.escapeHtml(bk.staff_name || bk.staff_name_snapshot || "") + "</div>" + renderInspoBadgeHtml(bk)) +
+      calWarn +
       "</button>"
     );
   }
@@ -1335,6 +1349,7 @@
               '      <span class="font-bold text-[13px] tabular-nums text-[#282824]">' + U.escapeHtml(b.local_date + " " + b.local_time) + "</span>" +
               '      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border ' + sb.cls + '">' + U.escapeHtml(sb.label) + "</span>" +
               (b.payment_status !== "unpaid" ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">' + U.escapeHtml(b.paid_amount_mdl + " MDL") + "</span>" : "") +
+              (isCalFailedBooking(b) ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-bold">⚠️ Cal.com eșuat</span>' : "") +
               "    </div>" +
               '    <div class="text-[13px] font-bold text-[#282824]">' + U.escapeHtml(b.client_name) + " · " + U.escapeHtml(b.client_phone) + "</div>" +
               '    <div class="text-[12px] text-[#282824]/70">' + U.escapeHtml(b.service) + " · Specialist: " + U.escapeHtml(b.staff_name || b.staff_name_snapshot) + "</div>" +
@@ -1683,8 +1698,16 @@
       : bk.cal_sync_status === "failed"
         ? "⚠️ Cal.com eroare: " + (bk.cal_sync_error || "")
         : "ℹ️ Cal.com API nesincronizat (folosește butonul Google Calendar sau .ics)";
+    var calTip = !bk.cal_external_id && bk.cal_sync_status === "failed"
+      ? '<div class="text-[10px] text-amber-800">Sfat: pentru vizite trecute schimbă statutul în „Finalizată”. Pentru vizite viitoare verifică în Cal.com → Limits (Minimum notice / Future bookings) și apasă „↻ Reîncearcă Cal.com”.</div>'
+      : "";
     document.getElementById("ebNotifStatus").innerHTML =
-      "<div>" + U.escapeHtml(emailLbl) + "</div><div>" + U.escapeHtml(calLbl) + "</div>";
+      "<div>" + U.escapeHtml(emailLbl) + "</div><div>" + U.escapeHtml(calLbl) + "</div>" + calTip;
+
+    var retryCalBtn = document.getElementById("ebRetryCalBtn");
+    if (retryCalBtn) {
+      retryCalBtn.classList.toggle("hidden", !(!bk.cal_external_id && bk.status === "confirmed"));
+    }
 
     var gcalLink = document.getElementById("ebGcalLink");
     if (gcalLink) {
@@ -1699,13 +1722,15 @@
     document.getElementById("modalBookingEdit").classList.remove("hidden");
   }
 
-  async function saveBookingEdit(statusOverride) {
+  async function saveBookingEdit(statusOverride, opts) {
     var btn = document.getElementById("ebSubmitBtn");
     var qConf = document.getElementById("ebQuickConfirmBtn");
     var qCanc = document.getElementById("ebQuickCancelBtn");
+    var qCal = document.getElementById("ebRetryCalBtn");
     if (btn) btn.disabled = true;
     if (qConf) qConf.disabled = true;
     if (qCanc) qCanc.disabled = true;
+    if (qCal) qCal.disabled = true;
 
     try {
       if (statusOverride) {
@@ -1726,26 +1751,31 @@
         paid_amount_mdl: paidRaw === "" ? null : Number(paidRaw),
         notes: document.getElementById("ebNotes").value.trim(),
       };
+      if (opts && opts.retryCal) {
+        payload.retry_cal_sync = true;
+      }
       var sid = document.getElementById("ebServiceId").value;
       if (sid) payload.service_id = Number(sid);
 
       var res = await U.apiFetch("/api/bookings", { method: "PUT", json: payload });
       var n = res.notifications || {};
       var msg = chosenStatus === "confirmed"
-        ? "Programare confirmată!"
+        ? ((opts && opts.retryCal) ? "Sincronizare Cal.com verificată." : "Programare confirmată!")
         : chosenStatus === "cancelled"
           ? "Programare respinsă / anulată."
           : "Programare actualizată.";
       if (chosenStatus === "confirmed" || chosenStatus === "cancelled") {
-        if (n.email === "sent") {
-          msg += " Email trimis clientei ✓.";
-        } else if (n.email === "not_configured") {
-          msg += " ⚠️ Email netrimis (adaugă GMAIL_WEBHOOK_URL).";
-        } else if (n.email === "failed") {
-          msg += " ⚠️ Eroare la trimitere email.";
+        if (!(opts && opts.retryCal)) {
+          if (n.email === "sent") {
+            msg += " Email trimis clientei ✓.";
+          } else if (n.email === "not_configured") {
+            msg += " ⚠️ Email netrimis (adaugă GMAIL_WEBHOOK_URL).";
+          } else if (n.email === "failed") {
+            msg += " ⚠️ Eroare la trimitere email.";
+          }
         }
         if (n.calcom === "synced") {
-          msg += " Cal.com ✓.";
+          msg += " Cal.com sincronizat ✓.";
         } else if (n.calcom === "failed") {
           var calErr = (res.booking && res.booking.cal_sync_error) ? res.booking.cal_sync_error : "verifică orarul în Cal.com";
           msg += " ⚠️ Cal.com nu s-a sincronizat: " + calErr + ".";
@@ -1763,6 +1793,7 @@
       if (btn) btn.disabled = false;
       if (qConf) qConf.disabled = false;
       if (qCanc) qCanc.disabled = false;
+      if (qCal) qCal.disabled = false;
     }
   }
 
@@ -1773,6 +1804,10 @@
 
   document.getElementById("ebQuickConfirmBtn")?.addEventListener("click", function () {
     saveBookingEdit("confirmed");
+  });
+
+  document.getElementById("ebRetryCalBtn")?.addEventListener("click", function () {
+    saveBookingEdit("confirmed", { retryCal: true });
   });
 
   document.getElementById("ebQuickCancelBtn")?.addEventListener("click", function () {

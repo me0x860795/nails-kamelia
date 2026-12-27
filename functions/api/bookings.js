@@ -803,6 +803,29 @@ async function handleBookingUpdate(context) {
         await notifyOwnerBookingChange(env, "modify", updated, nextStaffRow, auth.staff.name, settingsSecretMap);
         await notifyWaitlistForFreedSlot(env, existing, settingsSecretMap).catch(() => {});
       }
+    } else if (
+      nextStatus === "confirmed" &&
+      wasConfirmed &&
+      !rescheduled &&
+      !updated.cal_external_id &&
+      (Boolean(b.retry_cal_sync) || updated.cal_sync_status === "failed")
+    ) {
+      // Safe Cal.com-only retry on already-confirmed bookings without re-sending client emails
+      const calRes = await syncBookingToCalCom(env, updated, nextStaffRow);
+      if (calRes.ok) {
+        updated.cal_external_id = calRes.calExternalId || updated.cal_external_id;
+        updated.cal_sync_status = "synced";
+        updated.cal_sync_error = "";
+        notifInfo.notifications.calcom = "synced";
+      } else if (calRes.notConfigured) {
+        updated.cal_sync_status = "not_configured";
+        updated.cal_sync_error = "";
+        notifInfo.notifications.calcom = "not_configured";
+      } else {
+        updated.cal_sync_status = "failed";
+        updated.cal_sync_error = String(calRes.error || "").slice(0, 200);
+        notifInfo.notifications.calcom = "failed";
+      }
     } else if (nextStatus === "cancelled" && !wasCancelled) {
       let calRes = { ok: false, skipped: true };
       if (existing.cal_external_id) {

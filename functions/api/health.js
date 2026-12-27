@@ -94,7 +94,7 @@ export async function onRequestGet(context) {
         "SELECT COUNT(*) AS c FROM bookings WHERE status IN ('confirmed', 'cancelled') AND notification_status = 'failed'"
       ).first(),
       env.DB.prepare(
-        "SELECT COUNT(*) AS c FROM bookings WHERE status IN ('pending', 'confirmed') AND cal_sync_status = 'failed'"
+        "SELECT COUNT(*) AS c FROM bookings WHERE status IN ('pending', 'confirmed') AND cal_sync_status = 'failed' AND datetime(booking_time) >= datetime('now')"
       ).first(),
       env.DB.prepare(
         "SELECT COUNT(*) AS c FROM bookings WHERE status = 'pending' AND datetime(created_at) <= datetime('now', '-30 minutes')"
