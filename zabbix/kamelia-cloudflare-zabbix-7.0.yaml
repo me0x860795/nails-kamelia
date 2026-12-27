@@ -1,0 +1,1035 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: ebdf54ecd047461fa3cb0102a990e735
+      name: 'Templates/Cloud'
+  templates:
+    - uuid: 324cdf4b67d24962bd6568f55341ae51
+      template: 'Cloudflare Kamelia Monitor by HTTP'
+      name: 'Cloudflare Kamelia Monitor by HTTP'
+      description: |
+        Monitorizare completă pentru Kamelia (Cloudflare Plan Free fără costuri suplimentare):
+        1. Sănătate internă aplicație /api/health (D1 DB, latență, Mentenanță, Cron Telegram, integrări).
+        2. Disponibilitate și timp de răspuns pentru https://kamelia.md și https://nails.kamelia.md (+ /api/services).
+        3. Infrastructură Cloudflare REST (status zonă kamelia.md, expirare SSL Edge, ultimul deploy Pages nails-kamelia).
+        4. Analytics Cloudflare GraphQL compatibil Plan Free (cereri 24h, cache hit %, trafic MB, amenințări, coduri 2xx/4xx/5xx).
+      groups:
+        - name: 'Templates/Cloud'
+      macros:
+        - macro: '{$CF.API.TOKEN}'
+          value: ''
+          description: 'Cloudflare API Token Read-Only (Zone:Read, Analytics:Read, SSL & Certificates:Read, Cloudflare Pages:Read)'
+        - macro: '{$CF.ZONE.ID}'
+          value: ''
+          description: 'Zone ID pentru domeniul kamelia.md (Cloudflare Dashboard -> kamelia.md -> Overview -> API -> Zone ID)'
+        - macro: '{$CF.ACCOUNT.ID}'
+          value: 'db9ebe0de017cf61f1aabfe6f22fd78d'
+          description: 'Cloudflare Account ID'
+        - macro: '{$CF.PAGES.PROJECT}'
+          value: 'nails-kamelia'
+          description: 'Numele proiectului Cloudflare Pages'
+        - macro: '{$KAMELIA.NAILS.URL}'
+          value: 'https://nails.kamelia.md'
+          description: 'URL complet site programări'
+        - macro: '{$KAMELIA.ROOT.URL}'
+          value: 'https://kamelia.md'
+          description: 'URL complet domeniu principal'
+        - macro: '{$KAMELIA.HEALTH.TOKEN}'
+          value: ''
+          description: 'Opțional: token HEALTH_CHECK_TOKEN dacă este configurat ca secret în Cloudflare Pages'
+        - macro: '{$KAMELIA.CRON.MAX_AGE_MIN}'
+          value: '60'
+          description: 'Prag maxim (minute) fără rulare a cron-ului Telegram'
+        - macro: '{$CF.SSL.MIN_DAYS}'
+          value: '14'
+          description: 'Prag minim (zile) până la expirarea certificatului SSL Cloudflare Edge'
+        - macro: '{$CF.5XX.MAX_24H}'
+          value: '25'
+          description: 'Prag alertă erori HTTP 5xx pe Cloudflare în ultimele 24h'
+        - macro: '{$CF.THREATS.MAX_24H}'
+          value: '200'
+          description: 'Prag informativ amenințări blocate de Cloudflare în ultimele 24h'
+      valuemaps:
+        - uuid: 5e4f5fbd59e8457989e1b65b414c0d5e
+          name: 'Kamelia Service State'
+          mappings:
+            - value: '0'
+              newvalue: 'Eroare / Indisponibil'
+            - value: '1'
+              newvalue: 'Activ / OK'
+        - uuid: 44e1d577d35f4e9d8a5c777230cca2bf
+          name: 'Kamelia Config State'
+          mappings:
+            - value: '0'
+              newvalue: 'Eroare / Eșuat'
+            - value: '1'
+              newvalue: 'Activ / Reușit'
+            - value: '2'
+              newvalue: 'Neconfigurat / Fără permisiuni token'
+        - uuid: 6c3c34b6f3d641efa26d7de07bcae387
+          name: 'Kamelia Maintenance State'
+          mappings:
+            - value: '0'
+              newvalue: 'Public activ'
+            - value: '1'
+              newvalue: 'Mod Mentenanță ACTIV'
+      items:
+        # ======================== 1. HEALTH CHECK APLICAȚIE (/api/health) ========================
+        - uuid: c54548d51c6c4f148110899b3d14ec12
+          name: 'Kamelia Health API: Raw JSON'
+          type: HTTP_AGENT
+          key: 'kamelia.health.raw'
+          delay: 1m
+          history: 1d
+          trends: '0'
+          value_type: TEXT
+          url: '{$KAMELIA.NAILS.URL}/api/health'
+          status_codes: '200,503'
+          timeout: 10s
+          headers:
+            - name: 'Accept'
+              value: 'application/json'
+            - name: 'X-Health-Token'
+              value: '{$KAMELIA.HEALTH.TOKEN}'
+          tags:
+            - tag: component
+              value: raw
+            - tag: target
+              value: nails.kamelia.md
+
+        - uuid: 9894a1ea4cc443139bbe9e731bff95f1
+          name: 'Kamelia Health API: Status general'
+          type: DEPENDENT
+          key: 'kamelia.health.ok'
+          delay: '0'
+          history: 30d
+          valuemap:
+            name: 'Kamelia Service State'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.ok_num'
+          master_item:
+            key: 'kamelia.health.raw'
+          tags:
+            - tag: component
+              value: health
+          triggers:
+            - uuid: ddc1342c81dc45a288d77d31ec873656
+              expression: 'last(/Cloudflare Kamelia Monitor by HTTP/kamelia.health.ok)=0 or nodata(/Cloudflare Kamelia Monitor by HTTP/kamelia.health.ok,5m)=1'
+              name: '[NAILS.KAMELIA.MD] Endpoint-ul /api/health este degradat sau indisponibil'
+              priority: HIGH
+              description: 'Aplicația nails.kamelia.md nu a răspuns cu status OK pe /api/health.'
+              tags:
+                - tag: scope
+                  value: availability
+
+        - uuid: 115d891b17c648d59843770758328900
+          name: 'Cloudflare D1 Database: Stare conexiune'
+          type: DEPENDENT
+          key: 'kamelia.health.d1.ok'
+          delay: '0'
+          history: 30d
+          valuemap:
+            name: 'Kamelia Service State'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.d1_ok'
+          master_item:
+            key: 'kamelia.health.raw'
+          tags:
+            - tag: component
+              value: database
+          triggers:
+            - uuid: f24dfbf28fbe488092b8ed88a7d9ccab
+              expression: 'last(/Cloudflare Kamelia Monitor by HTTP/kamelia.health.d1.ok)=0'
+              name: '[D1 DATABASE] Baza de date nails-kamelia-db nu răspunde'
+              priority: DISASTER
+              description: 'Interogarea SELECT 1 pe Cloudflare D1 a eșuat.'
+              tags:
+                - tag: scope
+                  value: availability
+
+        - uuid: 86359dab9e57428c9f114e015604b60a
+          name: 'Cloudflare D1 Database: Latență interogare'
+          type: DEPENDENT
+          key: 'kamelia.health.d1.latency'
+          delay: '0'
+          history: 30d
+          units: ms
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.d1_latency_ms'
+          master_item:
+            key: 'kamelia.health.raw'
+          tags:
+            - tag: component
+              value: database
+
+        - uuid: 83659a86b5544b93a7e30df38e7ac1a9
+          name: 'Nails Kamelia: Mod Mentenanță'
+          type: DEPENDENT
+          key: 'kamelia.health.maintenance'
+          delay: '0'
+          history: 30d
+          valuemap:
+            name: 'Kamelia Maintenance State'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.maintenance_mode'
+          master_item:
+            key: 'kamelia.health.raw'
+          tags:
+            - tag: component
+              value: app
+          triggers:
+            - uuid: 44c75a24a477489cafb2cae3c21f42c5
+              expression: 'last(/Cloudflare Kamelia Monitor by HTTP/kamelia.health.maintenance)=1'
+              name: '[NAILS.KAMELIA.MD] Modul Mentenanță este ACTIV (vizitatorii văd /mentenanta)'
+              priority: INFO
+              description: 'Notificare informativă: site-ul public afișează pagina de mentenanță (503).'
+              tags:
+                - tag: scope
+                  value: notice
+
+        - uuid: 1ee45d7a0c56438db6de747df2e10db1
+          name: 'Telegram Cron Worker: Vechime ultimă rulare'
+          type: DEPENDENT
+          key: 'kamelia.health.cron.age'
+          delay: '0'
+          history: 30d
+          value_type: FLOAT
+          units: min
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.cron_age_minutes'
+          master_item:
+            key: 'kamelia.health.raw'
+          tags:
+            - tag: component
+              value: cron
+          triggers:
+            - uuid: 45d44079f898498faa48ceecc45698a8
+              expression: 'last(/Cloudflare Kamelia Monitor by HTTP/kamelia.health.cron.age)>{$KAMELIA.CRON.MAX_AGE_MIN}'
+              name: '[TELEGRAM CRON] Worker-ul kamelia-telegram-cron nu a rulat de peste {$KAMELIA.CRON.MAX_AGE_MIN} min'
+              priority: WARNING
+              description: 'Ultimul heartbeat al cron-ului de remindere/rapoarte Telegram depășește pragul configurat.'
+              tags:
+                - tag: scope
+                  value: automation
+
+        - uuid: cfc0220bd26c4940a64f6929e5fa820c
+          name: 'Kamelia App: Programări în așteptare'
+          type: DEPENDENT
+          key: 'kamelia.health.pending.bookings'
+          delay: '0'
+          history: 30d
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.pending_bookings'
+          master_item:
+            key: 'kamelia.health.raw'
+          tags:
+            - tag: component
+              value: business
+
+        - uuid: d5f18232f959454a820185d7a4fb265a
+          name: 'Kamelia App: Recenzii în așteptare'
+          type: DEPENDENT
+          key: 'kamelia.health.pending.reviews'
+          delay: '0'
+          history: 30d
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.pending_reviews'
+          master_item:
+            key: 'kamelia.health.raw'
+          tags:
+            - tag: component
+              value: business
+
+        - uuid: 0953bc7b0b30482cbb758ef31692b597
+          name: 'Integrare Telegram Bot: Configurat'
+          type: DEPENDENT
+          key: 'kamelia.health.telegram.ok'
+          delay: '0'
+          history: 30d
+          valuemap:
+            name: 'Kamelia Service State'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.telegram_configured'
+          master_item:
+            key: 'kamelia.health.raw'
+          tags:
+            - tag: component
+              value: integrations
+
+        - uuid: 5aeea762c32344bbb37325217dd5dd29
+          name: 'Integrare Email Studio: Configurat'
+          type: DEPENDENT
+          key: 'kamelia.health.email.ok'
+          delay: '0'
+          history: 30d
+          valuemap:
+            name: 'Kamelia Service State'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.email_configured'
+          master_item:
+            key: 'kamelia.health.raw'
+          tags:
+            - tag: component
+              value: integrations
+
+        - uuid: fe1af6f3ff85401d9af668f681ce77a4
+          name: 'Integrare Cal.com API: Configurat'
+          type: DEPENDENT
+          key: 'kamelia.health.calcom.ok'
+          delay: '0'
+          history: 30d
+          valuemap:
+            name: 'Kamelia Service State'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.data.calcom_configured'
+          master_item:
+            key: 'kamelia.health.raw'
+          tags:
+            - tag: component
+              value: integrations
+
+        # ======================== 2. DISPONIBILITATE & LATENȚĂ SITE-URI ========================
+        - uuid: 9058bb176b41484983ef88babb4b1a38
+          name: 'Kamelia Sites HTTP Probe: Raw JSON'
+          type: SCRIPT
+          key: 'kamelia.sites.probe.raw'
+          delay: 1m
+          history: 1d
+          trends: '0'
+          value_type: TEXT
+          timeout: 15s
+          parameters:
+            - name: root_url
+              value: '{$KAMELIA.ROOT.URL}'
+            - name: nails_url
+              value: '{$KAMELIA.NAILS.URL}'
+          params: |
+            var params = JSON.parse(value);
+            function probe(url) {
+              var out = { ok: 0, status: 0, ms: 0, err: '' };
+              if (!url) return out;
+              var req = new HttpRequest();
+              req.addHeader('User-Agent: Zabbix-Kamelia-Monitor/1.0');
+              var t0 = new Date().getTime();
+              try {
+                req.get(url);
+                out.ms = Math.max(0, new Date().getTime() - t0);
+                out.status = parseInt(req.getStatus(), 10) || 0;
+                out.ok = (out.status >= 200 && out.status < 400) ? 1 : 0;
+              } catch (e) {
+                out.ms = Math.max(0, new Date().getTime() - t0);
+                out.status = parseInt(req.getStatus(), 10) || 0;
+                out.ok = 0;
+                out.err = String(e);
+              }
+              return out;
+            }
+            var rRoot = probe(params.root_url);
+            var rNails = probe(params.nails_url + '/');
+            var rSvc = probe(params.nails_url + '/api/services');
+            return JSON.stringify({
+              root_ok: rRoot.ok,
+              root_status: rRoot.status,
+              root_ms: rRoot.ms,
+              nails_status: rNails.status,
+              nails_ms: rNails.ms,
+              services_ok: rSvc.ok,
+              services_status: rSvc.status,
+              services_ms: rSvc.ms
+            });
+          tags:
+            - tag: component
+              value: raw
+
+        - uuid: 66e0bdbfa15649c0b9cb3c6748241b19
+          name: 'Site kamelia.md: Disponibilitate'
+          type: DEPENDENT
+          key: 'kamelia.site.root.ok'
+          delay: '0'
+          history: 30d
+          valuemap:
+            name: 'Kamelia Service State'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.root_ok'
+          master_item:
+            key: 'kamelia.sites.probe.raw'
+          tags:
+            - tag: target
+              value: kamelia.md
+          triggers:
+            - uuid: fe369505f5594258a16a03b47b1bab4a
+              expression: 'max(/Cloudflare Kamelia Monitor by HTTP/kamelia.site.root.ok,#2)=0'
+              name: '[KAMELIA.MD] Site-ul principal https://kamelia.md nu răspunde corect'
+              priority: HIGH
+              description: 'Două verificări consecutive pe kamelia.md au returnat eroare HTTP sau timeout.'
+              tags:
+                - tag: scope
+                  value: availability
+
+        - uuid: 663050aa1fdc4a78bc2c978e67735303
+          name: 'Site kamelia.md: Cod HTTP'
+          type: DEPENDENT
+          key: 'kamelia.site.root.status'
+          delay: '0'
+          history: 30d
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.root_status'
+          master_item:
+            key: 'kamelia.sites.probe.raw'
+          tags:
+            - tag: target
+              value: kamelia.md
+
+        - uuid: 8176063a36e443b285eab75ebe23a649
+          name: 'Site kamelia.md: Timp de răspuns'
+          type: DEPENDENT
+          key: 'kamelia.site.root.latency'
+          delay: '0'
+          history: 30d
+          units: ms
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.root_ms'
+          master_item:
+            key: 'kamelia.sites.probe.raw'
+          tags:
+            - tag: target
+              value: kamelia.md
+
+        - uuid: e1e7b29ef5cf4d10acdc8ea0abccf029
+          name: 'Site nails.kamelia.md: Cod HTTP'
+          type: DEPENDENT
+          key: 'kamelia.site.nails.status'
+          delay: '0'
+          history: 30d
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.nails_status'
+          master_item:
+            key: 'kamelia.sites.probe.raw'
+          tags:
+            - tag: target
+              value: nails.kamelia.md
+          triggers:
+            - uuid: adc316915aab4fff86b031c66d62f9b9
+              expression: '(last(/Cloudflare Kamelia Monitor by HTTP/kamelia.site.nails.status)=0 or last(/Cloudflare Kamelia Monitor by HTTP/kamelia.site.nails.status)>=500) and last(/Cloudflare Kamelia Monitor by HTTP/kamelia.health.maintenance)=0'
+              name: '[NAILS.KAMELIA.MD] Site-ul https://nails.kamelia.md este căzut sau returnează 5xx'
+              priority: HIGH
+              description: 'Se declanșează doar când Modul Mentenanță este oprit.'
+              tags:
+                - tag: scope
+                  value: availability
+
+        - uuid: b41bb81a282c4d33846831ec9b215b90
+          name: 'Site nails.kamelia.md: Timp de răspuns'
+          type: DEPENDENT
+          key: 'kamelia.site.nails.latency'
+          delay: '0'
+          history: 30d
+          units: ms
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.nails_ms'
+          master_item:
+            key: 'kamelia.sites.probe.raw'
+          tags:
+            - tag: target
+              value: nails.kamelia.md
+
+        - uuid: 874f2e7bffba437a9af568d0861352d4
+          name: 'API /api/services: Disponibilitate'
+          type: DEPENDENT
+          key: 'kamelia.site.services.ok'
+          delay: '0'
+          history: 30d
+          valuemap:
+            name: 'Kamelia Service State'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.services_ok'
+          master_item:
+            key: 'kamelia.sites.probe.raw'
+          tags:
+            - tag: target
+              value: nails.kamelia.md
+          triggers:
+            - uuid: a82fbfd3cf9b4e1e86e148f6dfbea94b
+              expression: 'max(/Cloudflare Kamelia Monitor by HTTP/kamelia.site.services.ok,#2)=0'
+              name: '[NAILS.KAMELIA.MD] API-ul public /api/services nu răspunde cu HTTP 200'
+              priority: HIGH
+              tags:
+                - tag: scope
+                  value: availability
+
+        - uuid: a96ea99967d748b097113c172be83c91
+          name: 'API /api/services: Timp de răspuns'
+          type: DEPENDENT
+          key: 'kamelia.site.services.latency'
+          delay: '0'
+          history: 30d
+          units: ms
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.services_ms'
+          master_item:
+            key: 'kamelia.sites.probe.raw'
+          tags:
+            - tag: target
+              value: nails.kamelia.md
+
+        # ======================== 3. CLOUDFLARE ZONE, SSL & PAGES REST API ========================
+        - uuid: b1423277c8024f1daf7bd6e6ab18ca47
+          name: 'Cloudflare REST API (Zone, SSL, Pages): Raw JSON'
+          type: SCRIPT
+          key: 'cloudflare.infra.raw'
+          delay: 5m
+          history: 1d
+          trends: '0'
+          value_type: TEXT
+          timeout: 15s
+          parameters:
+            - name: api_token
+              value: '{$CF.API.TOKEN}'
+            - name: zone_id
+              value: '{$CF.ZONE.ID}'
+            - name: account_id
+              value: '{$CF.ACCOUNT.ID}'
+            - name: pages_project
+              value: '{$CF.PAGES.PROJECT}'
+          params: |
+            var params = JSON.parse(value);
+            var out = {
+              zone_ok: 2,
+              zone_paused: 0,
+              zone_status: 'unconfigured',
+              zone_plan: '',
+              ssl_days_left: -1,
+              pages_deploy_ok: 2,
+              pages_status: 'unconfigured',
+              pages_commit: '',
+              error: ''
+            };
+            if (!params.api_token || !params.zone_id) {
+              out.error = 'Configurează {$CF.API.TOKEN} și {$CF.ZONE.ID}';
+              return JSON.stringify(out);
+            }
+            function cfGet(path) {
+              var req = new HttpRequest();
+              req.addHeader('Authorization: Bearer ' + params.api_token);
+              req.addHeader('Content-Type: application/json');
+              var raw = req.get('https://api.cloudflare.com/client/v4' + path);
+              var code = parseInt(req.getStatus(), 10) || 0;
+              var parsed = null;
+              try { parsed = JSON.parse(raw); } catch (e) { parsed = null; }
+              return { code: code, body: parsed };
+            }
+            try {
+              var zRes = cfGet('/zones/' + params.zone_id);
+              if (zRes.body && zRes.body.success && zRes.body.result) {
+                var zr = zRes.body.result;
+                out.zone_status = String(zr.status || 'unknown');
+                out.zone_ok = (out.zone_status === 'active') ? 1 : 0;
+                out.zone_paused = zr.paused ? 1 : 0;
+                out.zone_plan = (zr.plan && zr.plan.name) ? String(zr.plan.name) : '';
+              } else {
+                out.zone_ok = 0;
+                out.zone_status = 'http_' + zRes.code;
+              }
+            } catch (e1) {
+              out.zone_ok = 0;
+              out.error += 'zone:' + String(e1) + '; ';
+            }
+            try {
+              var sRes = cfGet('/zones/' + params.zone_id + '/ssl/certificate_packs?status=all');
+              if (sRes.body && sRes.body.success && sRes.body.result && sRes.body.result.length) {
+                var nowMs = new Date().getTime();
+                var minDays = 99999;
+                var foundCert = false;
+                var packs = sRes.body.result;
+                for (var i = 0; i < packs.length; i++) {
+                  var certs = packs[i].certificates || [];
+                  for (var j = 0; j < certs.length; j++) {
+                    if (certs[j].expires_on) {
+                      var expMs = Date.parse(certs[j].expires_on);
+                      if (!isNaN(expMs)) {
+                        var dLeft = (expMs - nowMs) / 86400000;
+                        if (dLeft < minDays) minDays = dLeft;
+                        foundCert = true;
+                      }
+                    }
+                  }
+                }
+                if (foundCert) out.ssl_days_left = Math.round(minDays * 10) / 10;
+              }
+            } catch (e2) {
+              out.error += 'ssl:' + String(e2) + '; ';
+            }
+            if (params.account_id && params.pages_project) {
+              try {
+                var pRes = cfGet('/accounts/' + params.account_id + '/pages/projects/' + params.pages_project + '/deployments?per_page=1');
+                if (pRes.body && pRes.body.success && pRes.body.result && pRes.body.result.length) {
+                  var dep = pRes.body.result[0];
+                  var st = (dep.latest_stage && dep.latest_stage.status) ? String(dep.latest_stage.status) : 'unknown';
+                  out.pages_status = st;
+                  out.pages_deploy_ok = (st === 'success') ? 1 : ((st === 'active' || st === 'idle') ? 1 : 0);
+                  var ch = (dep.deployment_trigger && dep.deployment_trigger.metadata && dep.deployment_trigger.metadata.commit_hash) ? String(dep.deployment_trigger.metadata.commit_hash) : '';
+                  out.pages_commit = ch ? ch.substring(0, 7) : '';
+                } else {
+                  out.pages_status = 'http_' + pRes.code;
+                }
+              } catch (e3) {
+                out.error += 'pages:' + String(e3) + '; ';
+              }
+            }
+            return JSON.stringify(out);
+          tags:
+            - tag: component
+              value: raw
+            - tag: cloudflare
+              value: rest
+
+        - uuid: a2971bbe2315437889de148fc721c624
+          name: 'Cloudflare Zone kamelia.md: Stare activă'
+          type: DEPENDENT
+          key: 'cloudflare.zone.ok'
+          delay: '0'
+          history: 30d
+          valuemap:
+            name: 'Kamelia Config State'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.zone_ok'
+          master_item:
+            key: 'cloudflare.infra.raw'
+          tags:
+            - tag: cloudflare
+              value: zone
+          triggers:
+            - uuid: 13d90f280c494b5781a3ba60ecfc55f0
+              expression: 'last(/Cloudflare Kamelia Monitor by HTTP/cloudflare.zone.ok)=0'
+              name: '[CLOUDFLARE] Zona DNS kamelia.md nu este activă'
+              priority: AVERAGE
+              tags:
+                - tag: scope
+                  value: cloudflare
+            - uuid: 0b1014f77d8b4a828555e4fefe724603
+              expression: 'last(/Cloudflare Kamelia Monitor by HTTP/cloudflare.zone.ok)=2'
+              name: '[CLOUDFLARE] Monitorizarea API nu este configurată încă ({$CF.API.TOKEN} / {$CF.ZONE.ID})'
+              priority: INFO
+              description: 'Completează macro-urile {$CF.API.TOKEN} și {$CF.ZONE.ID} pe host.'
+              tags:
+                - tag: scope
+                  value: configuration
+
+        - uuid: fd3521296f9c42de8d39c4b01286e065
+          name: 'Cloudflare Zone kamelia.md: Paused'
+          type: DEPENDENT
+          key: 'cloudflare.zone.paused'
+          delay: '0'
+          history: 30d
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.zone_paused'
+          master_item:
+            key: 'cloudflare.infra.raw'
+          tags:
+            - tag: cloudflare
+              value: zone
+          triggers:
+            - uuid: 25d6566f1b194c9f9fd8a3494d52eea7
+              expression: 'last(/Cloudflare Kamelia Monitor by HTTP/cloudflare.zone.paused)=1'
+              name: '[CLOUDFLARE] Proxy-ul Cloudflare pentru kamelia.md este pus pe PAUZĂ'
+              priority: HIGH
+              tags:
+                - tag: scope
+                  value: cloudflare
+
+        - uuid: 151d0990d14340ad9fe14da4cc1f5ab2
+          name: 'Cloudflare Zone kamelia.md: Status text'
+          type: DEPENDENT
+          key: 'cloudflare.zone.status'
+          delay: '0'
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.zone_status'
+          master_item:
+            key: 'cloudflare.infra.raw'
+          tags:
+            - tag: cloudflare
+              value: zone
+
+        - uuid: bce1da94205349398c63e248b0fa6dd0
+          name: 'Cloudflare Zone kamelia.md: Plan activ'
+          type: DEPENDENT
+          key: 'cloudflare.zone.plan'
+          delay: '0'
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.zone_plan'
+          master_item:
+            key: 'cloudflare.infra.raw'
+          tags:
+            - tag: cloudflare
+              value: zone
+
+        - uuid: 9166f82048f047be89708763f833f8ad
+          name: 'Cloudflare SSL Edge: Zile rămase până la expirare'
+          type: DEPENDENT
+          key: 'cloudflare.ssl.days_left'
+          delay: '0'
+          history: 30d
+          value_type: FLOAT
+          units: days
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.ssl_days_left'
+          master_item:
+            key: 'cloudflare.infra.raw'
+          tags:
+            - tag: cloudflare
+              value: ssl
+          triggers:
+            - uuid: 6bc271f405e04310a5256c376e0b0370
+              expression: 'last(/Cloudflare Kamelia Monitor by HTTP/cloudflare.ssl.days_left)>=0 and last(/Cloudflare Kamelia Monitor by HTTP/cloudflare.ssl.days_left)<{$CF.SSL.MIN_DAYS}'
+              name: '[SSL] Certificatul Cloudflare Edge pentru kamelia.md expiră în mai puțin de {$CF.SSL.MIN_DAYS} zile'
+              priority: WARNING
+              tags:
+                - tag: scope
+                  value: security
+
+        - uuid: 4a2d47ef383546e4b4d43e11bd760b3a
+          name: 'Cloudflare Pages (nails-kamelia): Status ultimul deploy'
+          type: DEPENDENT
+          key: 'cloudflare.pages.deploy.ok'
+          delay: '0'
+          history: 30d
+          valuemap:
+            name: 'Kamelia Config State'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.pages_deploy_ok'
+          master_item:
+            key: 'cloudflare.infra.raw'
+          tags:
+            - tag: cloudflare
+              value: pages
+          triggers:
+            - uuid: 0f08f91326d54e3197253de12665ec53
+              expression: 'last(/Cloudflare Kamelia Monitor by HTTP/cloudflare.pages.deploy.ok)=0'
+              name: '[PAGES] Ultimul deploy pe nails-kamelia a EȘUAT'
+              priority: HIGH
+              tags:
+                - tag: scope
+                  value: deployment
+
+        - uuid: 6ce844100d7d44179b2064dc2864d519
+          name: 'Cloudflare Pages (nails-kamelia): Commit & Stare'
+          type: DEPENDENT
+          key: 'cloudflare.pages.deploy.status'
+          delay: '0'
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.pages_status'
+          master_item:
+            key: 'cloudflare.infra.raw'
+          tags:
+            - tag: cloudflare
+              value: pages
+
+        # ======================== 4. CLOUDFLARE GRAPHQL ANALYTICS (FREE PLAN) ========================
+        - uuid: a9c7ecf6659a472db54512b447693b72
+          name: 'Cloudflare GraphQL Analytics (24h, Free Plan): Raw JSON'
+          type: SCRIPT
+          key: 'cloudflare.analytics.raw'
+          delay: 5m
+          history: 1d
+          trends: '0'
+          value_type: TEXT
+          timeout: 15s
+          parameters:
+            - name: api_token
+              value: '{$CF.API.TOKEN}'
+            - name: zone_id
+              value: '{$CF.ZONE.ID}'
+          params: |
+            var params = JSON.parse(value);
+            var out = {
+              requests_24h: 0,
+              cached_requests_24h: 0,
+              cache_hit_pct: 0,
+              traffic_mb_24h: 0,
+              threats_24h: 0,
+              page_views_24h: 0,
+              http_2xx_24h: 0,
+              http_4xx_24h: 0,
+              http_5xx_24h: 0,
+              gql_error: ''
+            };
+            if (!params.api_token || !params.zone_id) {
+              out.gql_error = 'unconfigured';
+              return JSON.stringify(out);
+            }
+            function pad2(n) { return n < 10 ? ('0' + n) : String(n); }
+            function toUtcIso(ms) {
+              var d = new Date(ms);
+              return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()) +
+                'T' + pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ':' + pad2(d.getUTCSeconds()) + 'Z';
+            }
+            var nowMs = new Date().getTime();
+            var startIso = toUtcIso(nowMs - 86400000);
+            var endIso = toUtcIso(nowMs);
+            var gqlQuery = 'query($zoneTag:String!,$start:Time!,$end:Time!){viewer{zones(filter:{zoneTag:$zoneTag}){httpRequests1hGroups(limit:48,orderBy:[datetime_ASC],filter:{datetime_geq:$start,datetime_lt:$end}){sum{requests cachedRequests bytes threats pageViews responseStatusMap{edgeResponseStatus requests}}}}}}';
+            try {
+              var req = new HttpRequest();
+              req.addHeader('Authorization: Bearer ' + params.api_token);
+              req.addHeader('Content-Type: application/json');
+              var raw = req.post('https://api.cloudflare.com/client/v4/graphql', JSON.stringify({
+                query: gqlQuery,
+                variables: { zoneTag: params.zone_id, start: startIso, end: endIso }
+              }));
+              var parsed = JSON.parse(raw);
+              if (parsed.errors && parsed.errors.length) {
+                out.gql_error = String(parsed.errors[0].message || 'graphql_error');
+                return JSON.stringify(out);
+              }
+              var zones = (parsed.data && parsed.data.viewer && parsed.data.viewer.zones) ? parsed.data.viewer.zones : [];
+              var groups = (zones.length && zones[0].httpRequests1hGroups) ? zones[0].httpRequests1hGroups : [];
+              var bytesSum = 0;
+              for (var i = 0; i < groups.length; i++) {
+                var s = groups[i].sum || {};
+                out.requests_24h += Number(s.requests || 0);
+                out.cached_requests_24h += Number(s.cachedRequests || 0);
+                bytesSum += Number(s.bytes || 0);
+                out.threats_24h += Number(s.threats || 0);
+                out.page_views_24h += Number(s.pageViews || 0);
+                var smap = s.responseStatusMap || [];
+                for (var j = 0; j < smap.length; j++) {
+                  var code = parseInt(smap[j].edgeResponseStatus, 10) || 0;
+                  var cnt = Number(smap[j].requests || 0);
+                  if (code >= 200 && code < 300) out.http_2xx_24h += cnt;
+                  else if (code >= 400 && code < 500) out.http_4xx_24h += cnt;
+                  else if (code >= 500 && code < 600) out.http_5xx_24h += cnt;
+                }
+              }
+              out.traffic_mb_24h = Math.round((bytesSum / 1048576) * 100) / 100;
+              out.cache_hit_pct = out.requests_24h > 0 ? Math.round((out.cached_requests_24h / out.requests_24h) * 1000) / 10 : 0;
+            } catch (e) {
+              out.gql_error = String(e);
+            }
+            return JSON.stringify(out);
+          tags:
+            - tag: component
+              value: raw
+            - tag: cloudflare
+              value: graphql
+
+        - uuid: 319f8b337c8d402a96af6201b7be3240
+          name: 'Cloudflare Analytics (24h): Cereri HTTP totale'
+          type: DEPENDENT
+          key: 'cloudflare.analytics.requests'
+          delay: '0'
+          history: 90d
+          units: req
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.requests_24h'
+          master_item:
+            key: 'cloudflare.analytics.raw'
+          tags:
+            - tag: cloudflare
+              value: analytics
+
+        - uuid: 4962e62091834f42a86ead2052fdacb5
+          name: 'Cloudflare Analytics (24h): Cereri din Cache'
+          type: DEPENDENT
+          key: 'cloudflare.analytics.cached_requests'
+          delay: '0'
+          history: 90d
+          units: req
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.cached_requests_24h'
+          master_item:
+            key: 'cloudflare.analytics.raw'
+          tags:
+            - tag: cloudflare
+              value: analytics
+
+        - uuid: e517f8a17a60488a99684437649d1729
+          name: 'Cloudflare Analytics (24h): Rată Cache Hit'
+          type: DEPENDENT
+          key: 'cloudflare.analytics.cache_hit_pct'
+          delay: '0'
+          history: 90d
+          value_type: FLOAT
+          units: '%'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.cache_hit_pct'
+          master_item:
+            key: 'cloudflare.analytics.raw'
+          tags:
+            - tag: cloudflare
+              value: analytics
+
+        - uuid: 3671be29a7e24ca4a2f4084d32d8ef75
+          name: 'Cloudflare Analytics (24h): Trafic total'
+          type: DEPENDENT
+          key: 'cloudflare.analytics.traffic_mb'
+          delay: '0'
+          history: 90d
+          value_type: FLOAT
+          units: MB
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.traffic_mb_24h'
+          master_item:
+            key: 'cloudflare.analytics.raw'
+          tags:
+            - tag: cloudflare
+              value: analytics
+
+        - uuid: aba60c4c74fd497494b03b5e4a45bc01
+          name: 'Cloudflare Analytics (24h): Amenințări blocate'
+          type: DEPENDENT
+          key: 'cloudflare.analytics.threats'
+          delay: '0'
+          history: 90d
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.threats_24h'
+          master_item:
+            key: 'cloudflare.analytics.raw'
+          tags:
+            - tag: cloudflare
+              value: security
+          triggers:
+            - uuid: c2039953249c48f38b6dd940af9e44e5
+              expression: 'last(/Cloudflare Kamelia Monitor by HTTP/cloudflare.analytics.threats)>{$CF.THREATS.MAX_24H}'
+              name: '[CLOUDFLARE SECURITY] Peste {$CF.THREATS.MAX_24H} amenințări detectate/blocate în ultimele 24h'
+              priority: INFO
+              tags:
+                - tag: scope
+                  value: security
+
+        - uuid: c3aeef01ebe3458bbcf5f98933422001
+          name: 'Cloudflare Analytics (24h): Vizualizări pagină'
+          type: DEPENDENT
+          key: 'cloudflare.analytics.page_views'
+          delay: '0'
+          history: 90d
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.page_views_24h'
+          master_item:
+            key: 'cloudflare.analytics.raw'
+          tags:
+            - tag: cloudflare
+              value: analytics
+
+        - uuid: bd0341b739f4499abf4707339f98967f
+          name: 'Cloudflare Analytics (24h): Răspunsuri 2xx'
+          type: DEPENDENT
+          key: 'cloudflare.analytics.http_2xx'
+          delay: '0'
+          history: 90d
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.http_2xx_24h'
+          master_item:
+            key: 'cloudflare.analytics.raw'
+          tags:
+            - tag: cloudflare
+              value: analytics
+
+        - uuid: 03c396ef89ec4ff8a98fe5d0104749e9
+          name: 'Cloudflare Analytics (24h): Răspunsuri 4xx'
+          type: DEPENDENT
+          key: 'cloudflare.analytics.http_4xx'
+          delay: '0'
+          history: 90d
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.http_4xx_24h'
+          master_item:
+            key: 'cloudflare.analytics.raw'
+          tags:
+            - tag: cloudflare
+              value: analytics
+
+        - uuid: f3a27eab85c942999b70d971f7beaeb4
+          name: 'Cloudflare Analytics (24h): Răspunsuri 5xx'
+          type: DEPENDENT
+          key: 'cloudflare.analytics.http_5xx'
+          delay: '0'
+          history: 90d
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.http_5xx_24h'
+          master_item:
+            key: 'cloudflare.analytics.raw'
+          tags:
+            - tag: cloudflare
+              value: analytics
+          triggers:
+            - uuid: 12d4a826bae14357b80d191fb6507a52
+              expression: 'last(/Cloudflare Kamelia Monitor by HTTP/cloudflare.analytics.http_5xx)>{$CF.5XX.MAX_24H} and last(/Cloudflare Kamelia Monitor by HTTP/kamelia.health.maintenance)=0'
+              name: '[CLOUDFLARE] Peste {$CF.5XX.MAX_24H} erori HTTP 5xx în ultimele 24h'
+              priority: WARNING
+              tags:
+                - tag: scope
+                  value: availability

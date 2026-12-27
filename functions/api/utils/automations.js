@@ -567,6 +567,16 @@ export async function executeAutomatedDispatches(env, opts = {}) {
     }
   }
 
+  await env.DB.prepare(
+    `INSERT INTO settings (key, value, updated_at)
+     VALUES ('cron_last_heartbeat_at', datetime('now'), datetime('now'))
+     ON CONFLICT(key) DO UPDATE SET
+       value = excluded.value,
+       updated_at = datetime('now')`
+  )
+    .run()
+    .catch(() => {});
+
   return { ok: true, chisinau_now: `${now.date} ${now.time}`, summary };
 }
 
