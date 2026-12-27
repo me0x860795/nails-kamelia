@@ -1254,8 +1254,8 @@ zabbix_export:
               value: rest
           triggers:
             - uuid: fb983874469647c6a981ad5961e12864
-              expression: 'last(/Cloudflare Kamelia Monitor by HTTP/cloudflare.zone.ok)=0 and length(last(/Cloudflare Kamelia Monitor by HTTP/cloudflare.infra.error))>0'
-              name: '[CLOUDFLARE API] Eroare REST API (verifică tokenul sau permisiunile)'
+              expression: 'last(/Cloudflare Kamelia Monitor by HTTP/cloudflare.zone.ok)=0 and length(last(/Cloudflare Kamelia Monitor by HTTP/cloudflare.infra.error))>0 and length(last(/Cloudflare Kamelia Monitor by HTTP/cloudflare.infra.error,#2))>0'
+              name: '[CLOUDFLARE API] Eroare REST API: {ITEM.LASTVALUE}'
               priority: AVERAGE
               tags:
                 - tag: scope
@@ -1300,25 +1300,51 @@ zabbix_export:
               return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()) +
                 'T' + pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ':' + pad2(d.getUTCSeconds()) + 'Z';
             }
-            var nowMs = new Date().getTime();
-            var startIso = toUtcIso(nowMs - 86400000);
-            var endIso = toUtcIso(nowMs);
-            var gqlQuery = 'query($zoneTag:String!,$start:Time!,$end:Time!){viewer{zones(filter:{zoneTag:$zoneTag}){httpRequests1hGroups(limit:48,orderBy:[datetime_ASC],filter:{datetime_geq:$start,datetime_lt:$end}){sum{requests cachedRequests bytes threats pageViews responseStatusMap{edgeResponseStatus requests}}}}}}';
-            try {
+            function toUtcDate(ms) {
+              var d = new Date(ms);
+              return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+            }
+            function runGql(queryStr, varsObj) {
               var req = new HttpRequest();
               req.addHeader('Authorization: Bearer ' + params.api_token);
               req.addHeader('Content-Type: application/json');
               var raw = req.post('https://api.cloudflare.com/client/v4/graphql', JSON.stringify({
-                query: gqlQuery,
-                variables: { zoneTag: params.zone_id, start: startIso, end: endIso }
+                query: queryStr,
+                variables: varsObj
               }));
-              var parsed = JSON.parse(raw);
-              if (parsed.errors && parsed.errors.length) {
-                out.gql_error = String(parsed.errors[0].message || 'graphql_error');
-                return JSON.stringify(out);
+              var code = parseInt(req.getStatus(), 10) || 0;
+              var parsed = null;
+              try { parsed = JSON.parse(raw); } catch (je) { parsed = null; }
+              return { code: code, parsed: parsed, raw: raw };
+            }
+            var nowMs = new Date().getTime();
+            var startIso = toUtcIso(nowMs - 82800000);
+            var endIso = toUtcIso(nowMs);
+            var qHourly = 'query($zoneTag:String!,$start:Time!,$end:Time!){viewer{zones(filter:{zoneTag:$zoneTag}){httpRequests1hGroups(limit:24,orderBy:[datetime_ASC],filter:{datetime_geq:$start,datetime_lt:$end}){sum{requests cachedRequests bytes threats pageViews responseStatusMap{edgeResponseStatus requests}}}}}}';
+            var qDaily = 'query($zoneTag:String!,$dStart:Date!,$dEnd:Date!){viewer{zones(filter:{zoneTag:$zoneTag}){httpRequests1dGroups(limit:3,orderBy:[date_ASC],filter:{date_geq:$dStart,date_lt:$dEnd}){sum{requests cachedRequests bytes threats pageViews responseStatusMap{edgeResponseStatus requests}}}}}}';
+            try {
+              var res = runGql(qHourly, { zoneTag: params.zone_id, start: startIso, end: endIso });
+              var groups = [];
+              if (res.parsed && res.parsed.data && res.parsed.data.viewer && res.parsed.data.viewer.zones && res.parsed.data.viewer.zones.length && (!res.parsed.errors || !res.parsed.errors.length)) {
+                groups = res.parsed.data.viewer.zones[0].httpRequests1hGroups || [];
+              } else {
+                var dRes = runGql(qDaily, {
+                  zoneTag: params.zone_id,
+                  dStart: toUtcDate(nowMs - 86400000),
+                  dEnd: toUtcDate(nowMs + 86400000)
+                });
+                if (dRes.parsed && dRes.parsed.errors && dRes.parsed.errors.length) {
+                  out.gql_error = String(dRes.parsed.errors[0].message || 'graphql_error');
+                  return JSON.stringify(out);
+                }
+                if (dRes.code >= 400 || !dRes.parsed || !dRes.parsed.data) {
+                  var firstErr = (res.parsed && res.parsed.errors && res.parsed.errors.length) ? String(res.parsed.errors[0].message || '') : ('HTTP ' + (dRes.code || res.code));
+                  out.gql_error = firstErr || 'graphql_http_error';
+                  return JSON.stringify(out);
+                }
+                var dZones = (dRes.parsed.data.viewer && dRes.parsed.data.viewer.zones) ? dRes.parsed.data.viewer.zones : [];
+                groups = (dZones.length && dZones[0].httpRequests1dGroups) ? dZones[0].httpRequests1dGroups : [];
               }
-              var zones = (parsed.data && parsed.data.viewer && parsed.data.viewer.zones) ? parsed.data.viewer.zones : [];
-              var groups = (zones.length && zones[0].httpRequests1hGroups) ? zones[0].httpRequests1hGroups : [];
               var bytesSum = 0;
               for (var i = 0; i < groups.length; i++) {
                 var s = groups[i].sum || {};
@@ -1517,8 +1543,8 @@ zabbix_export:
               value: graphql
           triggers:
             - uuid: 1b40fa0dc8c9469aa67ca7e9860666e1
-              expression: 'last(/Cloudflare Kamelia Monitor by HTTP/cloudflare.analytics.error)<>"unconfigured" and length(last(/Cloudflare Kamelia Monitor by HTTP/cloudflare.analytics.error))>0'
-              name: '[CLOUDFLARE API] Eroare GraphQL Analytics (verifică Analytics:Read pe token)'
+              expression: 'last(/Cloudflare Kamelia Monitor by HTTP/cloudflare.analytics.error)<>"unconfigured" and length(last(/Cloudflare Kamelia Monitor by HTTP/cloudflare.analytics.error))>0 and last(/Cloudflare Kamelia Monitor by HTTP/cloudflare.analytics.error,#2)<>"unconfigured" and length(last(/Cloudflare Kamelia Monitor by HTTP/cloudflare.analytics.error,#2))>0'
+              name: '[CLOUDFLARE API] Eroare GraphQL Analytics: {ITEM.LASTVALUE}'
               priority: AVERAGE
               tags:
                 - tag: scope
