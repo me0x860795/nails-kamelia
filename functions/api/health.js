@@ -40,6 +40,11 @@ export async function onRequestGet(context) {
         active_staff: 0,
         pending_bookings: 0,
         pending_reviews: 0,
+        tg_failed_messages_24h: 0,
+        email_failed_bookings: 0,
+        cal_sync_failed: 0,
+        pending_bookings_over_30m: 0,
+        upcoming_24h_bookings: 0,
         telegram_configured: 0,
         telegram_webhook_secret_configured: 0,
         email_configured: 0,
@@ -67,6 +72,11 @@ export async function onRequestGet(context) {
       staffCountRow,
       pendingBkRow,
       pendingRevRow,
+      tgFailedRow,
+      emailFailedRow,
+      calFailedRow,
+      pendingOldRow,
+      upcoming24hRow,
       lastCronRow,
     ] = await Promise.all([
       env.DB.prepare("SELECT 1 AS ok").first(),
@@ -77,6 +87,21 @@ export async function onRequestGet(context) {
       env.DB.prepare("SELECT COUNT(*) AS c FROM staff WHERE is_active = 1 AND status = 'active'").first(),
       env.DB.prepare("SELECT COUNT(*) AS c FROM bookings WHERE status = 'pending'").first(),
       env.DB.prepare("SELECT COUNT(*) AS c FROM reviews WHERE status = 'pending'").first(),
+      env.DB.prepare(
+        "SELECT COUNT(*) AS c FROM telegram_message_log WHERE status = 'failed' AND datetime(created_at) >= datetime('now', '-24 hours')"
+      ).first(),
+      env.DB.prepare(
+        "SELECT COUNT(*) AS c FROM bookings WHERE status IN ('confirmed', 'cancelled') AND notification_status = 'failed'"
+      ).first(),
+      env.DB.prepare(
+        "SELECT COUNT(*) AS c FROM bookings WHERE status IN ('pending', 'confirmed') AND cal_sync_status = 'failed'"
+      ).first(),
+      env.DB.prepare(
+        "SELECT COUNT(*) AS c FROM bookings WHERE status = 'pending' AND datetime(created_at) <= datetime('now', '-30 minutes')"
+      ).first(),
+      env.DB.prepare(
+        "SELECT COUNT(*) AS c FROM bookings WHERE status IN ('pending', 'confirmed') AND datetime(booking_time) >= datetime('now') AND datetime(booking_time) <= datetime('now', '+24 hours')"
+      ).first(),
       env.DB.prepare(
         "SELECT dispatch_key, dispatch_type, created_at FROM telegram_dispatch_log ORDER BY created_at DESC, rowid DESC LIMIT 1"
       ).first(),
@@ -116,6 +141,11 @@ export async function onRequestGet(context) {
       active_staff: Number(staffCountRow?.c || 0),
       pending_bookings: Number(pendingBkRow?.c || 0),
       pending_reviews: Number(pendingRevRow?.c || 0),
+      tg_failed_messages_24h: Number(tgFailedRow?.c || 0),
+      email_failed_bookings: Number(emailFailedRow?.c || 0),
+      cal_sync_failed: Number(calFailedRow?.c || 0),
+      pending_bookings_over_30m: Number(pendingOldRow?.c || 0),
+      upcoming_24h_bookings: Number(upcoming24hRow?.c || 0),
       telegram_configured: tgConfigured ? 1 : 0,
       telegram_webhook_secret_configured: String(env.TELEGRAM_WEBHOOK_SECRET || "").trim() ? 1 : 0,
       email_configured: isEmailConfigured(env) ? 1 : 0,
@@ -145,6 +175,11 @@ export async function onRequestGet(context) {
         active_staff: 0,
         pending_bookings: 0,
         pending_reviews: 0,
+        tg_failed_messages_24h: 0,
+        email_failed_bookings: 0,
+        cal_sync_failed: 0,
+        pending_bookings_over_30m: 0,
+        upcoming_24h_bookings: 0,
         telegram_configured: String(env.TELEGRAM_BOT_TOKEN || "").trim() ? 1 : 0,
         telegram_webhook_secret_configured: String(env.TELEGRAM_WEBHOOK_SECRET || "").trim() ? 1 : 0,
         email_configured: isEmailConfigured(env) ? 1 : 0,

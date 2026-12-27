@@ -7,19 +7,23 @@ Acest pachet adaugă monitorizare completă în **Zabbix 7.0 LTS / 7.2 / 7.4** f
 ## Ce monitorizează
 
 1. **Sănătate Internă Aplicație (`https://nails.kamelia.md/api/health`)**
-   - Disponibilitatea și latența reală (ms) a bazei de date **Cloudflare D1 (`nails-kamelia-db`)**
+   - Disponibilitatea și latența reală (ms) a bazei de date **Cloudflare D1 (`nails-kamelia-db`)** (cu prag mediu pe 5m)
    - Starea **Modului Mentenanță** (evită alarmele false HTTP `503` când site-ul este pus intenționat în mentenanță!)
    - Heartbeat **Cron Worker Telegram (`kamelia-telegram-cron`)** — alertă dacă nu a rulat de >60 min
-   - Starea integrărilor (`Telegram Bot`, `Email Studio`, `Cal.com API`) + contoare `pending`
-2. **Uptime & Timp de Răspuns Site-uri**
-   - `https://kamelia.md` (domeniul principal — cod HTTP, latență, disponibilitate)
-   - `https://nails.kamelia.md/` + `https://nails.kamelia.md/api/services` (disponibilitate & latență)
-3. **Cloudflare Zone, SSL & Pages (`kamelia.md` + `nails-kamelia`)**
-   - Starea zonei DNS (`active`, `paused`, plan)
+   - Starea integrărilor (`Telegram Bot`, `Email Studio`, `Cal.com API`), mesaje Telegram eșuate (24h), erori email/Cal.com, **SLA programări în așteptare >30 min** și contor programări active următoarele 24h (zero date personale!)
+2. **Uptime & Timp de Răspuns Site-uri & API-uri Publice**
+   - `https://kamelia.md` (domeniul principal — cod HTTP, latență medie 5m, disponibilitate)
+   - `https://nails.kamelia.md/` + `/api/services`, `/api/works`, `/api/reviews`, `/sitemap.xml`
+3. **DNS & Email Deliverability (Cloudflare / Google DoH — fără permisiuni extra pe token)**
+   - Verificare înregistrări `A`/`CNAME` pentru `kamelia.md` și `nails.kamelia.md`
+   - Verificare `MX`, `SPF` (`v=spf1`) și `DMARC` (`v=DMARC1`) pentru prevenirea intrării emailurilor în Spam
+4. **Cloudflare Zone, SSL & Pages (`kamelia.md` + `nails-kamelia`)**
+   - Starea zonei DNS (`active`, `paused`, plan) + detectare explicită erori API (`cloudflare.infra.error`)
    - **Zile rămase până la expirarea certificatului SSL Edge** (alertă < `14` zile)
    - Starea ultimului deploy **Cloudflare Pages (`nails-kamelia`)** (`success` / `failure`)
-4. **Cloudflare Traffic Analytics (`24h`, Free Plan GraphQL)**
-   - Cereri totale, cereri din Cache, rată `Cache Hit %`, trafic total (MB), vizualizări, amenințări blocate și coduri `2xx` / `4xx` / `5xx`.
+5. **Cloudflare Traffic Analytics (`24h`, Free Plan GraphQL) & Dashboard Integrat**
+   - Cereri totale, cereri din Cache, rată `Cache Hit %`, trafic total (MB), vizualizări, amenințări blocate și coduri `2xx` / `4xx` (cu alertă spike `4xx`) / `5xx`, plus captare erori GraphQL (`cloudflare.analytics.error`).
+   - Include dashboard nativ **`Kamelia Cloudflare Overview`** direct în **Monitoring → Hosts → Dashboards**.
 
 ---
 
@@ -41,11 +45,12 @@ Acest pachet adaugă monitorizare completă în **Zabbix 7.0 LTS / 7.2 / 7.4** f
 
 ---
 
-## Pasul 2 — Importă Template-ul în Zabbix 7.0+
+## Pasul 2 — Importă / Actualizează Template-ul în Zabbix 7.0+
 
 1. În Zabbix Web UI intră în **Data collection → Templates** → apasă **Import** (dreapta-sus).
 2. Alege fișierul: `zabbix/kamelia-cloudflare-zabbix-7.0.yaml`.
-3. Confirmă importul (se va crea template-ul **`Cloudflare Kamelia Monitor by HTTP`** în grupul `Templates/Cloud`).
+3. Dacă template-ul există deja (actualizare), bifează **Update existing** pentru **Templates / Items / Triggers / Value mappings / Template dashboards** (istoricul și macro-urile configurate pe host rămân intacte!).
+4. Confirmă importul (se va crea/actualiza template-ul **`Cloudflare Kamelia Monitor by HTTP`** în grupul `Templates/Cloud`, împreună cu dashboard-ul **`Kamelia Cloudflare Overview`**).
 
 ---
 
