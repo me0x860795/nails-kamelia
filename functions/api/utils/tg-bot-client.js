@@ -24,7 +24,7 @@ import {
   sendStaffAndOwnerNewBookingEmails,
 } from "./email.js";
 import { escapeHtml, sanitizeText } from "./http.js";
-import { computeDayAvailability, computeMonthSummary, isSlotFreeForStaff } from "./scheduling.js";
+import { computeDayAvailability, computeMonthSummary, getEligibleStaffForService, isSlotFreeForStaff } from "./scheduling.js";
 import {
   answerTelegramCallback,
   editTelegramMessage,
@@ -139,26 +139,31 @@ async function renderServicesPrompt(db, callbackPrefix) {
   return { text: "<b>1. Alege serviciul dorit:</b>", keyboard };
 }
 
-async function renderDatesKeyboard(db, serviceId, staffId, cbPrefixDate, backCb) {
+async function renderDatesKeyboard(db, serviceId, staffId, cbPrefixDate, backCb, opts = {}) {
   const svc = await db.prepare("SELECT id, name_ro, duration_min FROM services WHERE id = ?1").bind(serviceId).first();
   if (!svc) return { text: "Serviciul nu există.", keyboard: [[{ text: "« Înapoi", callback_data: backCb }]] };
 
   const now = getChisinauNow();
-  const ym1 = now.date.slice(0, 7);
-  const nextMonthDate = addDaysToDateStr(`${ym1}-28`, 5);
-  const ym2 = nextMonthDate.slice(0, 7);
+  const maxDate = addDaysToDateStr(now.date, 90);
+  const staffNum = staffId && staffId !== "all" ? Number(staffId) : null;
 
-  const [m1, m2] = await Promise.all([
-    computeMonthSummary(db, { service: svc, yearMonth: ym1, staffFilterId: staffId && staffId !== "all" ? Number(staffId) : null }),
-    ym2 !== ym1
-      ? computeMonthSummary(db, { service: svc, yearMonth: ym2, staffFilterId: staffId && staffId !== "all" ? Number(staffId) : null })
-      : Promise.resolve({ available_dates: [] }),
-  ]);
+  const months = [];
+  let cursorYm = now.date.slice(0, 7);
+  for (let i = 0; i < 4; i += 1) {
+    if (cursorYm <= maxDate.slice(0, 7)) months.push(cursorYm);
+    cursorYm = addDaysToDateStr(`${cursorYm}-28`, 5).slice(0, 7);
+  }
 
-  const allAvail = [...(m1.available_dates || []), ...(m2.available_dates || [])].slice(0, 14);
+  const summaries = await Promise.all(
+    months.map((ym) => computeMonthSummary(db, { service: svc, yearMonth: ym, staffFilterId: staffNum }))
+  );
+  const allAvail = summaries
+    .flatMap((s) => s.available_dates || [])
+    .filter((d) => d >= now.date && d <= maxDate);
+
   if (allAvail.length === 0) {
     return {
-      text: "😔 Nu am găsit zile disponibile în următoarea perioadă pentru acest serviciu. Poți intra pe Lista de așteptare!",
+      text: "😔 Nu am găsit zile disponibile în următoarele 90 de zile pentru acest serviciu. Poți intra pe Lista de așteptare!",
       keyboard: [
         [{ text: "⏳ Înscrie-te pe lista de așteptare", callback_data: `cl:wl_svc:${serviceId}` }],
         [{ text: "« Înapoi", callback_data: backCb }],
@@ -166,17 +171,30 @@ async function renderDatesKeyboard(db, serviceId, staffId, cbPrefixDate, backCb)
     };
   }
 
+  const pageSize = 12;
+  const totalPages = Math.max(1, Math.ceil(allAvail.length / pageSize));
+  const page = Math.min(Math.max(0, Number(opts.page) || 0), totalPages - 1);
+  const pageItems = allAvail.slice(page * pageSize, (page + 1) * pageSize);
+
   const keyboard = [];
-  for (let i = 0; i < allAvail.length; i += 2) {
-    const row = [allAvail[i], allAvail[i + 1]].filter(Boolean).map((d) => ({
+  for (let i = 0; i < pageItems.length; i += 2) {
+    const row = [pageItems[i], pageItems[i + 1]].filter(Boolean).map((d) => ({
       text: `📅 ${d}`,
       callback_data: `${cbPrefixDate}:${d}`,
     }));
     keyboard.push(row);
   }
+
+  if (opts.pageCbPrefix && totalPages > 1) {
+    const navRow = [];
+    if (page > 0) navRow.push({ text: "⬅️ Zile anterioare", callback_data: `${opts.pageCbPrefix}:${page - 1}` });
+    if (page < totalPages - 1) navRow.push({ text: "Zile următoare ➡️", callback_data: `${opts.pageCbPrefix}:${page + 1}` });
+    if (navRow.length) keyboard.push(navRow);
+  }
+
   keyboard.push([{ text: "« Înapoi", callback_data: backCb }]);
   return {
-    text: `<b>${escapeHtml(svc.name_ro)}</b> (${svc.duration_min} min)\n\n<b>Alege data disponibilă (Chișinău):</b>`,
+    text: `<b>${escapeHtml(svc.name_ro)}</b> (${svc.duration_min} min)\n\n<b>Alege data disponibilă (Chișinău)${totalPages > 1 ? ` · Pag. ${page + 1}/${totalPages}` : ""}:</b>`,
     keyboard,
   };
 }
@@ -530,22 +548,36 @@ export async function handleClientCallback({ env, cq, actorRoleInfo, userRow }) 
     const mode = m[1];
     const svcId = Number(m[2]);
     if (mode === "av") {
-      const { text, keyboard } = await renderDatesKeyboard(db, svcId, "all", `cl:av_dt:${svcId}`, "cl:avail");
+      const { text, keyboard } = await renderDatesKeyboard(db, svcId, "all", `cl:av_dt:${svcId}`, "cl:avail", {
+        page: 0,
+        pageCbPrefix: `cl:av_dtp:${svcId}`,
+      });
       await editTelegramMessage(env, chatId, msgId, text, { reply_markup: { inline_keyboard: keyboard } });
       return true;
     }
 
-    const { results } = await db
-      .prepare("SELECT id, name FROM staff WHERE is_active = 1 AND status = 'active' AND show_on_site = 1 ORDER BY CASE WHEN role='owner' THEN 0 ELSE 1 END, id ASC")
-      .all();
+    const staffList = await getEligibleStaffForService(db, svcId);
     const keyboard = [[{ text: "✨ Orice specialist disponibil", callback_data: `cl:bk_stf:${svcId}:all` }]];
-    for (const st of results || []) {
+    for (const st of staffList || []) {
       keyboard.push([{ text: `👩‍🎨 ${st.name}`, callback_data: `cl:bk_stf:${svcId}:${st.id}` }]);
     }
     keyboard.push([{ text: "« Înapoi la servicii", callback_data: "cl:new" }]);
     await editTelegramMessage(env, chatId, msgId, `<b>2. Alege specialistul:</b>`, {
       reply_markup: { inline_keyboard: keyboard },
     });
+    return true;
+  }
+
+  m = /^cl:av_dtp:(\d+):(\d+)$/.exec(data);
+  if (m) {
+    await answerTelegramCallback(env, cq.id);
+    const svcId = Number(m[1]);
+    const page = Number(m[2]);
+    const { text, keyboard } = await renderDatesKeyboard(db, svcId, "all", `cl:av_dt:${svcId}`, "cl:avail", {
+      page,
+      pageCbPrefix: `cl:av_dtp:${svcId}`,
+    });
+    await editTelegramMessage(env, chatId, msgId, text, { reply_markup: { inline_keyboard: keyboard } });
     return true;
   }
 
@@ -576,7 +608,24 @@ export async function handleClientCallback({ env, cq, actorRoleInfo, userRow }) 
     await answerTelegramCallback(env, cq.id);
     const svcId = Number(m[1]);
     const stId = m[2];
-    const { text, keyboard } = await renderDatesKeyboard(db, svcId, stId, `cl:bk_dt:${svcId}:${stId}`, `cl:bk_svc:${svcId}`);
+    const { text, keyboard } = await renderDatesKeyboard(db, svcId, stId, `cl:bk_dt:${svcId}:${stId}`, `cl:bk_svc:${svcId}`, {
+      page: 0,
+      pageCbPrefix: `cl:bk_dtp:${svcId}:${stId}`,
+    });
+    await editTelegramMessage(env, chatId, msgId, text, { reply_markup: { inline_keyboard: keyboard } });
+    return true;
+  }
+
+  m = /^cl:bk_dtp:(\d+):(all|\d+):(\d+)$/.exec(data);
+  if (m) {
+    await answerTelegramCallback(env, cq.id);
+    const svcId = Number(m[1]);
+    const stId = m[2];
+    const page = Number(m[3]);
+    const { text, keyboard } = await renderDatesKeyboard(db, svcId, stId, `cl:bk_dt:${svcId}:${stId}`, `cl:bk_svc:${svcId}`, {
+      page,
+      pageCbPrefix: `cl:bk_dtp:${svcId}:${stId}`,
+    });
     await editTelegramMessage(env, chatId, msgId, text, { reply_markup: { inline_keyboard: keyboard } });
     return true;
   }

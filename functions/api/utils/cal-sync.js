@@ -1,7 +1,9 @@
 import { addMinutesUtcIso } from "./chisinau.js";
 
 const CAL_V2_EVENT_TYPES_VERSION = "2024-06-14";
+const CAL_V2_SCHEDULES_VERSION = "2024-06-11";
 const CAL_V2_BOOKINGS_VERSION = "2024-08-13";
+const CAL_WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 let _calEventTypesCache = { key: "", at: 0, items: [] };
 
 function parseCalLinkSlug(rawLink) {
@@ -66,20 +68,152 @@ async function fetchCalEventTypes(apiKey) {
   return list;
 }
 
-async function resolveCalEventTypeId(env, staff) {
-  const explicitEnv = Number(env?.CAL_EVENT_TYPE_ID || 0);
-  if (explicitEnv > 0) return explicitEnv;
-
+async function resolveCalEventType(env, staff) {
   const apiKey = String(env?.CAL_API_KEY || "").trim();
-  if (!apiKey) return null;
+  if (!apiKey) return { id: null, eventType: null };
 
   const items = await fetchCalEventTypes(apiKey);
+  const explicitEnv = Number(env?.CAL_EVENT_TYPE_ID || 0);
+  if (explicitEnv > 0) {
+    const byId = items.find((et) => Number(et.id) === explicitEnv) || null;
+    return { id: explicitEnv, eventType: byId };
+  }
+
   const parsed = parseCalLinkSlug(staff?.cal_link || "");
   if (parsed.slug) {
     const exact = items.find((et) => String(et.slug || "").toLowerCase() === parsed.slug);
-    if (exact?.id) return Number(exact.id);
+    if (exact?.id) return { id: Number(exact.id), eventType: exact };
   }
-  return items[0]?.id ? Number(items[0].id) : null;
+  const first = items[0] || null;
+  return { id: first?.id ? Number(first.id) : null, eventType: first };
+}
+
+function buildCalAvailabilityFromStaffSchedules(scheduleRows) {
+  const grouped = new Map();
+  for (const row of scheduleRows || []) {
+    if (!row || Number(row.is_working) !== 1) continue;
+    const dow = Number(row.day_of_week);
+    const dayName = CAL_WEEKDAYS[dow];
+    if (!dayName) continue;
+    const start = String(row.start_time || "").slice(0, 5);
+    const end = String(row.end_time || "").slice(0, 5);
+    if (!/^\d{2}:\d{2}$/.test(start) || !/^\d{2}:\d{2}$/.test(end) || end <= start) continue;
+
+    const brStart = String(row.break_start || "").slice(0, 5);
+    const brEnd = String(row.break_end || "").slice(0, 5);
+    const segments =
+      /^\d{2}:\d{2}$/.test(brStart) &&
+      /^\d{2}:\d{2}$/.test(brEnd) &&
+      brStart > start &&
+      brEnd < end &&
+      brEnd > brStart
+        ? [
+            [start, brStart],
+            [brEnd, end],
+          ]
+        : [[start, end]];
+
+    for (const [sTime, eTime] of segments) {
+      const k = `${sTime}-${eTime}`;
+      if (!grouped.has(k)) grouped.set(k, { days: [], startTime: sTime, endTime: eTime });
+      grouped.get(k).days.push(dayName);
+    }
+  }
+  return Array.from(grouped.values());
+}
+
+/**
+ * Syncs D1 staff working hours and active service durations to Cal.com v2 schedule & event type.
+ */
+export async function syncStaffScheduleToCalCom(env, staffRow, scheduleRows) {
+  const apiKey = String(env?.CAL_API_KEY || "").trim();
+  if (!apiKey || !isV2Key(apiKey)) {
+    return { ok: false, skipped: true };
+  }
+  if (!staffRow || (staffRow.role !== "owner" && !staffRow.cal_link)) {
+    return { ok: false, skipped: true };
+  }
+
+  try {
+    const availability = buildCalAvailabilityFromStaffSchedules(scheduleRows);
+    if (availability.length === 0) {
+      return { ok: false, skipped: true, reason: "no_working_days" };
+    }
+
+    const { id: eventTypeId, eventType } = await resolveCalEventType(env, staffRow);
+    const schedRes = await fetch("https://api.cal.com/v2/schedules", {
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "cal-api-version": CAL_V2_SCHEDULES_VERSION,
+        Accept: "application/json",
+      },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!schedRes.ok) {
+      return { ok: false, error: `Cal.com schedules HTTP ${schedRes.status}` };
+    }
+    const schedJson = await schedRes.json().catch(() => ({}));
+    const schedules = Array.isArray(schedJson?.data) ? schedJson.data : [];
+    const targetSched =
+      (eventType?.scheduleId && schedules.find((s) => Number(s.id) === Number(eventType.scheduleId))) ||
+      schedules.find((s) => s.isDefault) ||
+      schedules[0];
+
+    let scheduleUpdated = false;
+    if (targetSched?.id) {
+      const patchRes = await fetch(`https://api.cal.com/v2/schedules/${targetSched.id}`, {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "cal-api-version": CAL_V2_SCHEDULES_VERSION,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        signal: AbortSignal.timeout(8000),
+        body: JSON.stringify({
+          name: targetSched.name || "Working hours",
+          timeZone: "Europe/Chisinau",
+          availability,
+        }),
+      });
+      scheduleUpdated = patchRes.ok;
+    }
+
+    if (eventTypeId && env?.DB) {
+      const svcRes = await env.DB.prepare(
+        "SELECT DISTINCT duration_min FROM services WHERE is_active = 1 AND duration_min >= 10 AND duration_min <= 480"
+      )
+        .all()
+        .catch(() => ({ results: [] }));
+      const durSet = new Set([20, 25, 30, 45, 60, 90, 105, 120, 140, 165]);
+      for (const r of svcRes?.results || []) {
+        const d = Number(r.duration_min);
+        if (Number.isInteger(d) && d >= 10 && d <= 480) durSet.add(d);
+      }
+      const durations = Array.from(durSet).sort((a, b) => a - b);
+      await fetch(`https://api.cal.com/v2/event-types/${eventTypeId}`, {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "cal-api-version": CAL_V2_EVENT_TYPES_VERSION,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        signal: AbortSignal.timeout(8000),
+        body: JSON.stringify({
+          ...(targetSched?.id ? { scheduleId: Number(targetSched.id) } : {}),
+          slotInterval: 30,
+          minimumBookingNotice: 15,
+          lengthInMinutesOptions: durations,
+        }),
+      }).catch(() => {});
+      _calEventTypesCache = { key: "", at: 0, items: [] };
+    }
+
+    return { ok: scheduleUpdated, scheduleId: targetSched?.id || null };
+  } catch (err) {
+    return { ok: false, error: String(err?.message || err).slice(0, 160) };
+  }
 }
 
 /**
@@ -96,7 +230,7 @@ export async function syncBookingToCalCom(env, booking, staff) {
   }
 
   try {
-    const eventTypeId = await resolveCalEventTypeId(env, staff);
+    const { id: eventTypeId, eventType: matchedEventType } = await resolveCalEventType(env, staff);
     if (!eventTypeId) {
       return { ok: false, status: "failed", error: "Nu s-a găsit Event Type ID în Cal.com." };
     }
@@ -119,7 +253,7 @@ export async function syncBookingToCalCom(env, booking, staff) {
 
     // Try Cal.com API v2 first (standard 2025/2026 Cal.com keys `cal_live_...`)
     if (isV2Key(apiKey)) {
-      const v2Payload = {
+      const baseV2Payload = {
         start: startUtc,
         eventTypeId,
         attendee: {
@@ -137,7 +271,14 @@ export async function syncBookingToCalCom(env, booking, staff) {
         },
       };
 
-      const v2Res = await fetch("https://api.cal.com/v2/bookings", {
+      const canPassLen =
+        Array.isArray(matchedEventType?.lengthInMinutesOptions) &&
+        matchedEventType.lengthInMinutesOptions.includes(duration);
+      const v2Payload = canPassLen
+        ? { ...baseV2Payload, lengthInMinutes: duration }
+        : baseV2Payload;
+
+      let v2Res = await fetch("https://api.cal.com/v2/bookings", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${apiKey}`,
@@ -149,7 +290,24 @@ export async function syncBookingToCalCom(env, booking, staff) {
         body: JSON.stringify(v2Payload),
       });
 
-      const v2Data = await v2Res.json().catch(() => ({}));
+      let v2Data = await v2Res.json().catch(() => ({}));
+      if (!v2Res.ok && v2Res.status === 400 && canPassLen) {
+        const errStr = String(v2Data?.error?.message || v2Data?.message || "");
+        if (/duration|length/i.test(errStr)) {
+          v2Res = await fetch("https://api.cal.com/v2/bookings", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${apiKey}`,
+              "cal-api-version": CAL_V2_BOOKINGS_VERSION,
+              "Content-Type": "application/json",
+              Accept: "application/json",
+            },
+            signal: AbortSignal.timeout(10000),
+            body: JSON.stringify(baseV2Payload),
+          });
+          v2Data = await v2Res.json().catch(() => ({}));
+        }
+      }
       if (v2Res.ok) {
         extId = String(v2Data?.data?.uid || v2Data?.data?.id || "");
       } else if (!v2Res.ok && v2Res.status !== 401 && v2Res.status !== 404) {

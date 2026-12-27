@@ -210,6 +210,12 @@ export function buildBookingTelegramPayload(booking, staff) {
   if (Number(booking.email_sent) === 1) {
     lines.push(`<b>Email clientă:</b> ✉️ Trimis automat`);
   }
+  if (booking.cal_external_id) {
+    lines.push(`<b>Cal.com:</b> 📆 Sincronizat`);
+  } else if (booking.cal_sync_status === "failed" && booking.status === "confirmed") {
+    const cErr = booking.cal_sync_error ? ` (${escapeHtml(String(booking.cal_sync_error).slice(0, 100))})` : "";
+    lines.push(`<b>Cal.com:</b> ⚠️ Eroare sincronizare${cErr}`);
+  }
 
   let keyboard = [];
   if (booking.status === "pending") {

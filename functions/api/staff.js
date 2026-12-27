@@ -1,6 +1,7 @@
 import { logAudit } from "./utils/audit.js";
 import { requireAdminAccess } from "./utils/auth.js";
 import { ensureStaffRuntimeColumns } from "./utils/booking-schema.js";
+import { syncStaffScheduleToCalCom } from "./utils/cal-sync.js";
 import { isValidDateStr, isValidTimeStr, timeToMinutes } from "./utils/chisinau.js";
 import { deleteImagesFromGitHub, uploadSingleImageToGitHub } from "./utils/github.js";
 import {
@@ -665,7 +666,12 @@ async function handleStaffUpdate(context) {
       after: { name: d.name, status: d.status, show_on_site: d.show_on_site, specialty_ro: d.specialty_ro },
     });
 
-    return jsonOk({ staff: hydrated }, 200, NO_STORE_HEADERS);
+    let calScheduleSync = null;
+    if (d.is_active === 1 && (parsed.fields.schedules !== undefined || d.role === "owner")) {
+      calScheduleSync = await syncStaffScheduleToCalCom(env, hydrated, hydrated.schedules).catch(() => null);
+    }
+
+    return jsonOk({ staff: hydrated, cal_schedule_sync: calScheduleSync }, 200, NO_STORE_HEADERS);
   } catch (err) {
     const msg = String(err?.message || "");
     if (msg.includes("UNIQUE")) {

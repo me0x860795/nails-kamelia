@@ -558,7 +558,7 @@ export async function handleAdminCallback({ env, context, cq, actorInfo, userRow
     await answerTelegramCallback(env, cq.id);
     const now = getChisinauNow();
     const kb = [];
-    for (let i = 0; i < 10; i += 2) {
+    for (let i = 0; i < 14; i += 2) {
       const d1 = addDaysToDateStr(now.date, i);
       const d2 = addDaysToDateStr(now.date, i + 1);
       kb.push([
@@ -802,7 +802,11 @@ export async function handleAdminCallback({ env, context, cq, actorInfo, userRow
     }
 
     if (freshRow.status === "confirmed") {
-      if (!freshRow.cal_external_id) await syncBookingToCalCom(env, freshRow, freshStaff).catch(() => {});
+      let needsCardRefresh = false;
+      if (!freshRow.cal_external_id) {
+        const calSyncRes = await syncBookingToCalCom(env, freshRow, freshStaff).catch(() => null);
+        if (calSyncRes && !calSyncRes.notConfigured) needsCardRefresh = true;
+      }
       if (claimedEmail) {
         if (freshRow.client_telegram_id) {
           const p = utcIsoToChisinauParts(freshRow.booking_time);
@@ -820,12 +824,19 @@ export async function handleAdminCallback({ env, context, cq, actorInfo, userRow
               .bind(bookingId)
               .run()
               .catch(() => {});
+            needsCardRefresh = true;
           } else {
             await db.prepare("UPDATE bookings SET email_sent = 0, notification_status = ?1, notification_error = ?2 WHERE id = ?3")
               .bind(mRes.notConfigured ? "not_configured" : "failed", String(mRes.error || "").slice(0, 240), bookingId)
               .run()
               .catch(() => {});
           }
+        }
+      }
+      if (needsCardRefresh && chatId && msgId) {
+        const refreshedRow = await loadBookingWithStaff(db, bookingId).catch(() => null);
+        if (refreshedRow) {
+          await updateTelegramBookingMessage(env, chatId, msgId, refreshedRow, splitBookingStaff(refreshedRow)).catch(() => {});
         }
       }
     }
